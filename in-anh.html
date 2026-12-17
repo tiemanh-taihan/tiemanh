@@ -15,7 +15,7 @@ header h1 small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
 .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{border:0;background:none;border-radius:999px;padding:6px 12px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;min-height:34px}
 .seg button.on{background:var(--pink);color:#fff}
-main{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:18px;padding:18px;max-width:1500px;margin:0 auto}
+main{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:20px;padding:18px;max-width:1800px;margin:0 auto}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(120,90,140,.06)}
 .card h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
@@ -49,7 +49,7 @@ button:disabled{opacity:.5;cursor:default}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 .sum{background:var(--blueS);border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:10px}
 #prev{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}@media(max-width:900px){#prev{position:static;max-height:none}}
-#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+#pages{display:flex;flex-direction:column;align-items:center;gap:18px}#prev{background:#f1ecf4;border-radius:18px;padding:16px}.pg{width:auto!important}.pg canvas{margin:0 auto}
 .pg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
 .pg canvas{width:100%;height:auto;display:block;box-shadow:0 2px 10px rgba(60,60,90,.15);cursor:pointer;background:#fff}
 .pg span{display:block;font-size:12px;color:var(--mut);margin-top:6px}
@@ -366,8 +366,8 @@ function renderPages(){
     $('#sum').textContent=n?t('sum',n,PAGES.length,pp[3]||pp[0]):t('none');
     $('#bPrint').disabled=$('#bPdf').disabled=!PAGES.length;
     if(!PAGES.length){box.innerHTML=`<p class="empty">${esc(t('none'))}</p>`;return}
-    PAGES.forEach((pg,i)=>{const d=document.createElement('div');d.className='pg';const c=document.createElement('canvas'),k=Math.min(3.2,(window.innerWidth<700?window.innerWidth-60:360)/PW)*(devicePixelRatio>1?1.5:1);
-      c.width=Math.round(PW*k);c.height=Math.round(PH*k);drawPage(c.getContext('2d'),pg,k,prevOf);
+    PAGES.forEach((pg,i)=>{const d=document.createElement('div');d.className='pg';const c=document.createElement('canvas'),avail=Math.max(200,$('#prev').clientWidth-60),cssW=Math.min(avail,Math.max(320,(window.innerWidth>900?window.innerHeight-110:window.innerHeight*.8))*PW/PH),k=cssW/PW*Math.min(2,devicePixelRatio||1);
+      c.width=Math.round(PW*k);c.height=Math.round(PH*k);c.style.width=Math.round(cssW)+'px';drawPage(c.getContext('2d'),pg,k,prevOf);
       c.onclick=e=>{const r=c.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*PW,my=(e.clientY-r.top)/r.height*PH,b=pg.boxes.find(b=>mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h);if(b)openEd(b.it.p)};
       const s=document.createElement('span');s.textContent=t('page',i+1,PAGES.length,`${pp[3]||pp[0]} ${PW>PH?t('o_l'):t('o_p')}`);d.append(c,s);box.append(d)});
   },60);

@@ -142,6 +142,9 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 .wob{animation:wob 2.4s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes wob{0%,100%{transform:rotateZ(-5deg)}50%{transform:rotateZ(5deg)}}
 #v3prod{margin-top:10px}
+#shw{position:fixed;inset:0;background:rgba(40,45,75,.42);display:grid;place-items:center;z-index:21;padding:14px}#shw[hidden]{display:none}
+#shw img{width:100%;max-height:62vh;object-fit:contain;border-radius:14px;margin-top:10px;background:var(--soft)}
+.tpl img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
 #pEd{position:fixed;inset:0;background:rgba(40,45,75,.42);display:grid;place-items:center;z-index:21;padding:14px}#pEd[hidden]{display:none}
 .peWrap{margin-top:10px;background:var(--soft);border-radius:14px;padding:8px;display:grid;place-items:center}
 #peCv{max-width:100%;max-height:52vh;touch-action:none;cursor:crosshair;border-radius:8px}
@@ -341,6 +344,13 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 </main>
 <div id="printArea"></div>
 <div id="toast" role="status"></div>
+<div id="shw" hidden><div class="v3card" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="v3top"><strong id="shT"></strong><button id="shX" aria-label="×">×</button></div>
+  <img id="shI" alt="">
+  <p id="shD" style="margin:10px 0 0"></p>
+  <p style="margin:6px 0 0;font-size:18px;font-weight:700;color:var(--pink)" id="shP"></p>
+  <div class="go"><button class="pri" id="shGo" data-i="sc_go">Chọn mẫu này</button></div>
+</div></div>
 <div id="pEd" hidden><div class="v3card" role="dialog" aria-modal="true" aria-labelledby="peT">
   <div class="v3top"><strong id="peT" data-i="pe_title">Sản phẩm của tiệm</strong><button id="peX" aria-label="×">×</button></div>
   <div id="pList"></div>
@@ -373,7 +383,8 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T={
-vi:{cat_shop:'Sản phẩm của tiệm',b_prods:'Quản lý sản phẩm của tiệm',pe_title:'Sản phẩm của tiệm',pe_new:'Thêm sản phẩm mới',pe_editing:'Đang sửa: {0}',pe_cat:'Loại',pe_name:'Tên sản phẩm',pe_price:'Giá (mỗi cái)',pe_size:'Cỡ ảnh in',pe_per:'Số ảnh cho 1 cái',pe_img:'Chọn ảnh thật của sản phẩm',pe_hint:'Kéo chuột trên ảnh để khoanh ô chữ nhật đúng chỗ sẽ đặt ảnh của khách (ví dụ phần kính của khung).',pe_save:'Lưu sản phẩm',pe_edit:'Sửa',pe_del:'Xoá',pe_need:'Cần tên và ảnh sản phẩm.',pe_saved:'Đã lưu. Khách sẽ thấy sản phẩm này.',pe_local:'Đã lưu trên máy này. Đăng nhập tài khoản tiệm để khách cũng thấy.',pe_empty:'Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở dưới.',v3_real:'Sản phẩm thật',sp_hint:'Ảnh của bạn đặt vào sản phẩm thật của tiệm',
+vi:{sc_go:'Chọn mẫu này',sc_note:'Mẫu: {0}\nTên bé: \nNgày sinh: \nGiờ sinh: \nChiều dài (cm): \nCân nặng (kg): \nTên ở nhà: \nLời chúc: ',sc_done:'Đã chọn mẫu. Bạn thêm {0} ảnh ở bước 2 và điền thông tin của bé vào ô Ghi chú nhé.',sc_inc:'đã gồm in ảnh',
+cat_shop:'Sản phẩm của tiệm',b_prods:'Quản lý sản phẩm của tiệm',pe_title:'Sản phẩm của tiệm',pe_new:'Thêm sản phẩm mới',pe_editing:'Đang sửa: {0}',pe_cat:'Loại',pe_name:'Tên sản phẩm',pe_price:'Giá (mỗi cái)',pe_size:'Cỡ ảnh in',pe_per:'Số ảnh cho 1 cái',pe_img:'Chọn ảnh thật của sản phẩm',pe_hint:'Kéo chuột trên ảnh để khoanh ô chữ nhật đúng chỗ sẽ đặt ảnh của khách (ví dụ phần kính của khung).',pe_save:'Lưu sản phẩm',pe_edit:'Sửa',pe_del:'Xoá',pe_need:'Cần tên và ảnh sản phẩm.',pe_saved:'Đã lưu. Khách sẽ thấy sản phẩm này.',pe_local:'Đã lưu trên máy này. Đăng nhập tài khoản tiệm để khách cũng thấy.',pe_empty:'Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở dưới.',v3_real:'Sản phẩm thật',sp_hint:'Ảnh của bạn đặt vào sản phẩm thật của tiệm',
 p_chibi:'Chibi',p_mirror:'Khung ảnh gương',p_lamp:'Khung đèn',p_frameN:'Khung thường',p_key:'Móc khoá',p_pend:'Con lắc chibi',p_book:'Sổ kỷ niệm',p_card:'Thiệp chúc mừng',p_cal:'Lịch ảnh',p_lam:'Ép plastic',p_print:'Ảnh in',
 l_prod:'Sản phẩm',prod_none:'Chỉ in ảnh',l_lam:'Ép plastic cho ảnh (+{0} / ảnh)',line_lam:'Ép plastic × {0}',line_prod:'{0} × {1}',
 l_ship:'Cách nhận ảnh',sh_pickup:'Nhận tại tiệm',sh_main:'Gửi 택배 trong đất liền (+{0})',sh_island:'Gửi 택배 ra đảo (+{0})',ship_main:'Phí 택배',ship_island:'Phí 택배 ra đảo',l_addr:'Địa chỉ nhận hàng',need_addr:'Bạn nhập địa chỉ nhận hàng giúp tiệm nhé.',
@@ -400,7 +411,8 @@ s_export:'Xuất file in',l_dpi:'Độ phân giải',dpi300:'300 DPI (chuẩn)',
 tipMedia:'Trong driver chọn loại giấy: {0}.',tip1:'Khi in chọn Epson L8050, tỷ lệ 100% (kích thước thực), không chọn "Vừa trang".',tip2:'Khổ giấy trong driver phải giống khổ đã chọn ở bước 0.',tip3:'Chế độ không viền: tick Borderless trong driver.',tip4:'Nếu bản in bị lệch, đo số mm lệch rồi nhập vào ô Bù lệch máy ở bước 5.',
 working:'Đang xử lý…',saved_file:'Đã lưu {0}',save_fail:'Không lưu được: {0}',nothing:'Chưa có ảnh nào để in.',stats_empty:'Chưa có ảnh',stats:'{0} tờ {1} · {2} ảnh',page:'Trang {0} / {1} · {2} ảnh',sample:'Đang hiện ảnh mẫu. Xoá ảnh mẫu rồi thêm ảnh của khách.',empty:'Chọn cỡ ảnh và số lượng ở cột bên trái.',
 tag_kHalf:'반명함',tag_kPass:'hộ chiếu / thẻ Hàn',tag_us:'visa Mỹ',tag_kCard:'명함판',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Tự nhập…',s_tpl:'Kho mẫu',n_tpl:'Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.',cat_id:'Ảnh thẻ',cat_photo:'Ảnh kỷ niệm',cat_frame:'Khung trang trí',tpl_applied:'Đã dùng mẫu: {0}',l_frame:'Khung trang trí',fr_none:'Không có',fr_polaroid:'Polaroid (có dòng chữ)',fr_color:'Viền màu',fr_round:'Bo góc',fr_film:'Dải phim',l_fcolor:'Màu viền',l_caption:'Dòng chữ dưới ảnh',tpl_n:'{0} tấm',offline_b:'Mất mạng',acct_title:'Tài khoản nhân viên',l_email:'Email',l_pass:'Mật khẩu',b_login:'Đăng nhập',b_signup:'Tạo tài khoản',b_logout:'Đăng xuất',logged:'Đang đăng nhập: {0}',not_staff:'Email này chưa có trong danh sách nhân viên. Nhờ chủ tiệm thêm vào.',add_staff:'Thêm email nhân viên',b_add:'Thêm',staff_added:'Đã thêm {0}',signup_sent:'Đã tạo tài khoản. Mở email để bấm xác nhận rồi đăng nhập.',login_fail:'Chưa đăng nhập được: {0}',offline:'Đang mất mạng: đơn sẽ lưu trên máy này.',no_cloud:'Chưa đăng nhập: đơn chỉ lưu trên máy này.',local_only:'chỉ trên máy này',src_customer:'Khách đặt',src_shop:'Tại tiệm',st_new:'Mới',st_printing:'Đang in',st_done:'Xong',st_cancelled:'Huỷ',new_orders:'Có {0} đơn mới của khách',cust_link:'Link cho khách tự đặt:',b_copy:'Sao chép link',copied:'Đã sao chép link',title_k:'Đặt in ảnh',sub_k:'Chọn mẫu, thêm ảnh của bạn rồi gửi đơn cho tiệm',s_send:'Gửi đơn cho tiệm',n_send:'Tiệm sẽ liên hệ bạn qua số điện thoại hoặc Zalo/FB khi in xong.',b_send:'Gửi đơn',need_contact:'Vui lòng nhập tên và số điện thoại / Zalo.',need_photo:'Hãy thêm ít nhất một ảnh của bạn.',sending:'Đang gửi ảnh {0}/{1}…',sent:'Tiệm đã nhận đơn của bạn.',sent_code:'Mã đơn',b_new:'Đặt đơn khác',send_fail:'Gửi chưa được: {0}',saved_cloud:'Đã lưu đơn, mọi máy đều thấy.',loading:'Đang tải…',orders_cloud:'Đơn chung cho mọi máy'},
-en:{cat_shop:'Our products',b_prods:'Manage shop products',pe_title:'Shop products',pe_new:'Add a new product',pe_editing:'Editing: {0}',pe_cat:'Type',pe_name:'Product name',pe_price:'Price (each)',pe_size:'Print size',pe_per:'Photos per piece',pe_img:'Choose a real photo of the product',pe_hint:'Drag on the picture to mark the rectangle where the customer photo goes (for example the glass of the frame).',pe_save:'Save product',pe_edit:'Edit',pe_del:'Delete',pe_need:'A name and a product photo are needed.',pe_saved:'Saved. Customers will see this product.',pe_local:'Saved on this computer. Sign in with the shop account so customers see it too.',pe_empty:'No products yet. Add the first one below.',v3_real:'Real product',sp_hint:'Your photo in the shop\'s real product',
+en:{sc_go:'Choose this design',sc_note:'Design: {0}\nBaby name: \nBirth date: \nBirth time: \nLength (cm): \nWeight (kg): \nNickname: \nWish: ',sc_done:'Design chosen. Add {0} photos in step 2 and write the baby details in Notes.',sc_inc:'printing included',
+cat_shop:'Our products',b_prods:'Manage shop products',pe_title:'Shop products',pe_new:'Add a new product',pe_editing:'Editing: {0}',pe_cat:'Type',pe_name:'Product name',pe_price:'Price (each)',pe_size:'Print size',pe_per:'Photos per piece',pe_img:'Choose a real photo of the product',pe_hint:'Drag on the picture to mark the rectangle where the customer photo goes (for example the glass of the frame).',pe_save:'Save product',pe_edit:'Edit',pe_del:'Delete',pe_need:'A name and a product photo are needed.',pe_saved:'Saved. Customers will see this product.',pe_local:'Saved on this computer. Sign in with the shop account so customers see it too.',pe_empty:'No products yet. Add the first one below.',v3_real:'Real product',sp_hint:'Your photo in the shop\'s real product',
 p_chibi:'Chibi',p_mirror:'Mirror photo frame',p_lamp:'Light-up frame',p_frameN:'Photo frame',p_key:'Keychain',p_pend:'Chibi wobble stand',p_book:'Memory book',p_card:'Greeting card',p_cal:'Photo calendar',p_lam:'Lamination',p_print:'Print',
 l_prod:'Product',prod_none:'Prints only',l_lam:'Laminate the photos (+{0} / photo)',line_lam:'Lamination × {0}',line_prod:'{0} × {1}',
 l_ship:'Delivery',sh_pickup:'Pick up at the shop',sh_main:'Courier, mainland (+{0})',sh_island:'Courier to an island (+{0})',ship_main:'Courier',ship_island:'Courier to island',l_addr:'Delivery address',need_addr:'Please enter the delivery address.',
@@ -427,7 +439,8 @@ s_export:'Export for printing',l_dpi:'Resolution',dpi300:'300 DPI (standard)',dp
 tipMedia:'In the driver, set paper type: {0}.',tip1:'Print to the Epson L8050 at 100% (actual size), not "Fit to page".',tip2:'Set the same paper size in the driver as in step 0.',tip3:'Borderless mode: tick Borderless in the driver.',tip4:'If prints come out shifted, measure it in mm and enter it as printer offset in step 5.',
 working:'Working…',saved_file:'Saved {0}',save_fail:'Could not save: {0}',nothing:'No photos to print yet.',stats_empty:'No photos',stats:'{0} × {1} · {2} photos',page:'Page {0} / {1} · {2} photos',sample:'Showing sample photos. Delete them and add your customer\'s photos.',empty:'Choose sizes and quantities on the left.',
 tag_kHalf:'Korean half-ID',tag_kPass:'passport / Korean ID',tag_us:'US visa',tag_kCard:'business-card size',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Custom…',s_tpl:'Templates',n_tpl:'Click a template to try it with the photos you added. You can still change everything in the steps below.',cat_id:'ID photos',cat_photo:'Keepsake prints',cat_frame:'Decorative frames',tpl_applied:'Template: {0}',l_frame:'Decorative frame',fr_none:'None',fr_polaroid:'Polaroid (with caption)',fr_color:'Colour border',fr_round:'Rounded corners',fr_film:'Film strip',l_fcolor:'Border colour',l_caption:'Caption under photo',tpl_n:'{0} prints',offline_b:'Offline',acct_title:'Staff account',l_email:'Email',l_pass:'Password',b_login:'Sign in',b_signup:'Create account',b_logout:'Sign out',logged:'Signed in: {0}',not_staff:'This email is not on the staff list yet. Ask the owner to add it.',add_staff:'Add staff email',b_add:'Add',staff_added:'Added {0}',signup_sent:'Account created. Open the email to confirm, then sign in.',login_fail:'Could not sign in: {0}',offline:'Offline: orders are saved on this computer.',no_cloud:'Not signed in: orders are saved on this computer only.',local_only:'this computer only',src_customer:'Customer',src_shop:'In shop',st_new:'New',st_printing:'Printing',st_done:'Done',st_cancelled:'Cancelled',new_orders:'{0} new customer order(s)',cust_link:'Customer order link:',b_copy:'Copy link',copied:'Link copied',title_k:'Order prints',sub_k:'Pick a template, add your photos and send the order to the shop',s_send:'Send the order',n_send:'The shop will contact you by phone or Zalo/Facebook when the prints are ready.',b_send:'Send order',need_contact:'Please enter your name and phone / Zalo.',need_photo:'Please add at least one of your photos.',sending:'Uploading photo {0}/{1}…',sent:'The shop has received your order.',sent_code:'Order code',b_new:'Place another order',send_fail:'Could not send: {0}',saved_cloud:'Order saved for all computers.',loading:'Loading…',orders_cloud:'Shared orders'},
-ko:{cat_shop:'매장 상품',b_prods:'매장 상품 관리',pe_title:'매장 상품',pe_new:'새 상품 추가',pe_editing:'수정 중: {0}',pe_cat:'종류',pe_name:'상품 이름',pe_price:'가격 (개당)',pe_size:'인화 크기',pe_per:'개당 사진 수',pe_img:'실제 상품 사진 선택',pe_hint:'사진 위를 드래그해서 고객 사진이 들어갈 자리를 표시하세요 (예: 액자 유리 부분).',pe_save:'상품 저장',pe_edit:'수정',pe_del:'삭제',pe_need:'상품 이름과 사진이 필요합니다.',pe_saved:'저장했습니다. 고객에게 이 상품이 보입니다.',pe_local:'이 컴퓨터에 저장했습니다. 고객도 보려면 매장 계정으로 로그인하세요.',pe_empty:'아직 상품이 없습니다. 아래에서 첫 상품을 추가하세요.',v3_real:'실제 상품',sp_hint:'매장 실제 상품에 넣은 내 사진',
+ko:{sc_go:'이 디자인 선택',sc_note:'디자인: {0}\n아기 이름: \n생년월일: \n태어난 시간: \n키 (cm): \n몸무게 (kg): \n애칭: \n축하 문구: ',sc_done:'디자인을 선택했습니다. 2단계에서 사진 {0}장을 추가하고 메모에 아기 정보를 적어 주세요.',sc_inc:'인화 포함',
+cat_shop:'매장 상품',b_prods:'매장 상품 관리',pe_title:'매장 상품',pe_new:'새 상품 추가',pe_editing:'수정 중: {0}',pe_cat:'종류',pe_name:'상품 이름',pe_price:'가격 (개당)',pe_size:'인화 크기',pe_per:'개당 사진 수',pe_img:'실제 상품 사진 선택',pe_hint:'사진 위를 드래그해서 고객 사진이 들어갈 자리를 표시하세요 (예: 액자 유리 부분).',pe_save:'상품 저장',pe_edit:'수정',pe_del:'삭제',pe_need:'상품 이름과 사진이 필요합니다.',pe_saved:'저장했습니다. 고객에게 이 상품이 보입니다.',pe_local:'이 컴퓨터에 저장했습니다. 고객도 보려면 매장 계정으로 로그인하세요.',pe_empty:'아직 상품이 없습니다. 아래에서 첫 상품을 추가하세요.',v3_real:'실제 상품',sp_hint:'매장 실제 상품에 넣은 내 사진',
 p_chibi:'치비',p_mirror:'거울 액자',p_lamp:'무드등 액자',p_frameN:'일반 액자',p_key:'키링',p_pend:'흔들 치비',p_book:'추억 앨범',p_card:'축하 카드',p_cal:'사진 달력',p_lam:'코팅',p_print:'사진 인화',
 l_prod:'상품',prod_none:'사진 인화만',l_lam:'사진 코팅 (장당 +{0})',line_lam:'코팅 × {0}',line_prod:'{0} × {1}',
 l_ship:'받는 방법',sh_pickup:'매장 수령',sh_main:'택배 (육지, +{0})',sh_island:'택배 (도서 지역, +{0})',ship_main:'택배비',ship_island:'택배비 (도서 지역)',l_addr:'받는 주소',need_addr:'받는 주소를 입력해 주세요.',
@@ -466,6 +479,11 @@ const TONES={none:[100,100,100,0],bright:[112,104,105,0],warm:[103,102,108,30],c
 const MODES={borderless:{margin:0,gap:0,border:0},margin:{margin:5,gap:0,border:0},border:{margin:5,gap:0,border:3}};
 // products: example price each, and how many photos make one piece (0 = one per order)
 const PRODS={chibi:[3000,1],mirror:[15000,1],lamp:[25000,1],frameN:[10000,1],key:[5000,2],pend:[8000,1],book:[30000,0],card:[3000,1],cal:[15000,12]};
+// sample products made by the shop, shown as photos; the shop designs them from the customer's photos and details
+const SHOWCASE=[{id:'babyLamp',c:'lamp',img:'mau/khung-den-be.jpg',price:35000,need:9,
+  n:{vi:'Khung đèn kỷ niệm cho bé',en:'Baby keepsake light-up frame',ko:'아기 기념 무드등 액자'},
+  d:{vi:'Khung đèn LED. 1 ảnh tròn lớn và 8 ảnh nhỏ, kèm tên bé, ngày giờ sinh, chiều dài, cân nặng, tên ở nhà và lời chúc. Bạn gửi ảnh và thông tin, tiệm thiết kế giúp.',en:'LED light-up frame. One big round photo and 8 small ones, with the baby\'s name, birth date and time, length, weight, nickname and a wish. Send the photos and details: the shop does the design.',ko:'LED 무드등 액자. 큰 원형 사진 1장과 작은 사진 8장, 아기 이름, 생년월일과 시간, 키, 몸무게, 애칭, 축하 문구가 들어갑니다. 사진과 정보를 보내 주시면 매장에서 디자인해 드립니다.'}}];
+const scById=id=>SHOWCASE.find(x=>x.id===id);
 const CATS=['id','photo','frame','chibi','mirror','lamp','frameN','key','pend','book','card','cal'];
 const catName=c=>t(PRODS[c]?'p_'+c:'cat_'+c);
 const CAPS={bday:{vi:'Chúc mừng sinh nhật',en:'Happy Birthday',ko:'생일 축하해'},love:{vi:'Yêu thương',en:'With love',ko:'사랑해'},thx:{vi:'Cảm ơn bạn',en:'Thank you',ko:'감사합니다'}};
@@ -517,13 +535,13 @@ const TPL=[
  {id:'calA5',c:'cal',n:{vi:'Lịch treo A5 (12 tháng)',en:'Wall calendar A5 (12 months)',ko:'벽걸이 달력 A5 (12개월)'},s:{paper:'A4',orient:'l',mode:'borderless',margin:0,gap:0,border:0,cut:'guides',frame:'cal'},g:[['148x210',12]]},
  {id:'calA4',c:'cal',n:{vi:'Lịch treo A4 (12 tháng)',en:'Wall calendar A4 (12 months)',ko:'벽걸이 달력 A4 (12개월)'},s:{paper:'A4',orient:'p',mode:'borderless',margin:0,gap:0,border:0,cut:'none',frame:'cal'},g:[['210x297',12]]}
 ];
-const DEF={lang:'vi',material:'glossy',paper:'A4',pw:210,ph:297,orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',cutW:0.15,cutC:'#8a8a8a',offX:0,offY:0,rotPack:true,center:true,idGuide:true,frame:'none',fcolor:'#f2a9c4',caption:'',dpi:'300',cur:'₩',bgPrice:3000,decalPrice:500,prices:{},prod:'none',sp:'',lam:false,pp:{},shipMain:4000,shipIsland:3000,calY:new Date().getFullYear()+(new Date().getMonth()>=9?1:0),calM:1};
+const DEF={lang:'vi',material:'glossy',paper:'A4',pw:210,ph:297,orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',cutW:0.15,cutC:'#8a8a8a',offX:0,offY:0,rotPack:true,center:true,idGuide:true,frame:'none',fcolor:'#f2a9c4',caption:'',dpi:'300',cur:'₩',bgPrice:3000,decalPrice:500,prices:{},prod:'none',sp:'',sc:'',lam:false,pp:{},shipMain:4000,shipIsland:3000,calY:new Date().getFullYear()+(new Date().getMonth()>=9?1:0),calM:1};
 const KHACH=location.hash==='#khach';
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('ghepanh3')||'{}'))}catch(e){}
 if(!S.prices||typeof S.prices!=='object')S.prices={};
 if(!S.pp||typeof S.pp!=='object')S.pp={};
-const pprice=id=>{const v=S.pp[id];return v==null||v===''?(id==='lam'?1000:(PRODS[id]||[0])[0]):+v||0};
+const pprice=id=>{const v=S.pp[id];return v==null||v===''?(id==='lam'?1000:id.startsWith('sc_')?((SHOWCASE.find(x=>'sc_'+x.id===id)||{}).price||0):(PRODS[id]||[0])[0]):+v||0};
 let ship='pickup';
 let SP=[];try{SP=JSON.parse(localStorage.getItem('ghepanhSP')||'[]')}catch(e){}
 const spById=id=>SP.find(x=>x.id===id);
@@ -828,19 +846,22 @@ function render(){
 // ---------- bill ----------
 function bill(){
   const rows=[];let tot=0,bgN=0,all=0;
-  groups.forEach(g=>{const q=gQty(g);if(!q)return;const pr=price(g.size);tot+=q*pr;all+=q;rows.push([`${gName(g)} × ${q}`,money(q*pr)])});
+  const scx=scById(S.sc);
+  groups.forEach(g=>{const q=gQty(g);if(!q)return;const pr=scx?0:price(g.size);tot+=q*pr;all+=q;if(!scx)rows.push([`${gName(g)} × ${q}`,money(q*pr)])});
+  if(scx){const pr=pprice('sc_'+scx.id);tot+=pr;rows.push([`${scx.n[S.lang]||scx.n.vi} (${t('sc_inc')})`,money(pr)])}
   items.forEach(it=>{if(it.bg.on)bgN+=it.qty});
   if(bgN&&+S.bgPrice){tot+=bgN*S.bgPrice;rows.push([t('line_bg',bgN),money(bgN*S.bgPrice)])}
   if(decal()&&all&&+S.decalPrice){tot+=all*S.decalPrice;rows.push([t('line_decal',all),money(all*S.decalPrice)])}
   const spx=spById(S.sp);
-  if(spx&&all){const u=Math.ceil(all/Math.max(1,+spx.per||1)),pr=+spx.price||0;if(pr){tot+=u*pr;rows.push([t('line_prod',spx.name,u),money(u*pr)])}}
+  if(scx){}
+  else if(spx&&all){const u=Math.ceil(all/Math.max(1,+spx.per||1)),pr=+spx.price||0;if(pr){tot+=u*pr;rows.push([t('line_prod',spx.name,u),money(u*pr)])}}
   else if(PRODS[S.prod]&&all){const per=PRODS[S.prod][1],u=per?Math.ceil(all/per):1,pr=pprice(S.prod);if(pr){tot+=u*pr;rows.push([t('line_prod',t('p_'+S.prod),u),money(u*pr)])}}
   if(S.lam&&all&&pprice('lam')){tot+=all*pprice('lam');rows.push([t('line_lam',all),money(all*pprice('lam'))])}
   const sf=shipFee();if(sf){tot+=sf;rows.push([t(ship==='island'?'ship_island':'ship_main'),money(sf)])}
   $('#bill').innerHTML=(rows.length?rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(''):`<tr><td>${esc(t('no_items'))}</td><td></td></tr>`)+`<tr class="tot"><td>${esc(t('total'))}</td><td>${esc(money(tot))}</td></tr>`;
   return tot;
 }
-function renderPrices(){$('#ptab').innerHTML=`<b style="grid-column:1/-1">${esc(t('price_prod'))}</b>`+[...Object.keys(PRODS),'lam'].map(id=>`<span>${esc(t('p_'+id))}${PRODS[id]&&PRODS[id][1]>1?` <small>(${esc(t('per_n',PRODS[id][1]))})</small>`:''}</span><input type="number" min="0" data-pp="${id}" value="${pprice(id)}" aria-label="${esc(t('p_'+id))}">`).join('')+`<b style="grid-column:1/-1;margin-top:8px">${esc(t('price_size'))}</b>`+SIZES.map(s=>`<span>${esc(sizeLabel(s))}</span><input type="number" min="0" data-p="${s[0]}" value="${price(s[0])}" aria-label="${esc(sizeLabel(s))}">`).join('')}
+function renderPrices(){$('#ptab').innerHTML=`<b style="grid-column:1/-1">${esc(t('price_prod'))}</b>`+[...SHOWCASE.map(x=>'sc_'+x.id),...Object.keys(PRODS),'lam'].map(id=>`<span>${esc(id.startsWith('sc_')?(()=>{const x=scById(id.slice(3));return x.n[S.lang]||x.n.vi})():t('p_'+id))}${PRODS[id]&&PRODS[id][1]>1?` <small>(${esc(t('per_n',PRODS[id][1]))})</small>`:''}</span><input type="number" min="0" data-pp="${id}" value="${pprice(id)}" aria-label="${esc(t('p_'+id))}">`).join('')+`<b style="grid-column:1/-1;margin-top:8px">${esc(t('price_size'))}</b>`+SIZES.map(s=>`<span>${esc(sizeLabel(s))}</span><input type="number" min="0" data-p="${s[0]}" value="${price(s[0])}" aria-label="${esc(sizeLabel(s))}">`).join('')}
 $('#ptab').addEventListener('input',e=>{const pp=e.target.dataset.pp;if(pp){S.pp[pp]=e.target.value===''?'':+e.target.value;saveS();pushPrices();buildSelects();refreshGP();schedule();return}const id=e.target.dataset.p;if(!id)return;S.prices[id]=e.target.value===''?'':+e.target.value;saveS();pushPrices();refreshGP();schedule()});
 
 // ---------- step 1: sizes ----------
@@ -1021,7 +1042,7 @@ function applyLang(){
 document.querySelectorAll('[data-s]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='color'?'change':'input',()=>{
   const k=el.dataset.s;S[k]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;
   if(k==='border'&&+S.border>0&&S.mode!=='border')S.mode='border';
-  saveS();syncForm();if(['cur','bgPrice','decalPrice','material','prod','lam','shipMain','shipIsland'].includes(k))refreshGP();if(['cur','bgPrice','decalPrice','shipMain','shipIsland'].includes(k)){pushPrices();buildSelects()}if(k==='prod'){S.sp='';saveS();tplCat=PRODS[S.prod]?S.prod:tplCat;renderTpls()}schedule();
+  saveS();syncForm();if(['cur','bgPrice','decalPrice','material','prod','lam','shipMain','shipIsland'].includes(k))refreshGP();if(['cur','bgPrice','decalPrice','shipMain','shipIsland'].includes(k)){pushPrices();buildSelects()}if(k==='prod'){S.sp='';S.sc='';saveS();tplCat=PRODS[S.prod]?S.prod:tplCat;renderTpls()}schedule();
 }));
 $('#orient').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.orient=v;saveS();syncForm();schedule()};
 $('#mode').onclick=e=>{const v=e.target.dataset.v;if(!v)return;Object.assign(S,MODES[v],{mode:v});if(v==='borderless'&&S.cut==='edge')S.cut='none';if(v!=='borderless'&&S.cut==='none')S.cut='edge';saveS();syncForm();schedule()};
@@ -1246,7 +1267,7 @@ function renderOrders(){
     <div class="bt">${st}<button data-oa="open">${esc(t('b_open'))}</button><button data-oa="files">${esc(t('b_files'))}</button><button data-oa="del" class="del">${esc(t('b_delOrder'))}</button></div></div>`}).join(''):`<p class="note">${esc(t('no_orders'))}</p>`;
 }
 const pick=it=>({gid:it.gid,name:it.name,qty:it.qty,fit:it.fit,zoom:it.zoom,ox:it.ox,oy:it.oy,rot:it.rot,adj:{...it.adj},bg:{on:it.bg.on,color:it.bg.color,soft:it.bg.soft}});
-const SETKEYS=['material','paper','pw','ph','orient','mode','margin','gap','border','cut','cutW','cutC','frame','fcolor','caption','prod','sp','lam','calY','calM'];
+const SETKEYS=['material','paper','pw','ph','orient','mode','margin','gap','border','cut','cutW','cutC','frame','fcolor','caption','prod','sp','sc','lam','calY','calM'];
 function layoutData(paths){const set={};SETKEYS.forEach(k=>set[k]=S[k]);const real=items.filter(i=>i.file);return{v:4,set,ship,addr:(KHACH?$('#kAddr'):$('#oAddr')).value.trim(),groups:groups.map(g=>({...g})),items:real.map((it,i)=>({...pick(it),path:paths?paths[i]:null}))}}
 async function uploadAll(id,real,progress){
   const paths=[];
@@ -1337,7 +1358,7 @@ $('#sentBox').addEventListener('click',e=>{if(e.target.matches('[data-new]')){it
 let tplCat='id',tplOn=null;
 const tplName=tp=>tp.n[S.lang]||tp.n.vi;
 function tplSetup(tp){
-  const st={...DEF,...S,frame:'none',fcolor:DEF.fcolor,material:S.material==='dglossy'||S.material==='dmatte'?'glossy':S.material,prod:PRODS[tp.c]?tp.c:'none',sp:'',...tp.s};
+  const st={...DEF,...S,frame:'none',fcolor:DEF.fcolor,material:S.material==='dglossy'||S.material==='dmatte'?'glossy':S.material,prod:PRODS[tp.c]?tp.c:'none',sp:'',sc:'',...tp.s};
   if(tp.cap&&(!S.caption||Object.values(CAPS).some(c=>Object.values(c).includes(S.caption))))st.caption=CAPS[tp.cap][S.lang]||CAPS[tp.cap].vi;
   const gs=tp.g.map(([size,q,cw,ch])=>{const g=newGroup(size,q);if(cw){g.cw=cw;g.ch=ch}return g});
   return{st,gs};
@@ -1352,9 +1373,15 @@ function tplThumb(tp){
   return c;
 }
 function renderTpls(){
-  const cats=SP.length?['shop',...CATS]:CATS;if(tplCat==='shop'&&!SP.length)tplCat='photo';
+  const cats=['shop',...CATS];
   $('#tplTabs').innerHTML=cats.map(c=>`<button data-c="${c}" class="${c===tplCat?'on':''}">${esc(catName(c))}</button>`).join('');
   const box=$('#tpls');box.innerHTML='';
+  SHOWCASE.filter(x=>tplCat==='shop'||x.c===tplCat).forEach(x=>{
+    const b=document.createElement('button');b.className='tpl'+(S.sc===x.id?' on':'');b.dataset.sc=x.id;
+    const im=document.createElement('img');im.src=x.img;im.alt='';im.loading='lazy';
+    const s1=document.createElement('strong');s1.textContent=x.n[S.lang]||x.n.vi;const s2=document.createElement('span');s2.className='pr';s2.textContent=money(pprice('sc_'+x.id));
+    b.append(im,s1,s2);box.append(b);
+  });
   SP.filter(x=>tplCat==='shop'||x.c===tplCat).forEach(x=>{
     const b=document.createElement('button');b.className='tpl'+(S.sp===x.id?' on':'');b.dataset.sp=x.id;
     const c=mockCanvas(x,firstPhoto(),220);b.append(c);
@@ -1369,7 +1396,7 @@ function renderTpls(){
   });
 }
 $('#tplTabs').onclick=e=>{const c=e.target.dataset.c;if(!c)return;tplCat=c;renderTpls()};
-$('#tpls').onclick=e=>{const b=e.target.closest('.tpl');if(!b)return;if(b.dataset.sp){applySP(spById(b.dataset.sp));return}applyTpl(TPL.find(x=>x.id===b.dataset.t))};
+$('#tpls').onclick=e=>{const b=e.target.closest('.tpl');if(!b)return;if(b.dataset.sc){openSC(scById(b.dataset.sc));return}if(b.dataset.sp){applySP(spById(b.dataset.sp));return}applyTpl(TPL.find(x=>x.id===b.dataset.t))};
 function applyTpl(tp){
   const photos=items.filter(i=>!i.empty);
   const real=photos.some(i=>!i.sample)?photos.filter(i=>!i.sample):photos;
@@ -1485,6 +1512,28 @@ $('#stage').addEventListener('pointermove',e=>{if(!v3drag)return;v3ry=v3drag.ry+
 $('#stage').addEventListener('pointerup',()=>{v3drag=null;v3t0=0});
 $('#stage').addEventListener('pointercancel',()=>{v3drag=null});
 
+// ---------- sample products (photos of finished work) ----------
+let scOpen=null;
+function openSC(x){
+  if(!x)return;scOpen=x;
+  $('#shT').textContent=x.n[S.lang]||x.n.vi;$('#shI').src=x.img;$('#shI').alt=$('#shT').textContent;
+  $('#shD').textContent=x.d[S.lang]||x.d.vi;$('#shP').textContent=money(pprice('sc_'+x.id))+' · '+t('sc_inc');
+  $('#shw').hidden=false;$('#shX').focus();
+}
+function closeSC(){$('#shw').hidden=true}
+$('#shX').onclick=closeSC;$('#shw').addEventListener('click',e=>{if(e.target.id==='shw')closeSC()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#shw').hidden)closeSC()});
+$('#shGo').onclick=()=>{
+  const x=scOpen;if(!x)return;
+  const photos=items.filter(i=>!i.empty&&!i.sample);
+  const g=newGroup('60x90',x.need);groups=[g];items=[];
+  photos.forEach(p=>items.push({...p,id:++uid,gid:g.id,adj:{...p.adj},bg:{...p.bg}}));
+  S.prod=PRODS[x.c]?x.c:'none';S.sp='';S.sc=x.id;S.frame='none';tplOn=null;sel=null;saveS();
+  const name=x.n[S.lang]||x.n.vi;
+  for(const id of ['#kNote','#oNote']){const el=$(id);if(el&&!el.value.trim())el.value=t('sc_note',name)}
+  buildSelects();syncForm();renderTpls();renderAll();closeSC();toast(t('sc_done',x.need));
+};
+
 // ---------- the shop's own products: a real product photo with a marked area for the customer photo ----------
 function firstPhoto(){const it=items.find(i=>!i.empty&&!i.sample)||items.find(i=>!i.empty);return it?it.img:null}
 function coverDraw(x,img,bx,by,bw,bh){const iw=img.width,ih=img.height,sc=Math.max(bw/iw,bh/ih);x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();x.drawImage(img,bx+(bw-iw*sc)/2,by+(bh-ih*sc)/2,iw*sc,ih*sc);x.restore()}
@@ -1507,7 +1556,7 @@ function applySP(x){
   groups=[g];items=[];
   real.forEach(p=>items.push({...p,id:++uid,gid:g.id,adj:{...p.adj},bg:{...p.bg},qty:1}));
   if(real.length)setGQty(g,Math.max(1,+x.per||1));
-  S.prod=PRODS[x.c]?x.c:'none';S.sp=x.id;S.frame='none';tplOn=null;sel=null;saveS();buildSelects();syncForm();renderTpls();renderAll();
+  S.prod=PRODS[x.c]?x.c:'none';S.sp=x.id;S.sc='';S.frame='none';tplOn=null;sel=null;saveS();buildSelects();syncForm();renderTpls();renderAll();
   requestAnimationFrame(()=>requestAnimationFrame(open3d));
 }
 function saveSPlocal(){try{localStorage.setItem('ghepanhSP',JSON.stringify(SP))}catch(e){}}
@@ -1598,7 +1647,7 @@ function start(d){
   const a=sampleID(),b=sampleView();
   items.push(newItem('Ảnh thẻ mẫu',a,null,g1.id,{qty:8,sample:true}));
   items.push(newItem('Phong cảnh mẫu',b,null,g2.id,{qty:2,sample:true}));
-  if(KHACH){document.body.classList.add('khach');$('#billSlot').append($('#bill'));tplCat='photo'}
+  if(KHACH){document.body.classList.add('khach');$('#billSlot').append($('#bill'));tplCat='shop'}
   applyLang();initCloud();
   try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js')}catch(e){}
 }

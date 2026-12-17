@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghép ảnh in</title>
+<meta name="claude:search" content="Công cụ ghép ảnh lên tờ giấy in cho tiệm in ảnh, làm theo từng bước: chọn chất liệu và khổ giấy, chọn có mấy cỡ ảnh, nhập số lượng và ảnh cho từng cỡ, chọn viền, chọn đường cắt, rồi chỉnh sáng, tông màu, tách nền. Tự xếp tiết kiệm giấy, tính tiền, lưu đơn, xuất PDF hoặc JPG đúng kích thước. Giao diện hồng và xanh dương, tiếng Việt, English, 한국어. Giống phần mềm dàn trang ảnh thẻ.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f5fe0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style id="pageStyle"></style>
+<style>
+:root{color-scheme:light dark;--blue:#1f5fe0;--navy:#0f2350;--pink:#ff3d8b;--bg:light-dark(#f6f8ff,#0d1630);--panel:light-dark(#fff,#121d3d);--ink:light-dark(#101a33,#eef2ff);--mut:light-dark(#566079,#a8b3cf);--line:light-dark(#dbe2f3,#26345e);--soft:light-dark(#eef3ff,#1a2850);--pinkSoft:light-dark(#ffe6f0,#3a1a35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px clamp(16px,3vw,28px)}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--pink);display:grid;place-items:center;flex:none}
+.logo i{width:18px;height:14px;border:3px solid #fff;border-radius:3px;display:block;position:relative}
+.logo i::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;left:3px;top:1px}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:0;color:#d6e2ff;font-size:14px}
+.hr{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#stats{font-size:15px;color:#fff;background:rgba(255,255,255,.16);padding:8px 14px;border-radius:999px}
+#stats b{color:#fff;background:var(--pink);padding:2px 10px;border-radius:999px;font-weight:600}
+#lang{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:999px;overflow:hidden}
+#lang button{background:none;border:0;color:#fff;min-height:38px;border-radius:0;padding:0 12px;font-size:14px}
+#lang button.on{background:#fff;color:var(--blue)}
+main{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr)}
+aside{border-inline-end:1px solid var(--line);background:var(--panel);height:calc(100vh - 64px);overflow:auto;padding:4px 0 40px}
+#desk{background:var(--navy);height:calc(100vh - 64px);overflow:auto;padding:24px clamp(12px,3vw,40px) 60px;display:flex;flex-direction:column;align-items:center;gap:28px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside,#desk{height:auto;overflow:visible}#desk{order:-1;max-height:75vh;overflow:auto}}
+section{padding:18px 20px;border-bottom:1px solid var(--line)}
+h2{font-size:17px;margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:10px}
+h2 b{min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:14px;display:grid;place-items:center;flex:none}
+h2 b.z{background:var(--blue)}
+label{display:block;font-size:14px;color:var(--mut)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin-top:10px}
+input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink)}
+input[type=number],input[type=text],select,textarea{width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:4px}
+textarea{height:64px;padding:8px 10px;resize:vertical}
+input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:4px;padding:4px}
+input[type=range]{width:100%;accent-color:var(--pink);height:30px;margin:0}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:40px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--pink);flex:none}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--blue)}button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
+.seg.n{grid-template-columns:repeat(6,minmax(0,1fr))}
+.seg button{font-size:15px;padding:8px 6px;line-height:1.2}
+.seg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.note{font-size:14px;color:var(--mut);margin:10px 0 0}
+.warn{background:var(--pinkSoft);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.warn:empty{display:none}
+details.more{margin-top:10px}
+details.more>summary{cursor:pointer;font-size:15px;font-weight:500;min-height:40px;display:flex;align-items:center;color:var(--blue)}
+.srow{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
+.dot{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.cus{display:flex;gap:6px;align-items:center;grid-column:2;font-size:14px;color:var(--mut)}.cus input{margin:0;width:90px}
+.grp{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:var(--bg)}
+.grp.over{border-color:var(--pink);background:var(--pinkSoft)}
+.gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gh strong{font-size:16px;flex:1 1 120px}
+.q{display:flex;align-items:center}.q button{width:40px;padding:0}.q input{width:68px;text-align:center;margin:0 4px}
+.gp{font-size:14px;color:var(--mut);margin-top:4px}
+.phs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ph{position:relative;width:84px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--soft);cursor:pointer}
+.ph.sel{border-color:var(--pink)}
+.ph img{width:100%;height:84px;object-fit:cover;display:block}
+.ph input{width:100%;height:32px;margin:0;border:0;border-radius:0;text-align:center;font-size:15px;background:var(--panel)}
+.ph .x{position:absolute;top:4px;right:4px;width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:0;font-size:15px;line-height:1}
+.add{width:84px;height:116px;border:2px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mut);padding:6px;background:none}
+.add:hover{border-color:var(--pink);color:var(--pink)}
+.gbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.gbt button{min-height:38px;font-size:14px}
+.sl{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:4px}
+.sl output{text-align:end;font-variant-numeric:tabular-nums;color:var(--ink)}
+h4{margin:14px 0 2px;font-size:14px;font-weight:600}
+.ed{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+.ed img{width:72px;height:72px;object-fit:cover;border-radius:10px}
+.ed strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.sw button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw button.on{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.r button{min-height:38px;font-size:14px}
+.del{color:var(--pink)}
+.go{display:grid;gap:8px;margin-top:12px}
+.go button{font-size:16px;font-weight:600;min-height:50px}
+.pri{background:var(--pink)!important;color:#fff!important;border-color:var(--pink)!important}
+.sec{background:var(--blue)!important;color:#fff!important;border-color:var(--blue)!important}
+.tips{font-size:14px;color:var(--mut);padding-left:18px;margin:12px 0 0}
+.tips li{margin-bottom:4px}
+.bill{width:100%;border-collapse:collapse;font-size:15px;margin-top:4px}
+.bill td{padding:6px 0;border-bottom:1px solid var(--line)}.bill td:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.bill tr.tot td{font-weight:700;font-size:20px;border:0;padding-top:10px}
+.bill tr.tot td:last-child{color:var(--pink)}
+.ptab{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:6px 10px;align-items:center;font-size:14px;margin-top:10px}
+.ptab input{margin:0;height:40px}
+.ord{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ord strong{font-size:15px}.ord .bt{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.ord .bt button{min-height:36px;font-size:14px;padding:0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:38px;font-size:14px;border-radius:999px}
+.tabs button.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:12px}
+.tpl{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--bg);text-align:start;min-height:0;height:auto;font-size:13px;line-height:1.3}
+.tpl:hover{border-color:var(--pink)}.tpl.on{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+.tpl canvas{width:100%;height:auto;border-radius:4px;box-shadow:0 2px 6px rgba(15,35,80,.25);background:#fff}
+.khach .staff{display:none!important}.cust{display:none}.khach .cust{display:block}
+.acct{background:var(--soft);border-radius:12px;padding:12px;margin-bottom:12px}
+.acct .r{margin-top:8px}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--blue);margin-inline-start:6px}
+.badge.k{background:var(--pink);color:#fff}
+.ord select{height:36px;margin:0;width:auto;font-size:14px}
+.done{background:var(--soft);border-radius:12px;padding:16px;margin-top:12px;font-size:16px}
+.done strong{color:var(--pink);font-size:22px;display:block}
+#net{display:none;font-size:13px;background:var(--pink);color:#fff;padding:4px 12px;border-radius:999px}
+.pg{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.pg canvas{box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff;touch-action:none;cursor:grab;max-width:100%}
+.pg div{color:#c9d6ff;font-size:14px}
+.sample{color:#c9d6ff;font-size:13px;text-align:center}
+.empty{color:#c9d6ff;text-align:center;margin-top:20vh}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;border-left:4px solid var(--pink)}
+#toast.on{opacity:1}
+#printArea{display:none}
+@media print{body>*{display:none!important}#printArea{display:block!important}#printArea img{display:block;break-after:page}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i></div>
+  <div><h1 data-i="title">Ghép ảnh in</h1><p data-i="sub">Dàn ảnh lên giấy cho máy Epson L8050</p></div>
+  <div class="hr">
+    <span id="net" data-i="offline_b">Mất mạng</span><div id="stats">…</div>
+    <div id="lang"><button data-v="vi">VI</button><button data-v="en">EN</button><button data-v="ko">한국어</button></div>
+  </div>
+</header>
+<main>
+<aside>
+  <section>
+    <h2><b class="z">★</b><span data-i="s_tpl">Kho mẫu</span></h2>
+    <p class="note" style="margin-top:0" data-i="n_tpl">Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.</p>
+    <div class="tabs" id="tplTabs" style="margin-top:10px"><button data-c="id" data-i="cat_id">Ảnh thẻ</button><button data-c="photo" data-i="cat_photo">Ảnh kỷ niệm</button><button data-c="frame" data-i="cat_frame">Khung trang trí</button></div>
+    <div class="tpls" id="tpls"></div>
+  </section>
+
+  <section>
+    <h2><b class="z">0</b><span data-i="s_paper">Chất liệu và khổ giấy</span></h2>
+    <div class="f">
+      <label><span data-i="l_material">Chất liệu giấy</span><select id="material" data-s="material">
+        <option value="glossy" data-i="mat_glossy">Giấy bóng</option>
+        <option value="luster" data-i="mat_luster">Giấy lụa</option>
+        <option value="matte" data-i="mat_matte">Giấy mờ</option>
+        <option value="dglossy" data-i="mat_dglossy">Decal bóng</option>
+        <option value="dmatte" data-i="mat_dmatte">Decal mờ</option>
+      </select></label>
+      <label><span data-i="l_paper">Khổ giấy</span><select id="paper" data-s="paper"></select></label>
+    </div>
+    <div class="f" id="customPaper">
+      <label><span data-i="l_w">Rộng (mm)</span><input type="number" id="pw" data-s="pw" min="20" max="216"></label>
+      <label><span data-i="l_h">Cao (mm)</span><input type="number" id="ph" data-s="ph" min="20" max="1200"></label>
+    </div>
+    <div class="seg" style="margin-top:12px" id="orient">
+      <button data-v="p" data-i="portrait">Giấy dọc</button><button data-v="l" data-i="landscape">Giấy ngang</button>
+    </div>
+  </section>
+
+  <section>
+    <h2><b>1</b><span data-i="s_sizes">Có mấy cỡ ảnh?</span></h2>
+    <div class="seg n" id="nsizes"></div>
+    <div id="sizes"></div>
+  </section>
+
+  <section>
+    <h2><b>2</b><span data-i="s_qty">Số lượng và ảnh cho từng cỡ</span></h2>
+    <p class="note" style="margin-top:0" data-i="n_qty">Nhập số tấm cần in, rồi thêm ảnh vào đúng cỡ. Kéo thả ảnh vào khung, hoặc Ctrl+V để dán.</p>
+    <div id="groups"></div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </section>
+
+  <section>
+    <h2><b>3</b><span data-i="s_border">Viền</span></h2>
+    <div class="seg" id="mode">
+      <button data-v="borderless" data-i="m_borderless">Không viền (tràn lề)</button><button data-v="margin" data-i="m_margin">Có lề giấy</button><button data-v="border" data-i="m_border">Viền trắng từng ảnh</button>
+    </div>
+    <p class="note" id="modeNote"></p>
+    <div class="f">
+      <label><span data-i="l_border">Viền trắng mỗi ảnh (mm)</span><input type="number" id="border" data-s="border" min="0" step="0.5"></label>
+      <label><span data-i="l_margin">Lề giấy (mm)</span><input type="number" id="margin" data-s="margin" min="0" step="0.5"></label>
+      <label><span data-i="l_gap">Khoảng cách ảnh (mm)</span><input type="number" id="gap" data-s="gap" min="0" step="0.5"></label>
+    </div>
+    <div class="f">
+      <label><span data-i="l_frame">Khung trang trí</span><select id="frame" data-s="frame">
+        <option value="none" data-i="fr_none">Không có</option>
+        <option value="polaroid" data-i="fr_polaroid">Polaroid (có dòng chữ)</option>
+        <option value="color" data-i="fr_color">Viền màu</option>
+        <option value="round" data-i="fr_round">Bo góc</option>
+        <option value="film" data-i="fr_film">Dải phim</option>
+      </select></label>
+      <label id="fcolorL"><span data-i="l_fcolor">Màu viền</span><input type="color" id="fcolor" data-s="fcolor"></label>
+    </div>
+    <label id="captionL" style="margin-top:10px"><span data-i="l_caption">Dòng chữ dưới ảnh</span><input type="text" id="caption" data-s="caption" maxlength="40"></label>
+  </section>
+
+  <section>
+    <h2><b>4</b><span data-i="s_cut">Đường cắt</span></h2>
+    <label><span data-i="l_cut">Kiểu đường cắt</span><select id="cut" data-s="cut">
+      <option value="edge" data-i="c_edge">Vạch ở mép giấy</option>
+      <option value="guides" data-i="c_guides">Vạch dóng giữa các ảnh</option>
+      <option value="marks" data-i="c_marks">Dấu cắt ở góc ảnh</option>
+      <option value="outline" data-i="c_outline">Khung quanh ảnh</option>
+      <option value="none" data-i="c_none">Không có</option>
+    </select></label>
+    <div class="f">
+      <label><span data-i="l_cutW">Độ dày nét (mm)</span><input type="number" id="cutW" data-s="cutW" min="0.05" max="1" step="0.05"></label>
+      <label><span data-i="l_cutC">Màu nét</span><input type="color" id="cutC" data-s="cutC"></label>
+    </div>
+    <div class="warn" id="warn"></div>
+  </section>
+
+  <section>
+    <h2><b>5</b><span data-i="s_edit">Các chỉnh sửa khác</span></h2>
+    <div id="editor"></div>
+    <details class="more staff">
+      <summary data-i="more">Tuỳ chọn xếp và máy in</summary>
+      <label class="chk"><input type="checkbox" id="rotPack" data-s="rotPack"><span data-i="l_rotPack">Cho phép xoay ảnh để tiết kiệm giấy</span></label>
+      <label class="chk"><input type="checkbox" id="center" data-s="center"><span data-i="l_center">Căn giữa trang</span></label>
+      <label class="chk"><input type="checkbox" id="idGuide" data-s="idGuide"><span data-i="l_idGuide">Hiện khung canh mặt cho ảnh thẻ (chỉ trên màn hình)</span></label>
+      <div class="f">
+        <label><span data-i="l_offX">Bù lệch máy ngang (mm)</span><input type="number" id="offX" data-s="offX" step="0.1"></label>
+        <label><span data-i="l_offY">Bù lệch máy dọc (mm)</span><input type="number" id="offY" data-s="offY" step="0.1"></label>
+      </div>
+    </details>
+  </section>
+
+  <section class="cust">
+    <h2><b>6</b><span data-i="s_send">Gửi đơn cho tiệm</span></h2>
+    <div id="billSlot"></div>
+    <div id="sendForm">
+      <div class="f">
+        <label><span data-i="l_name">Tên</span><input type="text" id="kName" autocomplete="name"></label>
+        <label><span data-i="l_phone">Số điện thoại / Zalo / FB</span><input type="text" id="kPhone" autocomplete="tel"></label>
+      </div>
+      <label style="margin-top:10px"><span data-i="l_note">Ghi chú</span><textarea id="kNote"></textarea></label>
+      <p class="note" data-i="n_send">Tiệm sẽ liên hệ bạn qua số điện thoại hoặc Zalo/FB khi in xong.</p>
+      <div class="go"><button class="pri" id="bSend" data-i="b_send">Gửi đơn</button></div>
+    </div>
+    <div id="sentBox"></div>
+  </section>
+
+  <section class="staff">
+    <h2><b>6</b><span data-i="s_order">Đơn hàng và giá</span></h2>
+    <div class="acct" id="acct"></div>
+    <table class="bill" id="bill"></table>
+    <div class="f">
+      <label><span data-i="l_name">Tên khách</span><input type="text" id="oName" autocomplete="off"></label>
+      <label><span data-i="l_phone">Số điện thoại / Zalo / FB</span><input type="text" id="oPhone" autocomplete="off"></label>
+    </div>
+    <label style="margin-top:10px"><span data-i="l_note">Ghi chú</span><textarea id="oNote"></textarea></label>
+    <div class="go"><button id="bSave" class="sec" data-i="b_saveOrder">Lưu đơn (giữ 7 ngày)</button></div>
+    <details class="more" id="ordersBox">
+      <summary><span data-i="orders_title">Đơn đã lưu trên máy này</span>&nbsp;(<span id="oCount">0</span>)</summary>
+      <div id="orders"></div>
+    </details>
+    <details class="more">
+      <summary data-i="prices_title">Bảng giá (sửa được)</summary>
+      <div class="f">
+        <label><span data-i="l_cur">Tiền tệ</span><select id="cur" data-s="cur"><option value="₩">₩ (KRW)</option><option value="đ">đ (VND)</option><option value="$">$ (USD)</option></select></label>
+        <label><span data-i="l_bgPrice">Phí tách nền / ảnh</span><input type="number" id="bgPrice" data-s="bgPrice" min="0"></label>
+        <label><span data-i="l_decal">Phụ thu decal / ảnh</span><input type="number" id="decalPrice" data-s="decalPrice" min="0"></label>
+      </div>
+      <p class="note" data-i="price_hint">Giá mỗi tấm ảnh theo cỡ. Giá ban đầu chỉ là giá mẫu, anh sửa lại cho đúng giá tiệm.</p>
+      <div class="ptab" id="ptab"></div>
+    </details>
+  </section>
+
+  <section class="staff">
+    <h2><b>7</b><span data-i="s_export">Xuất file in</span></h2>
+    <label><span data-i="l_dpi">Độ phân giải</span><select id="dpi" data-s="dpi">
+      <option value="300" data-i="dpi300">300 DPI (chuẩn)</option>
+      <option value="360" data-i="dpi360">360 DPI (Epson)</option>
+      <option value="600" data-i="dpi600">600 DPI (nét nhất, file nặng)</option>
+    </select></label>
+    <div class="go">
+      <button class="pri" id="bPdf" data-i="b_pdf">Tải PDF để in</button>
+      <button id="bJpg" data-i="b_jpg">Tải ảnh JPG từng trang</button>
+      <button id="bPrint" hidden data-i="b_print">In ngay</button>
+    </div>
+    <ul class="tips">
+      <li id="tipMedia"></li>
+      <li data-i="tip1">Khi in chọn Epson L8050, tỷ lệ 100% (kích thước thực), không chọn "Vừa trang".</li>
+      <li data-i="tip2">Khổ giấy trong driver phải giống khổ đã chọn ở bước 0.</li>
+      <li data-i="tip3">Chế độ không viền: tick Borderless trong driver.</li>
+      <li data-i="tip4">Nếu bản in bị lệch, đo số mm lệch rồi nhập vào ô Bù lệch máy ở bước 5.</li>
+    </ul>
+  </section>
+</aside>
+<div id="desk"></div>
+</main>
+<div id="printArea"></div>
+<div id="toast" role="status"></div>
+<script src="supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T={
+vi:{title:'Ghép ảnh in',sub:'Dàn ảnh lên giấy cho máy Epson L8050',s_paper:'Chất liệu và khổ giấy',l_material:'Chất liệu giấy',mat_glossy:'Giấy bóng',mat_luster:'Giấy lụa',mat_matte:'Giấy mờ',mat_dglossy:'Decal bóng',mat_dmatte:'Decal mờ',l_paper:'Khổ giấy',l_w:'Rộng (mm)',l_h:'Cao (mm)',portrait:'Giấy dọc',landscape:'Giấy ngang',custom:'Tự nhập kích thước…',
+s_sizes:'Có mấy cỡ ảnh?',size_n:'Cỡ {0}',
+s_qty:'Số lượng và ảnh cho từng cỡ',n_qty:'Nhập số tấm cần in, rồi thêm ảnh vào đúng cỡ. Kéo thả ảnh vào khung, hoặc Ctrl+V để dán.',qty:'Số tấm',add_photos:'+ Thêm ảnh',b_fill:'Lấp đầy trang',no_photo:'Chưa có ảnh: đang hiện khung trống.',photo_qty:'Số tấm của ảnh',
+s_border:'Viền',m_borderless:'Không viền (tràn lề)',m_margin:'Có lề giấy',m_border:'Viền trắng từng ảnh',
+note_borderless:'Ảnh tràn sát mép giấy và sát nhau. Nhớ tick Borderless trong driver.',note_margin:'Chừa lề quanh tờ giấy, ảnh không có viền trắng.',note_border:'Mỗi ảnh có viền trắng, chỉnh độ dày ở ô bên dưới.',
+l_margin:'Lề giấy (mm)',l_gap:'Khoảng cách ảnh (mm)',l_border:'Viền trắng mỗi ảnh (mm)',
+s_cut:'Đường cắt',l_cut:'Kiểu đường cắt',c_edge:'Vạch ở mép giấy',c_guides:'Vạch dóng giữa các ảnh',c_marks:'Dấu cắt ở góc ảnh',c_outline:'Khung quanh ảnh',c_none:'Không có',l_cutW:'Độ dày nét (mm)',l_cutC:'Màu nét',
+w_big:'Lớn hơn khổ giấy, chưa xếp được: {0}.',w_margin:'Lề dưới 3 mm: khi in có lề, máy sẽ mất mép ảnh. Tăng lề hoặc chọn Không viền.',w_empty:'{0} chưa có ảnh, đang hiện khung trống (khung trống không được in ra).',w_edge:'Vạch ở mép giấy cần lề lớn hơn 0 mới thấy được.',
+s_edit:'Các chỉnh sửa khác',pick:'Bấm vào một ảnh ở bản xem trước hoặc ở bước 2 để chỉnh ảnh đó.',more:'Tuỳ chọn xếp và máy in',l_rotPack:'Cho phép xoay ảnh để tiết kiệm giấy',l_center:'Căn giữa trang',l_idGuide:'Hiện khung canh mặt cho ảnh thẻ (chỉ trên màn hình)',l_offX:'Bù lệch máy ngang (mm)',l_offY:'Bù lệch máy dọc (mm)',
+fit:'Cách đặt ảnh',fit_cover:'Cắt cho đầy khung',fit_contain:'Giữ trọn ảnh',b_rot:'Xoay 90°',b_reset:'Đặt lại',b_del:'Xoá ảnh',
+h_pos:'Căn ngang dọc',l_zoom:'Phóng to',l_x:'Ngang',l_y:'Dọc',h_color:'Ánh sáng và màu',l_tone:'Tông màu',l_br:'Độ sáng',l_ct:'Tương phản',l_sat:'Độ đậm màu',l_warm:'Ấm / lạnh',
+tone_none:'Gốc',tone_bright:'Sáng trong',tone_warm:'Ấm áp',tone_cool:'Mát lạnh',tone_vivid:'Rực rỡ',tone_soft:'Dịu nhẹ',tone_film:'Phim xưa',tone_sepia:'Cổ điển nâu',tone_bw:'Đen trắng',
+h_bg:'Tách nền',bg_on:'Tách nền, thay bằng màu',l_soft:'Độ mềm mép',bg_loading:'Đang tách nền…',bg_fail:'Không tách nền được trên máy này. Hãy mở bản web có mạng.',bg_hint:'Hợp với ảnh chân dung, ảnh thẻ. Phóng to xem kỹ mép tóc trước khi in.',n_drag:'Có thể kéo ảnh ngay trên bản xem trước để căn, lăn chuột để phóng to.',
+filled:'Cỡ {0}: {1} tấm',bad_files:'{0} file không đọc được (ảnh HEIC của iPhone cần đổi sang JPG trước).',
+s_order:'Đơn hàng và giá',l_name:'Tên khách',l_phone:'Số điện thoại / Zalo / FB',l_note:'Ghi chú',b_saveOrder:'Lưu đơn (giữ 7 ngày)',orders_title:'Đơn đã lưu trên máy này',b_open:'Mở lại',b_files:'Tải ảnh gốc',b_delOrder:'Xoá',saved:'Đã lưu đơn.',no_orders:'Chưa có đơn nào. Đơn tự xoá sau 7 ngày.',no_db:'Trình duyệt này không cho lưu đơn.',opened:'Đã mở đơn của {0}.',no_name:'Khách lẻ',expires:'còn {0} ngày',
+prices_title:'Bảng giá (sửa được)',l_cur:'Tiền tệ',l_bgPrice:'Phí tách nền / ảnh',l_decal:'Phụ thu decal / ảnh',price_hint:'Giá mỗi tấm ảnh theo cỡ. Giá ban đầu chỉ là giá mẫu, anh sửa lại cho đúng giá tiệm.',line_bg:'Tách nền × {0}',line_decal:'Phụ thu decal × {0}',total:'Tổng cộng',no_items:'Chưa có ảnh nào.',
+s_export:'Xuất file in',l_dpi:'Độ phân giải',dpi300:'300 DPI (chuẩn)',dpi360:'360 DPI (Epson)',dpi600:'600 DPI (nét nhất, file nặng)',b_pdf:'Tải PDF để in',b_jpg:'Tải ảnh JPG từng trang',b_print:'In ngay',
+tipMedia:'Trong driver chọn loại giấy: {0}.',tip1:'Khi in chọn Epson L8050, tỷ lệ 100% (kích thước thực), không chọn "Vừa trang".',tip2:'Khổ giấy trong driver phải giống khổ đã chọn ở bước 0.',tip3:'Chế độ không viền: tick Borderless trong driver.',tip4:'Nếu bản in bị lệch, đo số mm lệch rồi nhập vào ô Bù lệch máy ở bước 5.',
+working:'Đang xử lý…',saved_file:'Đã lưu {0}',save_fail:'Không lưu được: {0}',nothing:'Chưa có ảnh nào để in.',stats_empty:'Chưa có ảnh',stats:'{0} tờ {1} · {2} ảnh',page:'Trang {0} / {1} · {2} ảnh',sample:'Đang hiện ảnh mẫu. Xoá ảnh mẫu rồi thêm ảnh của khách.',empty:'Chọn cỡ ảnh và số lượng ở cột bên trái.',
+tag_kHalf:'반명함',tag_kPass:'hộ chiếu / thẻ Hàn',tag_us:'visa Mỹ',tag_kCard:'명함판',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Tự nhập…',s_tpl:'Kho mẫu',n_tpl:'Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.',cat_id:'Ảnh thẻ',cat_photo:'Ảnh kỷ niệm',cat_frame:'Khung trang trí',tpl_applied:'Đã dùng mẫu: {0}',l_frame:'Khung trang trí',fr_none:'Không có',fr_polaroid:'Polaroid (có dòng chữ)',fr_color:'Viền màu',fr_round:'Bo góc',fr_film:'Dải phim',l_fcolor:'Màu viền',l_caption:'Dòng chữ dưới ảnh',tpl_n:'{0} tấm',offline_b:'Mất mạng',acct_title:'Tài khoản nhân viên',l_email:'Email',l_pass:'Mật khẩu',b_login:'Đăng nhập',b_signup:'Tạo tài khoản',b_logout:'Đăng xuất',logged:'Đang đăng nhập: {0}',not_staff:'Email này chưa có trong danh sách nhân viên. Nhờ chủ tiệm thêm vào.',add_staff:'Thêm email nhân viên',b_add:'Thêm',staff_added:'Đã thêm {0}',signup_sent:'Đã tạo tài khoản. Mở email để bấm xác nhận rồi đăng nhập.',login_fail:'Chưa đăng nhập được: {0}',offline:'Đang mất mạng: đơn sẽ lưu trên máy này.',no_cloud:'Chưa đăng nhập: đơn chỉ lưu trên máy này.',local_only:'chỉ trên máy này',src_customer:'Khách đặt',src_shop:'Tại tiệm',st_new:'Mới',st_printing:'Đang in',st_done:'Xong',st_cancelled:'Huỷ',new_orders:'Có {0} đơn mới của khách',cust_link:'Link cho khách tự đặt:',b_copy:'Sao chép link',copied:'Đã sao chép link',title_k:'Đặt in ảnh',sub_k:'Chọn mẫu, thêm ảnh của bạn rồi gửi đơn cho tiệm',s_send:'Gửi đơn cho tiệm',n_send:'Tiệm sẽ liên hệ bạn qua số điện thoại hoặc Zalo/FB khi in xong.',b_send:'Gửi đơn',need_contact:'Vui lòng nhập tên và số điện thoại / Zalo.',need_photo:'Hãy thêm ít nhất một ảnh của bạn.',sending:'Đang gửi ảnh {0}/{1}…',sent:'Tiệm đã nhận đơn của bạn.',sent_code:'Mã đơn',b_new:'Đặt đơn khác',send_fail:'Gửi chưa được: {0}',saved_cloud:'Đã lưu đơn, mọi máy đều thấy.',loading:'Đang tải…',orders_cloud:'Đơn chung cho mọi máy'},
+en:{title:'Photo print layout',sub:'Lay out photos on paper for the Epson L8050',s_paper:'Paper type and size',l_material:'Paper type',mat_glossy:'Glossy',mat_luster:'Luster / satin',mat_matte:'Matte',mat_dglossy:'Glossy sticker',mat_dmatte:'Matte sticker',l_paper:'Paper size',l_w:'Width (mm)',l_h:'Height (mm)',portrait:'Portrait',landscape:'Landscape',custom:'Custom size…',
+s_sizes:'How many photo sizes?',size_n:'Size {0}',
+s_qty:'Quantity and photos for each size',n_qty:'Enter how many prints you need, then add the photos to the right size. Drop photos on a box, or paste with Ctrl+V.',qty:'Prints',add_photos:'+ Add photos',b_fill:'Fill page',no_photo:'No photo yet: showing empty frames.',photo_qty:'Prints of this photo',
+s_border:'Border',m_borderless:'Borderless (full bleed)',m_margin:'Paper margin',m_border:'White border per photo',
+note_borderless:'Photos run to the paper edge and touch. Tick Borderless in the driver.',note_margin:'A margin around the sheet, no white border on the photos.',note_border:'Each photo gets a white border; set its width below.',
+l_margin:'Paper margin (mm)',l_gap:'Gap between photos (mm)',l_border:'White border per photo (mm)',
+s_cut:'Cut lines',l_cut:'Cut line style',c_edge:'Marks at paper edge',c_guides:'Guides between photos',c_marks:'Corner crop marks',c_outline:'Outline each photo',c_none:'None',l_cutW:'Line width (mm)',l_cutC:'Line colour',
+w_big:'Larger than the paper, not placed: {0}.',w_margin:'Margin under 3 mm: with normal printing the printer cuts off the edge. Increase it or choose Borderless.',w_empty:'{0} has no photo yet; showing empty frames (they are not printed).',w_edge:'Marks at the paper edge need a margin above 0.',
+s_edit:'Other adjustments',pick:'Click a photo in the preview or in step 2 to adjust it.',more:'Layout and printer options',l_rotPack:'Allow rotating photos to save paper',l_center:'Centre on page',l_idGuide:'Show face guide on ID photos (screen only)',l_offX:'Printer offset X (mm)',l_offY:'Printer offset Y (mm)',
+fit:'Placement',fit_cover:'Fill the frame',fit_contain:'Show whole photo',b_rot:'Rotate 90°',b_reset:'Reset',b_del:'Delete photo',
+h_pos:'Position',l_zoom:'Zoom',l_x:'Horizontal',l_y:'Vertical',h_color:'Light and colour',l_tone:'Tone',l_br:'Brightness',l_ct:'Contrast',l_sat:'Saturation',l_warm:'Warm / cool',
+tone_none:'Original',tone_bright:'Bright',tone_warm:'Warm',tone_cool:'Cool',tone_vivid:'Vivid',tone_soft:'Soft',tone_film:'Film',tone_sepia:'Sepia',tone_bw:'Black & white',
+h_bg:'Background removal',bg_on:'Remove background, replace with colour',l_soft:'Edge softness',bg_loading:'Removing background…',bg_fail:'Background removal is not available here. Open the online version.',bg_hint:'Works best on portraits and ID photos. Zoom in to check the hair edge before printing.',n_drag:'You can also drag a photo in the preview to position it, and scroll to zoom.',
+filled:'Size {0}: {1} prints',bad_files:'{0} file(s) could not be read (convert iPhone HEIC photos to JPG first).',
+s_order:'Order and price',l_name:'Customer name',l_phone:'Phone / Zalo / Facebook',l_note:'Notes',b_saveOrder:'Save order (kept 7 days)',orders_title:'Orders saved on this computer',b_open:'Open',b_files:'Download originals',b_delOrder:'Delete',saved:'Order saved.',no_orders:'No orders yet. Orders are deleted after 7 days.',no_db:'This browser cannot save orders.',opened:'Opened the order for {0}.',no_name:'Walk-in',expires:'{0} days left',
+prices_title:'Price list (editable)',l_cur:'Currency',l_bgPrice:'Background removal / photo',l_decal:'Sticker paper extra / photo',price_hint:'Price per photo by size. The starting prices are only examples: set your own.',line_bg:'Background removal × {0}',line_decal:'Sticker extra × {0}',total:'Total',no_items:'No photos yet.',
+s_export:'Export for printing',l_dpi:'Resolution',dpi300:'300 DPI (standard)',dpi360:'360 DPI (Epson)',dpi600:'600 DPI (sharpest, large file)',b_pdf:'Download PDF to print',b_jpg:'Download JPG per page',b_print:'Print now',
+tipMedia:'In the driver, set paper type: {0}.',tip1:'Print to the Epson L8050 at 100% (actual size), not "Fit to page".',tip2:'Set the same paper size in the driver as in step 0.',tip3:'Borderless mode: tick Borderless in the driver.',tip4:'If prints come out shifted, measure it in mm and enter it as printer offset in step 5.',
+working:'Working…',saved_file:'Saved {0}',save_fail:'Could not save: {0}',nothing:'No photos to print yet.',stats_empty:'No photos',stats:'{0} × {1} · {2} photos',page:'Page {0} / {1} · {2} photos',sample:'Showing sample photos. Delete them and add your customer\'s photos.',empty:'Choose sizes and quantities on the left.',
+tag_kHalf:'Korean half-ID',tag_kPass:'passport / Korean ID',tag_us:'US visa',tag_kCard:'business-card size',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Custom…',s_tpl:'Templates',n_tpl:'Click a template to try it with the photos you added. You can still change everything in the steps below.',cat_id:'ID photos',cat_photo:'Keepsake prints',cat_frame:'Decorative frames',tpl_applied:'Template: {0}',l_frame:'Decorative frame',fr_none:'None',fr_polaroid:'Polaroid (with caption)',fr_color:'Colour border',fr_round:'Rounded corners',fr_film:'Film strip',l_fcolor:'Border colour',l_caption:'Caption under photo',tpl_n:'{0} prints',offline_b:'Offline',acct_title:'Staff account',l_email:'Email',l_pass:'Password',b_login:'Sign in',b_signup:'Create account',b_logout:'Sign out',logged:'Signed in: {0}',not_staff:'This email is not on the staff list yet. Ask the owner to add it.',add_staff:'Add staff email',b_add:'Add',staff_added:'Added {0}',signup_sent:'Account created. Open the email to confirm, then sign in.',login_fail:'Could not sign in: {0}',offline:'Offline: orders are saved on this computer.',no_cloud:'Not signed in: orders are saved on this computer only.',local_only:'this computer only',src_customer:'Customer',src_shop:'In shop',st_new:'New',st_printing:'Printing',st_done:'Done',st_cancelled:'Cancelled',new_orders:'{0} new customer order(s)',cust_link:'Customer order link:',b_copy:'Copy link',copied:'Link copied',title_k:'Order prints',sub_k:'Pick a template, add your photos and send the order to the shop',s_send:'Send the order',n_send:'The shop will contact you by phone or Zalo/Facebook when the prints are ready.',b_send:'Send order',need_contact:'Please enter your name and phone / Zalo.',need_photo:'Please add at least one of your photos.',sending:'Uploading photo {0}/{1}…',sent:'The shop has received your order.',sent_code:'Order code',b_new:'Place another order',send_fail:'Could not send: {0}',saved_cloud:'Order saved for all computers.',loading:'Loading…',orders_cloud:'Shared orders'},
+ko:{title:'사진 인화 배치',sub:'Epson L8050용 사진 용지 배치',s_paper:'용지 종류와 크기',l_material:'용지 종류',mat_glossy:'광택지',mat_luster:'반광(러스터)지',mat_matte:'무광지',mat_dglossy:'광택 스티커지',mat_dmatte:'무광 스티커지',l_paper:'용지 크기',l_w:'가로 (mm)',l_h:'세로 (mm)',portrait:'세로 방향',landscape:'가로 방향',custom:'직접 입력…',
+s_sizes:'사진 크기는 몇 가지인가요?',size_n:'크기 {0}',
+s_qty:'크기별 수량과 사진',n_qty:'인쇄할 장수를 입력하고 해당 크기에 사진을 추가하세요. 상자에 끌어 놓거나 Ctrl+V로 붙여넣을 수 있습니다.',qty:'장수',add_photos:'+ 사진 추가',b_fill:'용지 채우기',no_photo:'사진 없음: 빈 틀을 표시 중입니다.',photo_qty:'이 사진 장수',
+s_border:'테두리',m_borderless:'무테 (가장자리까지)',m_margin:'용지 여백',m_border:'사진마다 흰 테두리',
+note_borderless:'사진이 용지 끝까지, 서로 붙어서 인쇄됩니다. 드라이버에서 무테(Borderless)를 체크하세요.',note_margin:'용지 둘레에 여백을 두고, 사진에는 흰 테두리가 없습니다.',note_border:'사진마다 흰 테두리가 들어갑니다. 두께는 아래에서 조절하세요.',
+l_margin:'용지 여백 (mm)',l_gap:'사진 간격 (mm)',l_border:'사진 흰 테두리 (mm)',
+s_cut:'재단선',l_cut:'재단선 종류',c_edge:'용지 가장자리 표시',c_guides:'사진 사이 안내선',c_marks:'모서리 재단 표시',c_outline:'사진 외곽선',c_none:'없음',l_cutW:'선 두께 (mm)',l_cutC:'선 색상',
+w_big:'용지보다 커서 배치하지 못함: {0}.',w_margin:'여백이 3 mm 미만이면 일반 인쇄 시 가장자리가 잘립니다. 여백을 늘리거나 무테를 고르세요.',w_empty:'{0}에 사진이 없어 빈 틀을 표시 중입니다 (빈 틀은 인쇄되지 않습니다).',w_edge:'용지 가장자리 표시는 여백이 0보다 커야 보입니다.',
+s_edit:'기타 보정',pick:'미리보기나 2단계에서 사진을 누르면 그 사진을 보정할 수 있습니다.',more:'배치와 프린터 옵션',l_rotPack:'용지 절약을 위해 사진 회전 허용',l_center:'용지 가운데 정렬',l_idGuide:'증명사진 얼굴 가이드 표시 (화면에만)',l_offX:'프린터 보정 가로 (mm)',l_offY:'프린터 보정 세로 (mm)',
+fit:'배치 방식',fit_cover:'틀에 꽉 채우기',fit_contain:'사진 전체 보이기',b_rot:'90° 회전',b_reset:'초기화',b_del:'사진 삭제',
+h_pos:'가로·세로 위치',l_zoom:'확대',l_x:'가로',l_y:'세로',h_color:'밝기와 색상',l_tone:'톤',l_br:'밝기',l_ct:'대비',l_sat:'채도',l_warm:'따뜻함 / 차가움',
+tone_none:'원본',tone_bright:'화사하게',tone_warm:'따뜻하게',tone_cool:'차갑게',tone_vivid:'선명하게',tone_soft:'부드럽게',tone_film:'필름',tone_sepia:'세피아',tone_bw:'흑백',
+h_bg:'배경 제거',bg_on:'배경 제거 후 색상으로 바꾸기',l_soft:'가장자리 부드럽게',bg_loading:'배경 제거 중…',bg_fail:'이 환경에서는 배경 제거를 할 수 없습니다. 온라인 버전을 여세요.',bg_hint:'인물·증명사진에 적합합니다. 인쇄 전에 확대해서 머리카락 가장자리를 확인하세요.',n_drag:'미리보기에서 사진을 끌어 위치를 맞추고, 휠로 확대할 수도 있습니다.',
+filled:'크기 {0}: {1}장',bad_files:'{0}개 파일을 읽을 수 없습니다 (아이폰 HEIC는 JPG로 변환하세요).',
+s_order:'주문과 가격',l_name:'고객 이름',l_phone:'전화 / Zalo / 페이스북',l_note:'메모',b_saveOrder:'주문 저장 (7일 보관)',orders_title:'이 컴퓨터에 저장된 주문',b_open:'열기',b_files:'원본 다운로드',b_delOrder:'삭제',saved:'주문을 저장했습니다.',no_orders:'저장된 주문이 없습니다. 주문은 7일 후 삭제됩니다.',no_db:'이 브라우저는 주문을 저장할 수 없습니다.',opened:'{0} 님의 주문을 열었습니다.',no_name:'손님',expires:'{0}일 남음',
+prices_title:'가격표 (수정 가능)',l_cur:'통화',l_bgPrice:'배경 제거 / 장',l_decal:'스티커지 추가 / 장',price_hint:'크기별 사진 한 장 가격입니다. 처음 가격은 예시이니 매장 가격으로 바꾸세요.',line_bg:'배경 제거 × {0}',line_decal:'스티커지 추가 × {0}',total:'합계',no_items:'사진이 없습니다.',
+s_export:'인쇄 파일 내보내기',l_dpi:'해상도',dpi300:'300 DPI (표준)',dpi360:'360 DPI (Epson)',dpi600:'600 DPI (가장 선명, 큰 파일)',b_pdf:'인쇄용 PDF 다운로드',b_jpg:'페이지별 JPG 다운로드',b_print:'바로 인쇄',
+tipMedia:'드라이버 용지 종류: {0}.',tip1:'Epson L8050으로 100%(실제 크기)로 인쇄하고 "용지에 맞춤"은 끄세요.',tip2:'드라이버의 용지 크기를 0단계에서 고른 크기와 같게 하세요.',tip3:'무테 인쇄: 드라이버에서 Borderless를 체크하세요.',tip4:'인쇄가 밀리면 밀린 mm를 재서 5단계의 프린터 보정 칸에 입력하세요.',
+working:'처리 중…',saved_file:'{0} 저장됨',save_fail:'저장하지 못했습니다: {0}',nothing:'인쇄할 사진이 없습니다.',stats_empty:'사진 없음',stats:'{1} {0}장 · 사진 {2}장',page:'{0} / {1} 페이지 · 사진 {2}장',sample:'예시 사진입니다. 삭제하고 고객 사진을 추가하세요.',empty:'왼쪽에서 크기와 수량을 고르세요.',
+tag_kHalf:'반명함',tag_kPass:'여권·증명',tag_us:'미국 비자',tag_kCard:'명함판',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'직접 입력…',s_tpl:'템플릿',n_tpl:'템플릿을 누르면 추가한 사진으로 바로 볼 수 있습니다. 아래 단계에서 계속 수정할 수 있습니다.',cat_id:'증명사진',cat_photo:'기념 사진',cat_frame:'장식 프레임',tpl_applied:'템플릿 적용: {0}',l_frame:'장식 프레임',fr_none:'없음',fr_polaroid:'폴라로이드 (문구 포함)',fr_color:'컬러 테두리',fr_round:'둥근 모서리',fr_film:'필름 스트립',l_fcolor:'테두리 색상',l_caption:'사진 아래 문구',tpl_n:'{0}장',offline_b:'오프라인',acct_title:'직원 계정',l_email:'이메일',l_pass:'비밀번호',b_login:'로그인',b_signup:'계정 만들기',b_logout:'로그아웃',logged:'로그인: {0}',not_staff:'이 이메일은 아직 직원 목록에 없습니다. 사장님께 추가를 요청하세요.',add_staff:'직원 이메일 추가',b_add:'추가',staff_added:'{0} 추가됨',signup_sent:'계정을 만들었습니다. 이메일에서 확인을 누른 뒤 로그인하세요.',login_fail:'로그인하지 못했습니다: {0}',offline:'오프라인: 주문은 이 컴퓨터에 저장됩니다.',no_cloud:'로그인하지 않음: 주문은 이 컴퓨터에만 저장됩니다.',local_only:'이 컴퓨터만',src_customer:'고객 주문',src_shop:'매장',st_new:'신규',st_printing:'인쇄 중',st_done:'완료',st_cancelled:'취소',new_orders:'새 고객 주문 {0}건',cust_link:'고객 주문 링크:',b_copy:'링크 복사',copied:'링크를 복사했습니다',title_k:'사진 인화 주문',sub_k:'템플릿을 고르고 사진을 추가한 뒤 매장에 주문을 보내세요',s_send:'매장에 주문 보내기',n_send:'인화가 끝나면 매장에서 전화나 Zalo/페이스북으로 연락드립니다.',b_send:'주문 보내기',need_contact:'이름과 전화번호 / Zalo를 입력하세요.',need_photo:'사진을 한 장 이상 추가하세요.',sending:'사진 업로드 {0}/{1}…',sent:'매장에서 주문을 받았습니다.',sent_code:'주문 번호',b_new:'다른 주문하기',send_fail:'보내지 못했습니다: {0}',saved_cloud:'모든 컴퓨터에서 볼 수 있게 저장했습니다.',loading:'불러오는 중…',orders_cloud:'공유 주문'}
+};
+const MEDIA={glossy:'Epson Premium Glossy',luster:'Epson Premium Semigloss',matte:'Epson Matte',dglossy:'Epson Premium Glossy',dmatte:'Epson Matte'};
+const PAPERS=[['A4',210,297],['A5',148,210],['A6',105,148],['4R',102,152,'10 × 15 cm (4R)'],['5R',127,178,'13 × 18 cm (5R)'],['3R',89,127,'9 × 13 cm (3R)'],['LT',216,279,'Letter'],['custom']];
+// [id, w, h, isID, tag, default price]
+const SIZES=[['30x40',30,40,1,'kHalf',1500],['35x45',35,45,1,'kPass',1500],['25x30',25,30,1,0,1500],['50x50',50,50,1,'us',2000],['50x70',50,70,1,'kCard',2000],['40x60',40,60,1,0,1500],
+['60x90',60,90,0,0,1500],['70x100',70,100,0,0,2000],['90x130',90,130,0,0,2500],['100x150',100,150,0,0,3000],['130x180',130,180,0,0,5000],['150x200',150,200,0,0,7000],
+['105x148',105,148,0,'a6',3500],['148x210',148,210,0,'a5',6000],['210x297',210,297,0,'a4',10000],['custom',0,0,0,0,3000]];
+const GC=['#ff3d8b','#1f5fe0','#12a4b5','#8b5cf6','#f59e0b','#16a34a'];
+const TONES={none:[100,100,100,0],bright:[112,104,105,0],warm:[103,102,108,30],cool:[102,102,98,-30],vivid:[102,112,140,5],soft:[106,88,88,5],film:[100,92,82,18],sepia:[100,95,100,0],bw:[102,110,100,0]};
+const MODES={borderless:{margin:0,gap:0,border:0},margin:{margin:5,gap:0,border:0},border:{margin:5,gap:0,border:3}};
+const TPL=[
+ {id:'kpass8',c:'id',n:{vi:'Hộ chiếu Hàn 3,5×4,5',en:'Korean passport 3.5×4.5',ko:'여권·증명 3.5×4.5'},s:{paper:'4R',orient:'p',mode:'margin',margin:3,gap:0,border:0,cut:'edge',frame:'none'},g:[['35x45',8]]},
+ {id:'khalf9',c:'id',n:{vi:'반명함 3×4',en:'Korean half-ID 3×4',ko:'반명함 3×4'},s:{paper:'4R',orient:'p',mode:'margin',margin:3,gap:0,border:0,cut:'edge',frame:'none'},g:[['30x40',9]]},
+ {id:'kcombo',c:'id',n:{vi:'Combo 3,5×4,5 + 3×4',en:'Combo 3.5×4.5 + 3×4',ko:'증명 + 반명함 세트'},s:{paper:'4R',orient:'p',mode:'margin',margin:3,gap:0,border:0,cut:'edge',frame:'none'},g:[['35x45',4],['30x40',4]]},
+ {id:'us2',c:'id',n:{vi:'Visa Mỹ 5×5',en:'US visa 5×5',ko:'미국 비자 5×5'},s:{paper:'4R',orient:'p',mode:'margin',margin:3,gap:0,border:0,cut:'edge',frame:'none'},g:[['50x50',2]]},
+ {id:'card4',c:'id',n:{vi:'명함판 5×7',en:'Card size 5×7',ko:'명함판 5×7'},s:{paper:'4R',orient:'p',mode:'margin',margin:3,gap:0,border:0,cut:'edge',frame:'none'},g:[['50x70',4]]},
+ {id:'ida4',c:'id',n:{vi:'Ảnh thẻ 3×4 cả tờ A4',en:'3×4 ID, full A4',ko:'3×4 A4 가득'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['30x40',45]]},
+ {id:'p1520',c:'photo',n:{vi:'15×20 + 3 ảnh 6×9',en:'15×20 + three 6×9',ko:'15×20 + 6×9 3장'},s:{paper:'A4',orient:'p',mode:'borderless',margin:0,gap:0,border:0,cut:'none',frame:'none'},g:[['150x200',1],['60x90',3]]},
+ {id:'p1015',c:'photo',n:{vi:'2 ảnh 10×15 + 4 ảnh 6×9',en:'Two 10×15 + four 6×9',ko:'10×15 2장 + 6×9 4장'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['100x150',2],['60x90',4]]},
+ {id:'p1318',c:'photo',n:{vi:'2 ảnh 13×18',en:'Two 13×18',ko:'13×18 2장'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['130x180',2]]},
+ {id:'p710',c:'photo',n:{vi:'8 ảnh 7×10',en:'Eight 7×10',ko:'7×10 8장'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['70x100',8]]},
+ {id:'p69w',c:'photo',n:{vi:'9 ảnh 6×9 viền trắng',en:'Nine 6×9, white border',ko:'6×9 9장 흰 테두리'},s:{paper:'A4',orient:'p',mode:'border',margin:5,gap:0,border:3,cut:'edge',frame:'none'},g:[['60x90',9]]},
+ {id:'fpola',c:'frame',n:{vi:'Polaroid 6×9',en:'Polaroid 6×9',ko:'폴라로이드 6×9'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'polaroid'},g:[['60x90',9]]},
+ {id:'fpola2',c:'frame',n:{vi:'Polaroid 9×13',en:'Polaroid 9×13',ko:'폴라로이드 9×13'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'polaroid'},g:[['90x130',4]]},
+ {id:'fpink',c:'frame',n:{vi:'Viền hồng 10×15',en:'Pink border 10×15',ko:'핑크 테두리 10×15'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'color',fcolor:'#ff3d8b'},g:[['100x150',1],['60x90',4]]},
+ {id:'fblue',c:'frame',n:{vi:'Viền xanh 7×10',en:'Blue border 7×10',ko:'블루 테두리 7×10'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'color',fcolor:'#1f5fe0'},g:[['70x100',8]]},
+ {id:'fround',c:'frame',n:{vi:'Bo góc 9×13',en:'Rounded 9×13',ko:'둥근 모서리 9×13'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:2,border:0,cut:'none',frame:'round'},g:[['90x130',4]]},
+ {id:'ffilm',c:'frame',n:{vi:'Dải phim 6×9',en:'Film strip 6×9',ko:'필름 6×9'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'film'},g:[['60x90',9]]}
+];
+const DEF={lang:'vi',material:'glossy',paper:'A4',pw:210,ph:297,orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',cutW:0.15,cutC:'#8a8a8a',offX:0,offY:0,rotPack:true,center:true,idGuide:true,frame:'none',fcolor:'#ff3d8b',caption:'',dpi:'300',cur:'₩',bgPrice:3000,decalPrice:500,prices:{}};
+const KHACH=location.hash==='#khach';
+let S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem('ghepanh3')||'{}'))}catch(e){}
+if(!S.prices||typeof S.prices!=='object')S.prices={};
+let groups=[],items=[],sel=null,uid=0,L=null,views=[],drag=null,target=null;
+const t=(k,...a)=>{let s=(T[S.lang]&&T[S.lang][k])??T.vi[k]??k;a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
+const loc=()=>({vi:'vi-VN',en:'en-US',ko:'ko-KR'}[S.lang]||'vi-VN');
+const price=id=>{const v=S.prices[id];return v==null||v===''?(SIZES.find(s=>s[0]===id)||SIZES.at(-1))[5]:+v||0};
+const money=v=>{const n=Math.round(v).toLocaleString(loc());return S.cur==='đ'?n+' đ':S.cur+n};
+const saveS=()=>{try{localStorage.setItem('ghepanh3',JSON.stringify(S))}catch(e){}};
+const decal=()=>S.material==='dglossy'||S.material==='dmatte';
+
+function paperLabel(p){if(p[0]==='custom')return t('custom');return p[3]||`${p[0]} (${(p[1]/10).toLocaleString(loc())} × ${(p[2]/10).toLocaleString(loc())} cm)`}
+const cm=v=>(v/10).toLocaleString(loc());
+function sizeLabel(s){if(s[0]==='custom')return t('sizeCustom');return`${cm(s[1])} × ${cm(s[2])} cm`+(s[4]?` · ${t('tag_'+s[4])}`:'')}
+const opts=(arr,lab,v)=>arr.map(p=>`<option value="${p[0]}"${p[0]==v?' selected':''}>${esc(lab(p))}</option>`).join('');
+
+// ---------- groups (one per photo size) ----------
+const gById=id=>groups.find(g=>g.id==id);
+const gOf=it=>gById(it.gid);
+const gPhotos=g=>items.filter(i=>i.gid===g.id);
+const gQty=g=>{const ph=gPhotos(g);return ph.length?ph.reduce((a,i)=>a+i.qty,0):g.qty};
+function gSize(g){if(g.size==='custom')return[Math.max(5,+g.cw||30),Math.max(5,+g.ch||40)];const s=SIZES.find(s=>s[0]===g.size)||SIZES[1];return[s[1],s[2]]}
+function gName(g){return g.size==='custom'?gSize(g).map(cm).join(' × ')+' cm':sizeLabel(SIZES.find(s=>s[0]===g.size))}
+function setGQty(g,n){
+  n=Math.max(0,Math.min(999,n|0));g.qty=n;
+  const ph=gPhotos(g);if(!ph.length)return;
+  const base=Math.floor(n/ph.length);let rem=n-base*ph.length;
+  ph.forEach(i=>{i.qty=base+(rem>0?1:0);rem--});
+}
+function newGroup(size,qty){return{id:++uid,size,cw:30,ch:40,qty}}
+const sizeMM=it=>gSize(gOf(it));
+const isID=it=>!!(SIZES.find(s=>s[0]===gOf(it).size)||[])[3];
+
+function paperMM(){
+  let w,h;
+  if(S.paper==='custom'){w=+S.pw;h=+S.ph}else{const p=PAPERS.find(p=>p[0]===S.paper)||PAPERS[0];w=p[1];h=p[2]}
+  w=Math.max(20,w||210);h=Math.max(20,h||297);
+  return S.orient==='l'?[Math.max(w,h),Math.min(w,h)]:[Math.min(w,h),Math.max(w,h)];
+}
+
+// ---------- packing: try several strategies, keep the one with fewest sheets, then fewest cut lines ----------
+const E=1e-6;
+function grid(w,h,uw,uh,g){if(w>uw+E||h>uh+E)return 0;return Math.floor((uw+g+E)/(w+g))*Math.floor((uh+g+E)/(h+g))}
+function shelf(rects,uw,uh,g){
+  const pages=[];
+  const place=(p,r)=>{
+    const row=p.rows[p.rows.length-1];
+    if(row&&row.x+g+r.w<=uw+E&&r.h<=row.h+E){p.slots.push({...r,x:row.x+g,y:row.y});row.x+=g+r.w;return true}
+    const y=row?row.y+row.h+g:0;
+    if(y+r.h<=uh+E){p.rows.push({y,h:r.h,x:r.w});p.slots.push({...r,x:0,y});return true}
+    return false;
+  };
+  for(const r of rects){if(!pages.some(p=>place(p,r))){const p={rows:[],slots:[]};pages.push(p);place(p,r)}}
+  return pages;
+}
+function score(pages){
+  let cuts=0;
+  for(const p of pages){const xs=new Set(),ys=new Set();p.slots.forEach(s=>{xs.add(Math.round(s.x*10));xs.add(Math.round((s.x+s.w)*10));ys.add(Math.round(s.y*10));ys.add(Math.round((s.y+s.h)*10))});cuts+=xs.size+ys.size}
+  return pages.length*1e6+cuts;
+}
+function units(){
+  // what goes on paper: each photo with its count, or empty frames for a size with no photo yet
+  const u=[];
+  groups.forEach((g,gi)=>{
+    const ph=gPhotos(g);
+    if(ph.length)ph.forEach(it=>u.push({it,g,gi,n:it.qty}));
+    else if(g.qty>0)u.push({it:{id:'e'+g.id,gid:g.id,empty:true},g,gi,n:g.qty});
+  });
+  return u;
+}
+function layout(){
+  const [W,H]=paperMM(),m=Math.max(0,+S.margin||0),gp=Math.max(0,+S.gap||0),uw=W-2*m,uh=H-2*m;
+  const big=[],list=[];
+  for(const u of units()){
+    if(u.n<1)continue;
+    const [w,h]=gSize(u.g),n1=grid(w,h,uw,uh,gp),n2=grid(h,w,uw,uh,gp);
+    if(!n1&&!n2){if(!big.includes(u.g))big.push(u.g);continue}
+    list.push({...u,w,h,n1,n2});
+  }
+  const orientSets=[o=>o.n1&&(!S.rotPack||o.n1>=o.n2)?0:1];
+  if(S.rotPack)orientSets.push(o=>o.n1?0:1,o=>o.n2?1:0);
+  const sorts=[(a,b)=>b.h-a.h||b.w-a.w||a.gi-b.gi,(a,b)=>b.w*b.h-a.w*a.h||b.h-a.h||a.gi-b.gi,(a,b)=>b.w-a.w||b.h-a.h||a.gi-b.gi];
+  let best=null,bs=Infinity;
+  for(const os of orientSets)for(const so of sorts)for(const tr of[0,1]){
+    const rects=[];
+    for(const o of list){let w=o.w,h=o.h;if(os(o))[w,h]=[h,w];if(tr)[w,h]=[h,w];for(let k=0;k<o.n;k++)rects.push({it:o.it,w,h,gi:o.gi})}
+    rects.sort(so);
+    const pages=tr?shelf(rects,uh,uw,gp):shelf(rects,uw,uh,gp);
+    if(tr)pages.forEach(p=>p.slots=p.slots.map(s=>({...s,x:s.y,y:s.x,w:s.h,h:s.w})));
+    const sc=score(pages);if(sc<bs){bs=sc;best=pages}
+  }
+  const pages=best||[];
+  for(const p of pages){
+    let mx=0,my=0;p.slots.forEach(s=>{mx=Math.max(mx,s.x+s.w);my=Math.max(my,s.y+s.h)});
+    const dx=m+(S.center?(uw-mx)/2:0),dy=m+(S.center?(uh-my)/2:0);
+    p.slots.forEach(s=>{s.x+=dx;s.y+=dy});
+  }
+  return{W,H,pages,big,m};
+}
+
+// ---------- image processing: tone, light, background ----------
+function process(it){
+  it.dirty=false;
+  const a=it.adj,plain=a.br==100&&a.ct==100&&a.sat==100&&!+a.warm&&a.tone!=='bw'&&a.tone!=='sepia';
+  const wantBg=it.bg.on&&it.mask;
+  if(plain&&!wantBg){it.img=it.src;return}
+  const w=it.src.width,h=it.src.height,c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  x.filter=`brightness(${a.br}%) contrast(${a.ct}%) saturate(${a.sat}%)`+(a.tone==='bw'?' grayscale(1)':'')+(a.tone==='sepia'?' sepia(0.65)':'');
+  x.drawImage(it.src,0,0);x.filter='none';
+  const wm=+a.warm;
+  if(wm){x.globalCompositeOperation='soft-light';x.fillStyle=wm>0?`rgba(255,150,40,${wm/100*.6})`:`rgba(40,130,255,${-wm/100*.6})`;x.fillRect(0,0,w,h);x.globalCompositeOperation='source-over'}
+  if(wantBg){
+    const p=document.createElement('canvas');p.width=w;p.height=h;const px=p.getContext('2d');
+    px.drawImage(c,0,0);px.globalCompositeOperation='destination-in';
+    const sf=Math.max(w,h)/1000*(+it.bg.soft);px.filter=sf>0?`blur(${sf}px)`:'none';
+    px.drawImage(it.mask,0,0,w,h);px.filter='none';
+    x.globalCompositeOperation='source-over';x.fillStyle=it.bg.color;x.fillRect(0,0,w,h);x.drawImage(p,0,0);
+  }
+  it.img=c;
+}
+let segP=null,segQ=Promise.resolve();
+function loadSeg(){
+  if(segP)return segP;
+  segP=new Promise((res,rej)=>{
+    const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.append(s)});
+    const urls={};
+    Promise.all([add('mp/model.js'),add('mp/selfie_segmentation.js')]).then(async()=>{
+      for(const[k,v]of Object.entries(window.__mpFiles||{})){const bin=atob(v),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);urls[k]=URL.createObjectURL(new Blob([u]))}
+      try{const seg=new window.SelfieSegmentation({locateFile:f=>urls[f]||'mp/'+f});seg.setOptions({modelSelection:0,selfieMode:false});await seg.initialize();res(seg)}catch(e){rej(e)}
+    },rej);
+  });
+  segP.catch(()=>{segP=null});
+  return segP;
+}
+function getMask(it){
+  if(it.maskP)return it.maskP;
+  toast(t('bg_loading'));
+  it.maskP=segQ=segQ.then(async()=>{
+    const seg=await Promise.race([loadSeg(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),45000))]);
+    const src=it.src,k=Math.min(1,1024/Math.max(src.width,src.height)),c=document.createElement('canvas');
+    c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    const m=await new Promise(res=>{seg.onResults(r=>{const m=document.createElement('canvas');m.width=c.width;m.height=c.height;m.getContext('2d').drawImage(r.segmentationMask,0,0,m.width,m.height);res(m)});seg.send({image:c})});
+    const mx=m.getContext('2d'),d=mx.getImageData(0,0,m.width,m.height),p=d.data;
+    for(let i=0;i<p.length;i+=4){let v=p[i]/255;v=Math.min(1,Math.max(0,(v-.35)/.3));v=v*v*(3-2*v);p[i]=p[i+1]=p[i+2]=255;p[i+3]=v*255}
+    mx.putImageData(d,0,0);it.mask=m;it.dirty=true;schedule();
+  }).catch(e=>{it.maskP=null;it.bg.on=false;toast(t('bg_fail'));renderEditor()});
+  return it.maskP;
+}
+
+// ---------- decorative frames (sizes in mm, centred on the photo) ----------
+function frameBox(fw,fh){
+  const m=Math.min(fw,fh),x=-fw/2,y=-fh/2;
+  switch(S.frame){
+    case'polaroid':{const p=Math.max(1.5,.06*fw),bt=Math.max(p*2,.19*fh);return{x:x+p,y:y+p,w:fw-2*p,h:fh-p-bt,bt}}
+    case'color':{const p=Math.max(1.5,.055*m);return{x:x+p,y:y+p,w:fw-2*p,h:fh-2*p}}
+    case'round':{const p=Math.max(.8,.025*m);return{x:x+p,y:y+p,w:fw-2*p,h:fh-2*p,r:.09*m}}
+    case'film':{const px=Math.max(1,.045*fw),py=Math.max(2.5,.13*fh);return{x:x+px,y:y+py,w:fw-2*px,h:fh-2*py,py}}
+  }
+  return{x,y,w:fw,h:fh};
+}
+function frameBg(ctx,fw,fh,fr){
+  if(S.frame==='none')return;
+  const x=-fw/2,y=-fh/2;
+  if(S.frame==='color'){ctx.fillStyle=S.fcolor||'#ff3d8b';ctx.fillRect(x,y,fw,fh)}
+  if(S.frame==='film'){
+    ctx.fillStyle='#141414';ctx.fillRect(x,y,fw,fh);ctx.fillStyle='#f4f4f4';
+    const hw=Math.max(1,fw*.06),hh=Math.max(.8,fr.py*.38),n=Math.max(3,Math.floor(fw/(hw*2.1)));
+    for(let i=0;i<n;i++){const cx=x+(i+.5)*fw/n-hw/2;for(const cy of[y+fr.py/2-hh/2,y+fh-fr.py/2-hh/2]){ctx.beginPath();ctx.roundRect(cx,cy,hw,hh,hh*.25);ctx.fill()}}
+  }
+  if(S.frame==='polaroid'&&S.caption){
+    ctx.fillStyle='#3a3a44';ctx.textAlign='center';ctx.textBaseline='middle';
+    let fs=fr.bt*.32;ctx.font=`500 ${fs}px "Be Vietnam Pro","Noto Sans KR",sans-serif`;
+    const mw=fw*.86,tw=ctx.measureText(S.caption).width;if(tw>mw){fs*=mw/tw;ctx.font=`500 ${fs}px "Be Vietnam Pro","Noto Sans KR",sans-serif`}
+    ctx.fillText(S.caption,0,fr.y+fr.h+fr.bt/2);
+  }
+}
+
+// ---------- drawing ----------
+function draw(ctx,L,p,k,preview){
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  const ox=preview?0:(+S.offX||0),oy=preview?0:(+S.offY||0);
+  ctx.setTransform(k,0,0,k,ox*k,oy*k);ctx.imageSmoothingQuality='high';
+  const b=Math.max(0,+S.border||0),px=1/k*(devicePixelRatio||1);
+  for(const s of p.slots){
+    const it=s.it,g=gOf(it),ax=s.x+b,ay=s.y+b,aw=s.w-2*b,ah=s.h-2*b;
+    if(aw<=0||ah<=0)continue;
+    const w0=gSize(g)[0];s.cellRot=Math.abs(s.w-w0)>E&&Math.abs(s.w-s.h)>E;
+    if(it.empty){
+      if(!preview)continue;
+      ctx.save();ctx.fillStyle='#eef2fb';ctx.fillRect(ax,ay,aw,ah);
+      ctx.strokeStyle=GC[groups.indexOf(g)%6];ctx.lineWidth=1.5*px;ctx.setLineDash([4*px,3*px]);ctx.strokeRect(ax+px,ay+px,aw-2*px,ah-2*px);
+      ctx.fillStyle=GC[groups.indexOf(g)%6];ctx.font=`600 ${Math.min(aw,ah)*.16}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.translate(ax+aw/2,ay+ah/2);if(s.cellRot)ctx.rotate(Math.PI/2);ctx.fillText(gSize(g).map(cm).join('×'),0,0);ctx.restore();
+      continue;
+    }
+    // draw in the photo's own orientation; a cell turned to save paper turns the photo with it
+    const fw=s.cellRot?ah:aw,fh=s.cellRot?aw:ah;
+    ctx.save();ctx.beginPath();ctx.rect(ax,ay,aw,ah);ctx.clip();
+    ctx.translate(ax+aw/2,ay+ah/2);if(s.cellRot)ctx.rotate(Math.PI/2);
+    const fr=frameBox(fw,fh);frameBg(ctx,fw,fh,fr);
+    ctx.beginPath();if(fr.r)ctx.roundRect(fr.x,fr.y,fr.w,fr.h,fr.r);else ctx.rect(fr.x,fr.y,fr.w,fr.h);ctx.clip();
+    if(it.fit==='contain'&&it.bg.on){ctx.fillStyle=it.bg.color;ctx.fillRect(fr.x,fr.y,fr.w,fr.h)}
+    const img=it.img,iw=img.width,ih=img.height;
+    let r=it.rot;
+    if(iw!==ih&&Math.abs(fr.w-fr.h)>E&&((iw>ih)!==(fr.w>fr.h)))r+=90;
+    r%=360;
+    const rw=r%180?ih:iw,rh=r%180?iw:ih;
+    const sc=(it.fit==='contain'?Math.min(fr.w/rw,fr.h/rh):Math.max(fr.w/rw,fr.h/rh))*it.zoom;
+    s.ovx=Math.max(0,rw*sc-fr.w)/2;s.ovy=Math.max(0,rh*sc-fr.h)/2;
+    ctx.translate(fr.x+fr.w/2-it.ox*s.ovx,fr.y+fr.h/2-it.oy*s.ovy);ctx.rotate(r*Math.PI/180);
+    ctx.drawImage(img,-iw*sc/2,-ih*sc/2,iw*sc,ih*sc);
+    ctx.restore();
+  }
+  const real=preview?p.slots:p.slots.filter(s=>!s.it.empty);
+  if(S.cut!=='none'&&real.length){
+    ctx.save();ctx.strokeStyle=S.cutC||'#888';ctx.lineWidth=Math.max(+S.cutW||0.15,1/k);
+    if(S.cut==='outline'){real.forEach(s=>ctx.strokeRect(s.x,s.y,s.w,s.h))}
+    else{
+      ctx.beginPath();ctx.rect(-50,-50,L.W+100,L.H+100);
+      if(S.cut==='edge'){let x0=1e9,y0=1e9,x1=0,y1=0;real.forEach(s=>{x0=Math.min(x0,s.x);y0=Math.min(y0,s.y);x1=Math.max(x1,s.x+s.w);y1=Math.max(y1,s.y+s.h)});ctx.rect(x0-1,y0-1,x1-x0+2,y1-y0+2)}
+      else real.forEach(s=>ctx.rect(s.x,s.y,s.w,s.h));
+      ctx.clip('evenodd');ctx.beginPath();
+      if(S.cut==='marks'){
+        const l=4;real.forEach(s=>{for(const[x,y,sx,sy]of[[s.x,s.y,-1,-1],[s.x+s.w,s.y,1,-1],[s.x,s.y+s.h,-1,1],[s.x+s.w,s.y+s.h,1,1]]){ctx.moveTo(x,y);ctx.lineTo(x+sx*l,y);ctx.moveTo(x,y);ctx.lineTo(x,y+sy*l)}});
+      }else{
+        const xs=new Set(),ys=new Set(),r2=v=>Math.round(v*100)/100;
+        real.forEach(s=>{xs.add(r2(s.x));xs.add(r2(s.x+s.w));ys.add(r2(s.y));ys.add(r2(s.y+s.h))});
+        xs.forEach(x=>{ctx.moveTo(x,0);ctx.lineTo(x,L.H)});ys.forEach(y=>{ctx.moveTo(0,y);ctx.lineTo(L.W,y)});
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(preview){
+    if(S.idGuide){
+      ctx.save();ctx.strokeStyle='rgba(31,95,224,.9)';ctx.lineWidth=px;ctx.setLineDash([3*px,3*px]);
+      p.slots.forEach(s=>{if(s.it.empty||!isID(s.it))return;const aw=s.w-2*b,ah=s.h-2*b,fw=s.cellRot?ah:aw,fh=s.cellRot?aw:ah;
+        ctx.save();ctx.translate(s.x+s.w/2,s.y+s.h/2);if(s.cellRot)ctx.rotate(Math.PI/2);
+        // Korean passport: head (crown to chin) about 32–36 of 45 mm, crown about 3–5 mm from top
+        const ax=-fw/2,ay=-fh/2,tl=ay+fh*.09,ch=ay+fh*.84;
+        ctx.beginPath();ctx.moveTo(ax,tl);ctx.lineTo(-ax,tl);ctx.moveTo(ax,ch);ctx.lineTo(-ax,ch);ctx.moveTo(0,ay);ctx.lineTo(0,-ay);ctx.stroke();
+        ctx.beginPath();ctx.ellipse(0,(tl+ch)/2,fw*.3,(ch-tl)/2,0,0,7);ctx.stroke();ctx.restore()});
+      ctx.restore();
+    }
+    if(sel!=null){ctx.save();ctx.strokeStyle='#ff3d8b';ctx.lineWidth=2*px;ctx.setLineDash([4*px,3*px]);p.slots.forEach(s=>{if(s.it.id===sel)ctx.strokeRect(s.x+px,s.y+px,s.w-2*px,s.h-2*px)});ctx.restore()}
+  }
+}
+
+let raf=0;
+function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
+function paperName(id){id=id||S.paper;if(id==='custom')return`${S.pw}×${S.ph} mm`;const p=PAPERS.find(p=>p[0]===id)||PAPERS[0];return p[3]?p[3].split(' (')[0]:p[0]}
+function render(){
+  items.forEach(it=>{if(it.bg.on&&!it.mask)getMask(it);if(it.dirty)process(it)});
+  L=layout();
+  const desk=$('#desk'),n=L.pages.reduce((a,p)=>a+p.slots.filter(s=>!s.it.empty).length,0),tot=bill();
+  $('#stats').innerHTML=groups.some(g=>gQty(g))?esc(t('stats',L.pages.length,paperName(),n))+' <b>'+esc(money(tot))+'</b>':esc(t('stats_empty'));
+  const w=[];
+  if(L.big.length)w.push(esc(t('w_big',L.big.map(gName).join(', '))));
+  groups.forEach((g,i)=>{if(!gPhotos(g).length&&g.qty>0)w.push(esc(t('w_empty',t('size_n',i+1)+' ('+gName(g)+')')))});
+  if(S.mode!=='borderless'&&+S.margin<3)w.push(esc(t('w_margin')));
+  if(S.cut==='edge'&&!(+S.margin>0))w.push(esc(t('w_edge')));
+  $('#warn').innerHTML=w.join('<br>');
+  desk.innerHTML='';views=[];
+  if(!L.pages.length){const e=document.createElement('div');e.className='empty';e.textContent=t('empty');desk.append(e);return}
+  const cw=Math.min(desk.clientWidth-24,760),cssW=Math.max(200,Math.min(cw,(innerHeight-150)*L.W/L.H)),dpr=devicePixelRatio||1;
+  L.pages.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='pg';
+    const c=document.createElement('canvas');c.width=Math.round(cssW*dpr);c.height=Math.round(cssW*L.H/L.W*dpr);c.style.width=cssW+'px';
+    draw(c.getContext('2d'),L,p,c.width/L.W,true);
+    const tl=document.createElement('div');tl.textContent=t('page',i+1,L.pages.length,p.slots.length);
+    d.append(c,tl);desk.append(d);views.push({c,p});
+  });
+  if(items.some(i=>i.sample)){const s=document.createElement('div');s.className='sample';s.textContent=t('sample');desk.append(s)}
+}
+
+// ---------- bill ----------
+function bill(){
+  const rows=[];let tot=0,bgN=0,all=0;
+  groups.forEach(g=>{const q=gQty(g);if(!q)return;const pr=price(g.size);tot+=q*pr;all+=q;rows.push([`${gName(g)} × ${q}`,money(q*pr)])});
+  items.forEach(it=>{if(it.bg.on)bgN+=it.qty});
+  if(bgN&&+S.bgPrice){tot+=bgN*S.bgPrice;rows.push([t('line_bg',bgN),money(bgN*S.bgPrice)])}
+  if(decal()&&all&&+S.decalPrice){tot+=all*S.decalPrice;rows.push([t('line_decal',all),money(all*S.decalPrice)])}
+  $('#bill').innerHTML=(rows.length?rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(''):`<tr><td>${esc(t('no_items'))}</td><td></td></tr>`)+`<tr class="tot"><td>${esc(t('total'))}</td><td>${esc(money(tot))}</td></tr>`;
+  return tot;
+}
+function renderPrices(){$('#ptab').innerHTML=SIZES.map(s=>`<span>${esc(sizeLabel(s))}</span><input type="number" min="0" data-p="${s[0]}" value="${price(s[0])}" aria-label="${esc(sizeLabel(s))}">`).join('')}
+$('#ptab').addEventListener('input',e=>{const id=e.target.dataset.p;if(!id)return;S.prices[id]=e.target.value===''?'':+e.target.value;saveS();pushPrices();refreshGP();schedule()});
+
+// ---------- step 1: sizes ----------
+function renderSizes(){
+  $('#nsizes').innerHTML=[1,2,3,4,5,6].map(n=>`<button data-n="${n}" class="${groups.length===n?'on':''}">${n}</button>`).join('');
+  $('#sizes').innerHTML=groups.map((g,i)=>`<div class="srow" data-g="${g.id}"><span class="dot" style="background:${GC[i%6]}">${i+1}</span>
+    <select data-gk="size" aria-label="${esc(t('size_n',i+1))}">${opts(SIZES,sizeLabel,g.size)}</select>
+    ${g.size==='custom'?`<div class="cus"><input type="number" data-gk="cw" value="${+g.cw||30}" aria-label="mm"> × <input type="number" data-gk="ch" value="${+g.ch||40}" aria-label="mm"> mm</div>`:''}</div>`).join('');
+}
+$('#nsizes').onclick=e=>{
+  const n=+e.target.dataset.n;if(!n)return;
+  const used=groups.map(g=>g.size),pool=['35x45','30x40','60x90','70x100','100x150','150x200','90x130','130x180'];
+  while(groups.length<n)groups.push(newGroup(pool.find(s=>!groups.some(g=>g.size===s))||'100x150',1));
+  while(groups.length>n){const g=groups.pop();items=items.filter(i=>i.gid!==g.id)}
+  if(sel!=null&&!items.some(i=>i.id===sel))sel=null;
+  renderAll();
+};
+$('#sizes').addEventListener('input',e=>{
+  const k=e.target.dataset.gk,g=gById(e.target.closest('[data-g]')?.dataset.g);if(!k||!g)return;
+  g[k]=e.target.value;if(k==='size'){if(g.size==='custom'&&!g.cw){g.cw=30;g.ch=40}renderSizes()}
+  renderGroups();schedule();
+});
+
+// ---------- step 2: quantity and photos ----------
+function gPriceLine(g){const q=gQty(g),pr=price(g.size);return`${money(pr)} × ${q} = ${money(pr*q)}`}
+function renderGroups(){
+  $('#groups').innerHTML=groups.map((g,i)=>{const ph=gPhotos(g);return`<div class="grp" data-g="${g.id}">
+    <div class="gh"><span class="dot" style="background:${GC[i%6]}">${i+1}</span><strong>${esc(gName(g))}</strong>
+      <span class="q"><button data-ga="dec" aria-label="−">−</button><input type="number" data-gq min="0" value="${gQty(g)}" aria-label="${esc(t('qty'))}"><button data-ga="inc" aria-label="+">+</button></span></div>
+    <div class="gp">${esc(gPriceLine(g))}</div>
+    <div class="phs">${ph.map(it=>`<div class="ph${it.id===sel?' sel':''}" data-id="${it.id}"><img src="${it.thumb}" alt="${esc(it.name)}"><button class="x" data-pa="del" aria-label="${esc(t('b_del'))}">×</button><input type="number" min="0" data-pq value="${it.qty}" aria-label="${esc(t('photo_qty'))}"></div>`).join('')}
+      <button class="add" data-ga="add">${esc(t('add_photos'))}</button></div>
+    ${ph.length?'':`<p class="note">${esc(t('no_photo'))}</p>`}
+    <div class="gbt"><button data-ga="fill">${esc(t('b_fill'))}</button></div></div>`}).join('');
+}
+function refreshGP(){document.querySelectorAll('.grp').forEach(c=>{const g=gById(c.dataset.g);c.querySelector('.gp').textContent=gPriceLine(g);const q=c.querySelector('[data-gq]');if(document.activeElement!==q)q.value=gQty(g)})}
+const gEl=$('#groups');
+gEl.addEventListener('input',e=>{
+  const c=e.target.closest('.grp'),g=c&&gById(c.dataset.g);if(!g)return;
+  if(e.target.hasAttribute('data-gq')){setGQty(g,parseInt(e.target.value)||0);c.querySelectorAll('[data-pq]').forEach(x=>x.value=byId(x.closest('.ph').dataset.id).qty)}
+  if(e.target.hasAttribute('data-pq')){byId(e.target.closest('.ph').dataset.id).qty=Math.max(0,Math.min(999,parseInt(e.target.value)||0))}
+  refreshGP();schedule();
+});
+gEl.addEventListener('click',e=>{
+  const c=e.target.closest('.grp');if(!c)return;const g=gById(c.dataset.g);
+  const ga=e.target.closest('[data-ga]')?.dataset.ga,pa=e.target.closest('[data-pa]')?.dataset.pa,ph=e.target.closest('.ph');
+  if(ga==='add'){target=g.id;$('#file').click();return}
+  if(ga==='inc')setGQty(g,gQty(g)+1);
+  if(ga==='dec')setGQty(g,gQty(g)-1);
+  if(ga==='fill')fill(g);
+  if(pa==='del'){const it=byId(ph.dataset.id);items=items.filter(i=>i!==it);if(sel===it.id)sel=null;if(!gPhotos(g).length)g.qty=it.qty||1;renderGroups();renderEditor();schedule();return}
+  if(ph&&!e.target.matches('input')){select(+ph.dataset.id);return}
+  if(ga){renderGroups();schedule()}
+});
+for(const ty of['dragenter','dragover'])gEl.addEventListener(ty,e=>{const c=e.target.closest('.grp');gEl.querySelectorAll('.grp').forEach(x=>x.classList.toggle('over',x===c))});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{
+  e.preventDefault();gEl.querySelectorAll('.grp').forEach(x=>x.classList.remove('over'));
+  const c=e.target.closest&&e.target.closest('.grp'),fs=e.dataTransfer&&[...e.dataTransfer.files];
+  if(fs&&fs.length)addFiles(fs,c?+c.dataset.g:null);
+});
+document.addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();addFiles(fs,null)}});
+$('#file').onchange=e=>{addFiles([...e.target.files],target);e.target.value=''};
+function fill(g){
+  const tgt=Math.max(1,layout().pages.length);
+  if(gQty(g)<1)setGQty(g,1);
+  let guard=0;
+  while(guard++<400){setGQty(g,gQty(g)+1);const l=layout();if(l.pages.length>tgt||l.big.includes(g)){setGQty(g,gQty(g)-1);break}}
+  toast(t('filled',groups.indexOf(g)+1,gQty(g)));
+}
+function newItem(name,src,file,gid,extra){
+  return{id:++uid,gid,name,src,img:src,file,thumb:thumbOf(src),qty:1,fit:'cover',zoom:1,ox:0,oy:0,rot:0,adj:{tone:'none',br:100,ct:100,sat:100,warm:0},bg:{on:false,color:'#ffffff',soft:2},dirty:true,...extra};
+}
+function thumbOf(img){const c=document.createElement('canvas'),s=168/Math.max(img.width,img.height);c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+async function loadImg(blob){
+  const url=URL.createObjectURL(blob),img=new Image();img.src=url;await img.decode();
+  const k=Math.min(1,2600/Math.max(img.width,img.height));
+  if(k>=1)return img;
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c;
+}
+async function addFiles(files,gid){
+  if(!groups.length)groups.push(newGroup('35x45',1));
+  let g=gById(gid)||(sel!=null&&byId(sel)&&gOf(byId(sel)))||groups[0];
+  // a size with only empty frames keeps its count: the first photo takes it over
+  const wasEmpty=!gPhotos(g).length,want=g.qty;
+  let bad=0,added=[];
+  for(const f of files){
+    if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name||'')){bad++;continue}
+    try{const it=newItem(f.name||'clipboard.png',await loadImg(f),f,g.id,{});items.push(it);added.push(it)}catch(e){bad++}
+  }
+  if(wasEmpty&&added.length)setGQty(g,Math.max(want,added.length));
+  if(bad)toast(t('bad_files',bad));
+  if(added.length)sel=added[0].id;
+  renderGroups();renderEditor();schedule();
+}
+
+// ---------- step 5: editor for the selected photo ----------
+const byId=id=>items.find(i=>i.id==id);
+const sl=(k,lab,min,max,step,v)=>`<label class="sl"><span>${esc(t(lab))}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><output>${k==='zoom'?(+v).toFixed(2)+'×':Math.round(v)}</output></label>`;
+const BGC=['#ffffff','#f2f2f2','#dfe9f5','#9cc3e6','#3d7fd6','#e9d8c6','#c9c9c9'];
+function renderEditor(){
+  const it=byId(sel),ed=$('#editor');
+  if(!it){ed.innerHTML=`<p class="note" style="margin-top:0">${esc(t('pick'))}</p>`;return}
+  const a=it.adj;
+  ed.innerHTML=`<div class="ed"><img src="${it.thumb}" alt=""><div><strong title="${esc(it.name)}">${esc(it.name)}</strong><span class="note">${esc(gName(gOf(it)))}</span></div></div>
+    <label style="margin-top:10px"><span>${esc(t('fit'))}</span><select data-k="fit"><option value="cover"${it.fit==='cover'?' selected':''}>${esc(t('fit_cover'))}</option><option value="contain"${it.fit==='contain'?' selected':''}>${esc(t('fit_contain'))}</option></select></label>
+    <h4>${esc(t('h_pos'))}</h4>
+    ${sl('zoom','l_zoom',1,3,.01,it.zoom)}${sl('ox','l_x',-100,100,1,-it.ox*100)}${sl('oy','l_y',-100,100,1,-it.oy*100)}
+    <p class="note">${esc(t('n_drag'))}</p>
+    <h4>${esc(t('h_color'))}</h4>
+    <label class="sl"><span>${esc(t('l_tone'))}</span><select data-k="tone" style="grid-column:2/4;margin:0">${Object.keys(TONES).map(k=>`<option value="${k}"${a.tone===k?' selected':''}>${esc(t('tone_'+k))}</option>`).join('')}</select></label>
+    ${sl('br','l_br',50,160,1,a.br)}${sl('ct','l_ct',50,160,1,a.ct)}${sl('sat','l_sat',0,200,1,a.sat)}${sl('warm','l_warm',-100,100,1,a.warm)}
+    <h4>${esc(t('h_bg'))}</h4>
+    <label class="chk"><input type="checkbox" data-k="bgon"${it.bg.on?' checked':''}>${esc(t('bg_on'))}</label>
+    ${it.bg.on?`<div class="sw">${BGC.map(c=>`<button data-a="bgc" data-c="${c}" style="background:${c}" class="${it.bg.color===c?'on':''}" aria-label="${c}"></button>`).join('')}<input type="color" data-k="bgcolor" value="${it.bg.color}" style="width:52px;height:40px;margin:0" aria-label="color"></div>${sl('soft','l_soft',0,10,.5,it.bg.soft)}`:''}
+    <p class="note">${esc(t('bg_hint'))}</p>
+    <div class="r"><button data-a="rot">${esc(t('b_rot'))}</button><button data-a="reset">${esc(t('b_reset'))}</button><button class="del" data-a="del">${esc(t('b_del'))}</button></div>`;
+}
+function select(id){
+  sel=id;document.querySelectorAll('.ph').forEach(x=>x.classList.toggle('sel',x.dataset.id==id));renderEditor();schedule();
+}
+const ed=$('#editor');
+ed.addEventListener('input',e=>{
+  const k=e.target.dataset.k,it=byId(sel);if(!k||!it)return;
+  const v=e.target.value,out=e.target.nextElementSibling;
+  switch(k){
+    case'zoom':it.zoom=+v;break;
+    case'ox':case'oy':it[k]=-v/100;break;
+    case'br':case'ct':case'sat':case'warm':it.adj[k]=+v;it.dirty=true;break;
+    case'soft':it.bg.soft=+v;it.dirty=true;break;
+    case'bgcolor':it.bg.color=v;it.dirty=true;break;
+    case'fit':it.fit=v;break;
+    case'tone':{const p=TONES[v];it.adj={tone:v,br:p[0],ct:p[1],sat:p[2],warm:p[3]};it.dirty=true;renderEditor();schedule();return}
+    case'bgon':it.bg.on=e.target.checked;it.dirty=true;renderEditor();schedule();return;
+  }
+  if(out&&out.tagName==='OUTPUT')out.textContent=k==='zoom'?(+v).toFixed(2)+'×':Math.round(v);
+  schedule();
+});
+ed.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]'),it=byId(sel);if(!b||!it)return;const a=b.dataset.a;
+  if(a==='rot')it.rot=(it.rot+90)%360;
+  if(a==='reset'){it.zoom=1;it.ox=0;it.oy=0;it.rot=0;it.adj={tone:'none',br:100,ct:100,sat:100,warm:0};it.bg.on=false;it.dirty=true}
+  if(a==='bgc'){it.bg.color=b.dataset.c;it.dirty=true}
+  if(a==='del'){const g=gOf(it);items=items.filter(i=>i!==it);sel=null;if(!gPhotos(g).length)g.qty=it.qty||1;renderGroups()}
+  renderEditor();schedule();
+});
+
+// ---------- settings ----------
+function buildSelects(){$('#paper').innerHTML=opts(PAPERS,paperLabel,S.paper)}
+function syncForm(){
+  document.querySelectorAll('[data-s]').forEach(el=>{const v=S[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
+  $('#customPaper').style.display=S.paper==='custom'?'':'none';
+  document.querySelectorAll('#orient button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.orient));
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.lang));
+  $('#modeNote').textContent=t('note_'+S.mode);
+  $('#border').closest('label').style.opacity=S.mode==='border'?1:.55;
+  $('#fcolorL').style.display=S.frame==='color'?'':'none';$('#captionL').style.display=S.frame==='polaroid'?'':'none';
+  $('#tipMedia').textContent=t('tipMedia',MEDIA[S.material]||MEDIA.glossy);
+}
+function renderAll(){renderSizes();renderGroups();renderEditor();schedule()}
+function applyLang(){
+  document.documentElement.lang=S.lang;document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  if(KHACH){$('h1').textContent=t('title_k');$('header p').textContent=t('sub_k');document.title=t('title_k')}
+  renderAcct();
+  buildSelects();syncForm();renderPrices();renderOrders();renderAll();renderTpls();
+}
+document.querySelectorAll('[data-s]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='color'?'change':'input',()=>{
+  const k=el.dataset.s;S[k]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;
+  if(k==='border'&&+S.border>0&&S.mode!=='border')S.mode='border';
+  saveS();syncForm();if(['cur','bgPrice','decalPrice','material'].includes(k))refreshGP();if(['cur','bgPrice','decalPrice'].includes(k))pushPrices();schedule();
+}));
+$('#orient').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.orient=v;saveS();syncForm();schedule()};
+$('#mode').onclick=e=>{const v=e.target.dataset.v;if(!v)return;Object.assign(S,MODES[v],{mode:v});if(v==='borderless'&&S.cut==='edge')S.cut='none';if(v!=='borderless'&&S.cut==='none')S.cut='edge';saveS();syncForm();schedule()};
+$('#lang').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.lang=v;saveS();applyLang()};
+
+// ---------- preview interaction ----------
+function hit(e){
+  const v=views.find(v=>v.c===e.target);if(!v)return null;
+  const r=v.c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*L.W,y=(e.clientY-r.top)/r.height*L.H;
+  const s=v.p.slots.find(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h);
+  return s&&!s.it.empty?{s,mm:L.W/r.width}:null;
+}
+const desk=$('#desk');
+function syncSliders(it){if(sel!==it.id)return;for(const[k,v]of[['zoom',it.zoom],['ox',-it.ox*100],['oy',-it.oy*100]]){const r=ed.querySelector(`[data-k=${k}]`);if(r){r.value=v;r.nextElementSibling.textContent=k==='zoom'?(+v).toFixed(2)+'×':Math.round(v)}}}
+desk.addEventListener('pointerdown',e=>{
+  const h=hit(e);if(!h)return;const it=h.s.it;
+  if(sel!==it.id)select(it.id);
+  drag={it,s:h.s,x:e.clientX,y:e.clientY,ox:it.ox,oy:it.oy,mm:h.mm};
+  e.target.setPointerCapture(e.pointerId);
+});
+desk.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const{it,s}=drag,px=(e.clientX-drag.x)*drag.mm,py=(e.clientY-drag.y)*drag.mm,c=v=>Math.max(-1,Math.min(1,v));
+  const dx=s.cellRot?py:px,dy=s.cellRot?-px:py;
+  if(s.ovx>0)it.ox=c(drag.ox-dx/s.ovx);
+  if(s.ovy>0)it.oy=c(drag.oy-dy/s.ovy);
+  syncSliders(it);schedule();
+});
+const end=()=>{drag=null};
+desk.addEventListener('pointerup',end);desk.addEventListener('pointercancel',end);
+desk.addEventListener('wheel',e=>{
+  const h=hit(e);if(!h)return;e.preventDefault();
+  const it=h.s.it;it.zoom=Math.max(1,Math.min(3,it.zoom*(e.deltaY<0?1.05:1/1.05)));syncSliders(it);schedule();
+},{passive:false});
+addEventListener('resize',schedule);
+
+// ---------- export ----------
+const toast=(()=>{let tm;return m=>{const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>el.classList.remove('on'),3500)}})();
+const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+async function saveFile(name,blob){
+  const d=await Promise.race([dlP,new Promise(r=>setTimeout(()=>r(undefined),4000))]);
+  if(d){
+    try{await d.save({filename:name,data:blob});toast(t('saved_file',name));return true}
+    catch(e){if(!e||e.code!=='declined')toast(t('save_fail',(e&&(e.message||e.code))||''));return false}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true;
+}
+async function renderPages(){
+  items.forEach(it=>{if(it.dirty)process(it)});
+  const L2=layout(),k=(+S.dpi||300)/25.4,out=[];
+  for(const p of L2.pages){
+    if(!p.slots.some(s=>!s.it.empty))continue;
+    const c=document.createElement('canvas');c.width=Math.round(L2.W*k);c.height=Math.round(L2.H*k);
+    draw(c.getContext('2d'),L2,p,c.width/L2.W,false);out.push(c);
+    await new Promise(r=>setTimeout(r,0));
+  }
+  return{L:L2,out};
+}
+async function jpegBytes(c){
+  const u=new Uint8Array(await (await toBlob(c,.95)).arrayBuffer());
+  if(u[2]===0xFF&&u[3]===0xE0&&u[6]===0x4A&&u[7]===0x46&&u[8]===0x49&&u[9]===0x46){const d=+S.dpi||300;u[13]=1;u[14]=d>>8;u[15]=d&255;u[16]=d>>8;u[17]=d&255}
+  return u;
+}
+function makePDF(pages){
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(n,...xs)=>{off[n]=len;put(`${n} 0 obj\n`);xs.forEach(put);put('\nendobj\n')};
+  put('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  const N=pages.length,kids=pages.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Kids [${kids}] /Count ${N} >>`);
+  pages.forEach((p,i)=>{
+    const n=3+i*3,wp=(p.wmm*72/25.4).toFixed(3),hp=(p.hmm*72/25.4).toFixed(3);
+    obj(n,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wp} ${hp}] /Resources << /XObject << /Im0 ${n+1} 0 R >> >> /Contents ${n+2} 0 R >>`);
+    obj(n+1,`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`,p.jpg,'\nendstream');
+    const cs=`q ${wp} 0 0 ${hp} 0 0 cm /Im0 Do Q`;
+    obj(n+2,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  });
+  const total=3+N*3,xs=len;
+  let x=`xref\n0 ${total}\n0000000000 65535 f \n`;
+  for(let i=1;i<total;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+  put(x+`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xs}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function busy(btn,fn,need=true){
+  if(need&&!items.some(i=>i.qty>0)){toast(t('nothing'));return}
+  const tx=btn.textContent;btn.disabled=true;btn.textContent=t('working');
+  try{await fn()}catch(e){toast('Error: '+(e.message||e))}
+  btn.disabled=false;btn.textContent=tx;
+}
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`};
+const fileBase=()=>{const n=($('#oName').value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');return`ghep-anh-${n?n+'-':''}${paperName().replace(/[^\w]+/g,'')}-${stamp()}`};
+$('#bPdf').onclick=e=>busy(e.currentTarget,async()=>{
+  const{L,out}=await renderPages(),pg=[];
+  for(const c of out)pg.push({jpg:await jpegBytes(c),w:c.width,h:c.height,wmm:L.W,hmm:L.H});
+  await saveFile(fileBase()+'.pdf',makePDF(pg));
+});
+$('#bJpg').onclick=e=>busy(e.currentTarget,async()=>{
+  const{out}=await renderPages(),b=fileBase();
+  for(let i=0;i<out.length;i++){if(!await saveFile(`${b}-${i+1}.jpg`,new Blob([await jpegBytes(out[i])],{type:'image/jpeg'})))break}
+});
+let standalone=false;try{standalone=window.top===window.self}catch(e){}
+if(standalone){
+  $('#bPrint').hidden=false;
+  $('#bPrint').onclick=e=>busy(e.currentTarget,async()=>{
+    const{L,out}=await renderPages(),area=$('#printArea');area.innerHTML='';
+    for(const c of out){const im=new Image();im.src=URL.createObjectURL(await toBlob(c,.95));im.style.width=L.W+'mm';im.style.height=L.H+'mm';area.append(im);await im.decode().catch(()=>{})}
+    $('#pageStyle').textContent=`@page{size:${L.W}mm ${L.H}mm;margin:0}`;
+    window.print();
+  });
+}
+
+// ---------- cloud (Supabase): shared orders, staff sign-in, customer orders ----------
+const SB_URL='https://kpudxfyrvniqukpfeuav.supabase.co',SB_KEY='sb_publishable_DWVWHVLppZeGORCtWecdwQ_qt-lel3p';
+let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+let user=null,staff=false,owner=false;
+const online=()=>navigator.onLine!==false;
+const safeName=n=>String(n||'anh').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.-]+/g,'_').slice(-60);
+function setNet(){$('#net').style.display=online()?'none':'inline-block'}
+addEventListener('online',()=>{setNet();loadOrders()});addEventListener('offline',setNet);
+async function initCloud(){
+  setNet();
+  if(!sb){renderAcct();loadOrders();return}
+  try{const{data}=await sb.auth.getSession();user=data.session?data.session.user:null}catch(e){}
+  sb.auth.onAuthStateChange((_e,ses)=>{const u=ses?ses.user:null;if((u&&u.id)!==(user&&user.id)){user=u;setTimeout(afterAuth,0)}});
+  await afterAuth();loadPrices();
+}
+async function afterAuth(){
+  staff=false;owner=false;
+  if(sb&&user&&online()){
+    try{const{data}=await sb.from('staff').select('email').eq('email',(user.email||'').toLowerCase()).maybeSingle();staff=!!data;owner=staff&&(user.email||'').toLowerCase()==='buithien2810@gmail.com'}catch(e){}
+  }
+  renderAcct();loadOrders();
+  if(staff){cleanup();poll()}
+}
+function renderAcct(){
+  const a=$('#acct');if(!a)return;
+  const link=location.origin+location.pathname+'#khach';
+  if(!sb){a.innerHTML=`<p class="note" style="margin:0">${esc(t('no_cloud'))}</p>`;return}
+  if(!user){a.innerHTML=`<strong>${esc(t('acct_title'))}</strong><div class="f"><label>${esc(t('l_email'))}<input type="text" id="aEmail" autocomplete="username"></label><label>${esc(t('l_pass'))}<input type="password" id="aPass" autocomplete="current-password"></label></div>
+    <div class="r"><button class="sec" data-ac="in">${esc(t('b_login'))}</button><button data-ac="up">${esc(t('b_signup'))}</button></div><p class="note">${esc(t('no_cloud'))}</p>`;return}
+  a.innerHTML=`<strong>${esc(t('logged',user.email||''))}</strong>${staff?'':`<p class="note">${esc(t('not_staff'))}</p>`}
+    <div class="r"><button data-ac="out">${esc(t('b_logout'))}</button></div>
+    ${staff?`<p class="note">${esc(t('cust_link'))} <code>${esc(link)}</code></p><div class="r"><button data-ac="copy">${esc(t('b_copy'))}</button></div>`:''}
+    ${owner?`<div class="f"><label>${esc(t('add_staff'))}<input type="text" id="aStaff" placeholder="name@gmail.com"></label><label>&nbsp;<button data-ac="add" style="width:100%;margin-top:4px">${esc(t('b_add'))}</button></label></div>`:''}`;
+}
+$('#acct').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-ac]');if(!b||!sb)return;const ac=b.dataset.ac;
+  try{
+    if(ac==='in'||ac==='up'){
+      const email=$('#aEmail').value.trim(),password=$('#aPass').value;if(!email||!password)return;
+      const r=ac==='in'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(r.error)throw r.error;
+      if(ac==='up'&&!r.data.session)toast(t('signup_sent'));
+      user=r.data.session?r.data.session.user:user;await afterAuth();
+    }
+    if(ac==='out'){await sb.auth.signOut();user=null;await afterAuth()}
+    if(ac==='copy'){try{await navigator.clipboard.writeText(location.origin+location.pathname+'#khach');toast(t('copied'))}catch(err){}}
+    if(ac==='add'){const em=$('#aStaff').value.trim().toLowerCase();if(!em)return;const r=await sb.from('staff').upsert({email:em});if(r.error)throw r.error;toast(t('staff_added',em));$('#aStaff').value=''}
+  }catch(err){toast(t('login_fail',err.message||err))}
+});
+// prices are shared through the settings table
+async function loadPrices(){
+  if(!sb||!online())return;
+  try{const{data}=await sb.from('settings').select('value').eq('key','prices').maybeSingle();
+    if(data&&data.value){const v=data.value;if(v.prices)S.prices=v.prices;['cur','bgPrice','decalPrice'].forEach(k=>{if(v[k]!=null)S[k]=v[k]});saveS();syncForm();renderPrices();refreshGP();schedule()}}catch(e){}
+}
+let pushT=0;
+function pushPrices(){
+  if(!sb||!staff)return;clearTimeout(pushT);
+  pushT=setTimeout(()=>{sb.from('settings').upsert({key:'prices',value:{prices:S.prices,cur:S.cur,bgPrice:S.bgPrice,decalPrice:S.decalPrice},updated_at:new Date().toISOString()}).then(()=>{},()=>{})},800);
+}
+async function cleanup(){
+  try{
+    const old=new Date(Date.now()-WEEK).toISOString();
+    const{data}=await sb.from('orders').select('id,files').lt('created_at',old).limit(200);
+    for(const o of data||[]){if((o.files||[]).length)await sb.storage.from('photos').remove(o.files);await sb.from('orders').delete().eq('id',o.id)}
+  }catch(e){}
+}
+let lastNew=-1,pollT=0;
+async function poll(){
+  clearTimeout(pollT);if(!staff)return;
+  try{const{count}=await sb.from('orders').select('id',{count:'exact',head:true}).eq('source','customer').eq('status','new');
+    if(lastNew>=0&&count>lastNew){toast(t('new_orders',count));loadOrders()}lastNew=count;
+    document.title=(count?`(${count}) `:'')+(KHACH?t('title_k'):t('title'));}catch(e){}
+  pollT=setTimeout(poll,60000);
+}
+
+// ---------- orders: shared in the cloud for staff, on this computer otherwise; kept 7 days ----------
+const WEEK=7*864e5;
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('ghepanh',1);r.onupgradeneeded=()=>r.result.createObjectStore('orders',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function store(mode,fn){const db=await idb();return new Promise((res,rej)=>{const x=db.transaction('orders',mode),st=x.objectStore('orders'),r=fn(st);x.oncomplete=()=>res(r&&r.result);x.onerror=()=>rej(x.error)})}
+let orders=[];
+async function loadOrders(){
+  let local=[],cloud=[];
+  try{
+    local=(await store('readonly',st=>st.getAll()))||[];
+    const old=local.filter(o=>Date.now()-o.at>WEEK);
+    if(old.length)await store('readwrite',st=>{old.forEach(o=>st.delete(o.id))});
+    local=local.filter(o=>Date.now()-o.at<=WEEK);
+  }catch(e){local=null}
+  if(staff&&online()){
+    try{const{data,error}=await sb.from('orders').select('id,created_at,source,status,customer_name,phone,note,total,files,layout').order('created_at',{ascending:false}).limit(300);
+      if(!error)cloud=(data||[]).map(o=>({cloud:true,id:o.id,at:Date.parse(o.created_at),name:o.customer_name,phone:o.phone,note:o.note,total:o.total,status:o.status,source:o.source,files:o.files||[],layout:o.layout||{}}))}catch(e){}
+  }
+  orders=local===null&&!cloud.length?null:[...cloud,...(local||[])].sort((a,b)=>b.at-a.at);
+  renderOrders();
+}
+function renderOrders(){
+  const box=$('#orders');if(!box)return;
+  if(orders===null){box.innerHTML=`<p class="note">${esc(t('no_db'))}</p>`;$('#oCount').textContent='0';return}
+  $('#oCount').textContent=orders.length;
+  box.innerHTML=orders.length?orders.map(o=>{const d=new Date(o.at),left=Math.max(1,Math.ceil((o.at+WEEK-Date.now())/864e5)),n=o.cloud?(o.files||[]).length:(o.items||[]).length;
+    const tag=o.cloud?`<span class="badge${o.source==='customer'?' k':''}">${esc(t(o.source==='customer'?'src_customer':'src_shop'))}</span>`:`<span class="badge">${esc(t('local_only'))}</span>`;
+    const st=o.cloud?`<select data-st aria-label="status">${['new','printing','done','cancelled'].map(v=>`<option value="${v}"${o.status===v?' selected':''}>${esc(t('st_'+v))}</option>`).join('')}</select>`:'';
+    return`<div class="ord" data-o="${esc(o.id)}"><strong>${esc(o.name||t('no_name'))}${tag}</strong><span>${esc(money(o.total||0))}</span>
+    <span>${esc(d.toLocaleString(loc(),{dateStyle:'short',timeStyle:'short'}))} · ${n} · ${esc(t('expires',left))}</span><span>${esc(o.phone||'')}</span>
+    ${o.note?`<span style="grid-column:1/-1">${esc(o.note)}</span>`:''}
+    <div class="bt">${st}<button data-oa="open">${esc(t('b_open'))}</button><button data-oa="files">${esc(t('b_files'))}</button><button data-oa="del" class="del">${esc(t('b_delOrder'))}</button></div></div>`}).join(''):`<p class="note">${esc(t('no_orders'))}</p>`;
+}
+const pick=it=>({gid:it.gid,name:it.name,qty:it.qty,fit:it.fit,zoom:it.zoom,ox:it.ox,oy:it.oy,rot:it.rot,adj:{...it.adj},bg:{on:it.bg.on,color:it.bg.color,soft:it.bg.soft}});
+const SETKEYS=['material','paper','pw','ph','orient','mode','margin','gap','border','cut','cutW','cutC','frame','fcolor','caption'];
+function layoutData(paths){const set={};SETKEYS.forEach(k=>set[k]=S[k]);const real=items.filter(i=>i.file);return{v:4,set,groups:groups.map(g=>({...g})),items:real.map((it,i)=>({...pick(it),path:paths?paths[i]:null}))}}
+async function uploadAll(id,real,progress){
+  const paths=[];
+  for(let i=0;i<real.length;i++){
+    progress&&progress(i+1,real.length);
+    const it=real[i],path=`orders/${id}/${i+1}-${safeName(it.name)}`;
+    const{error}=await sb.storage.from('photos').upload(path,it.file,{contentType:it.file.type||'image/jpeg',upsert:false});
+    if(error)throw error;paths.push(path);
+  }
+  return paths;
+}
+$('#bSave').onclick=e=>busy(e.currentTarget,async()=>{
+  const real=items.filter(i=>i.file);
+  if(!real.length){toast(t('nothing'));return}
+  const name=$('#oName').value.trim(),phone=$('#oPhone').value.trim(),note=$('#oNote').value.trim(),total=bill();
+  if(staff&&online()){
+    const id=crypto.randomUUID(),btn=e.currentTarget;
+    const paths=await uploadAll(id,real,(i,n)=>btn.textContent=t('sending',i,n));
+    const{error}=await sb.from('orders').insert({id,source:'shop',status:'new',customer_name:name,phone,note,material:S.material,total,layout:layoutData(paths),files:paths,staff_email:user.email});
+    if(error)throw error;toast(t('saved_cloud'));
+  }else{
+    const set={};SETKEYS.forEach(k=>set[k]=S[k]);
+    const o={id:Date.now(),at:Date.now(),v:4,name,phone,note,total,set,groups:groups.map(g=>({...g})),items:real.map(it=>({...pick(it),file:it.file}))};
+    await store('readwrite',st=>st.put(o));toast(online()?t('no_cloud'):t('offline'));
+  }
+  await loadOrders();$('#ordersBox').open=true;
+},false);
+async function orderItems(o){
+  // returns [{...params,file:Blob}] for a local or cloud order
+  if(!o.cloud)return o.items;
+  const out=[];
+  for(const s of(o.layout.items||[])){if(!s.path)continue;const{data,error}=await sb.storage.from('photos').download(s.path);if(!error&&data)out.push({...s,file:data})}
+  return out;
+}
+$('#orders').addEventListener('change',async e=>{
+  if(!e.target.matches('[data-st]'))return;
+  const id=e.target.closest('[data-o]').dataset.o;
+  try{const{error}=await sb.from('orders').update({status:e.target.value}).eq('id',id);if(error)throw error;const o=orders.find(o=>String(o.id)===id);if(o)o.status=e.target.value;poll()}catch(err){toast(t('save_fail',err.message||err))}
+});
+$('#orders').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-oa]');if(!b)return;
+  const id=b.closest('[data-o]').dataset.o,o=orders.find(o=>String(o.id)===id);if(!o)return;
+  const a=b.dataset.oa;
+  try{
+    if(a==='del'){
+      if(o.cloud){if(o.files.length)await sb.storage.from('photos').remove(o.files);await sb.from('orders').delete().eq('id',o.id)}
+      else await store('readwrite',st=>st.delete(o.id));
+      await loadOrders();return;
+    }
+    const tx=b.textContent;b.textContent=t('loading');
+    const list=await orderItems(o);b.textContent=tx;
+    if(a==='files'){for(const it of list){if(!await saveFile(it.name,it.file))break}return}
+    if(a==='open'){
+      const L0=o.cloud?o.layout:o,map={};
+      groups=(L0.groups&&L0.groups.length?L0.groups:[{id:1,size:'35x45',qty:1}]).map(g=>{const n={...g,id:++uid};map[g.id]=n.id;return n});
+      const fresh=[];
+      for(const s of list){try{const src=await loadImg(s.file);const gid=map[s.gid]||groups[0].id;fresh.push({...newItem(s.name,src,s.file,gid,{}),...s,gid,src,img:src,file:s.file,adj:{...s.adj},bg:{...s.bg},dirty:true,id:++uid})}catch(err){}}
+      items=fresh;sel=null;Object.assign(S,L0.set||{});saveS();
+      $('#oName').value=o.name||'';$('#oPhone').value=o.phone||'';$('#oNote').value=o.note||'';
+      syncForm();renderAll();toast(t('opened',o.name||t('no_name')));
+      if(o.cloud&&o.status==='new'){await sb.from('orders').update({status:'printing'}).eq('id',o.id);o.status='printing';renderOrders();poll()}
+    }
+  }catch(err){toast(t('save_fail',err.message||err))}
+});
+
+// ---------- customer: send the order to the shop ----------
+$('#bSend').onclick=async e=>{
+  const btn=e.currentTarget,name=$('#kName').value.trim(),phone=$('#kPhone').value.trim(),note=$('#kNote').value.trim();
+  const real=items.filter(i=>i.file&&i.qty>0);
+  if(!name||!phone){toast(t('need_contact'));return}
+  if(!real.length){toast(t('need_photo'));return}
+  if(!sb||!online()){toast(t('send_fail',t('offline_b')));return}
+  const tx=btn.textContent;btn.disabled=true;
+  try{
+    const id=crypto.randomUUID();
+    const paths=await uploadAll(id,real,(i,n)=>btn.textContent=t('sending',i,n));
+    const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:name,phone,note,material:S.material,total:bill(),layout:layoutData(paths),files:paths});
+    if(error)throw error;
+    $('#sendForm').style.display='none';
+    $('#sentBox').innerHTML=`<div class="done">${esc(t('sent'))}<span class="note">${esc(t('sent_code'))}</span><strong>${esc(id.slice(0,8).toUpperCase())}</strong></div><div class="go"><button data-new>${esc(t('b_new'))}</button></div>`;
+  }catch(err){toast(t('send_fail',err.message||err))}
+  btn.disabled=false;btn.textContent=tx;
+};
+$('#sentBox').addEventListener('click',e=>{if(e.target.matches('[data-new]')){items=items.filter(i=>!i.file);$('#sentBox').innerHTML='';$('#sendForm').style.display='';renderAll()}});
+
+// ---------- templates ----------
+let tplCat='id',tplOn=null;
+const tplName=tp=>tp.n[S.lang]||tp.n.vi;
+function tplSetup(tp){
+  const st={...DEF,...S,frame:'none',fcolor:DEF.fcolor,...tp.s},gs=tp.g.map(([size,q])=>({...newGroup(size,q)}));
+  return{st,gs};
+}
+function tplThumb(tp){
+  // draw the template with empty frames, using the real layout and drawing code
+  const keep={S,groups,items,sel};
+  const{st,gs}=tplSetup(tp);S=st;groups=gs;items=[];sel=null;
+  const c=document.createElement('canvas');
+  try{const L2=layout(),W=200,k=W/L2.W;c.width=W;c.height=Math.round(L2.H*k);if(L2.pages[0])draw(c.getContext('2d'),L2,L2.pages[0],k,true)}
+  finally{S=keep.S;groups=keep.groups;items=keep.items;sel=keep.sel}
+  return c;
+}
+function renderTpls(){
+  document.querySelectorAll('#tplTabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===tplCat));
+  const box=$('#tpls');box.innerHTML='';
+  TPL.filter(tp=>tp.c===tplCat).forEach(tp=>{
+    const b=document.createElement('button');b.className='tpl'+(tplOn===tp.id?' on':'');b.dataset.t=tp.id;
+    const total=tp.g.reduce((a,g)=>a+g[1],0);
+    b.append(tplThumb(tp));const s1=document.createElement('strong');s1.textContent=tplName(tp);const s2=document.createElement('span');s2.className='note';s2.style.margin='0';s2.textContent=t('tpl_n',total)+' · '+paperName(tp.s.paper);
+    b.append(s1,s2);box.append(b);
+  });
+}
+$('#tplTabs').onclick=e=>{const c=e.target.dataset.c;if(!c)return;tplCat=c;renderTpls()};
+$('#tpls').onclick=e=>{const b=e.target.closest('.tpl');if(!b)return;applyTpl(TPL.find(x=>x.id===b.dataset.t))};
+function applyTpl(tp){
+  const photos=items.filter(i=>!i.empty);
+  const real=photos.some(i=>!i.sample)?photos.filter(i=>!i.sample):photos;
+  const{st,gs}=tplSetup(tp);
+  const lang=S.lang;Object.assign(S,st,{lang});
+  groups=gs;items=[];
+  // photos go to sizes in order; when there are fewer photos than sizes, the photos repeat
+  if(real.length){
+    gs.forEach((g,i)=>{
+      const mine=gs.length===1?real:real.filter((_,k)=>k%gs.length===i);
+      const use=mine.length?mine:[real[i%real.length]];
+      use.forEach(p=>items.push({...p,id:++uid,gid:g.id,adj:{...p.adj},bg:{...p.bg},qty:1}));
+      setGQty(g,tp.g[i][1]);
+    });
+  }
+  tplOn=tp.id;sel=null;saveS();syncForm();renderTpls();renderAll();toast(t('tpl_applied',tplName(tp)));
+}
+
+// ---------- sample images ----------
+function sampleID(){
+  const c=document.createElement('canvas');c.width=700;c.height=900;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,900);g.addColorStop(0,'#c9d6e2');g.addColorStop(1,'#a9bccd');x.fillStyle=g;x.fillRect(0,0,700,900);
+  x.fillStyle='#1f2a44';x.beginPath();x.ellipse(350,930,330,270,0,Math.PI,0);x.fill();
+  x.fillStyle='#fff';x.beginPath();x.moveTo(295,680);x.lineTo(350,790);x.lineTo(405,680);x.fill();
+  x.fillStyle='#e9b894';x.fillRect(300,540,100,120);x.beginPath();x.ellipse(350,400,135,170,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#1b1b1b';x.beginPath();x.ellipse(350,300,148,105,0,Math.PI,0);x.fill();x.fillRect(202,280,32,100);x.fillRect(466,280,32,100);
+  x.fillStyle='#3a2a20';x.beginPath();x.arc(300,410,9,0,7);x.arc(400,410,9,0,7);x.fill();
+  x.strokeStyle='#b5675a';x.lineWidth=6;x.beginPath();x.arc(350,470,32,.2*Math.PI,.8*Math.PI);x.stroke();
+  return c;
+}
+function sampleView(){
+  const c=document.createElement('canvas');c.width=1500;c.height=1000;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,620);g.addColorStop(0,'#ff8fb8');g.addColorStop(1,'#ffd6e6');x.fillStyle=g;x.fillRect(0,0,1500,1000);
+  x.fillStyle='#fff5c9';x.beginPath();x.arc(1020,410,85,0,7);x.fill();
+  x.fillStyle='#3b4fa8';x.beginPath();x.moveTo(0,650);x.lineTo(320,320);x.lineTo(600,590);x.lineTo(870,380);x.lineTo(1250,650);x.lineTo(1500,470);x.lineTo(1500,1000);x.lineTo(0,1000);x.fill();
+  x.fillStyle='#1f5fe0';x.fillRect(0,700,1500,300);
+  x.fillStyle='rgba(255,245,201,.5)';for(let i=0;i<7;i++)x.fillRect(950-i*14,735+i*34,140+i*28,7);
+  return c;
+}
+function start(d){
+  if(d&&typeof d==='object')Object.assign(S,d);
+  const g1=newGroup('35x45',8),g2=newGroup('100x150',2);groups=[g1,g2];
+  const a=sampleID(),b=sampleView();
+  items.push(newItem('Ảnh thẻ mẫu',a,null,g1.id,{qty:8,sample:true}));
+  items.push(newItem('Phong cảnh mẫu',b,null,g2.id,{qty:2,sample:true}));
+  if(KHACH){document.body.classList.add('khach');$('#billSlot').append($('#bill'));tplCat='photo'}
+  applyLang();initCloud();
+  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js')}catch(e){}
+}
+addEventListener('hashchange',()=>location.reload());
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({...S}));
+if(hot&&hot.ready)hot.ready(start);else start(null);
+}
+</script>
+</body>
+</html>

@@ -178,7 +178,7 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 .homeB{display:none}.khach .homeB{display:inline-flex}
 .plainT{display:none}.plainv .plainT{display:block}.plainv h2.plainT{display:flex}.plainv .libIn,.plainv #b3d,.plainv label:has(#prod){display:none!important}
 .pm{display:none}.khach.pmode .pm{display:inline}.khach.pmode .pmBar{display:block;margin-bottom:10px}.khach.pmode .nPm{display:none}
-.khach.pmode #secPaper,.khach.pmode #secSizes,.khach.pmode #secBorder,.khach.pmode #secCut,.khach.pmode #groups .q,.khach.pmode #groups .gp,.khach.pmode #groups [data-pq],.khach.pmode #groups .gbt,.khach.pmode #groups .gh{display:none!important}
+.khach.pmode #secPaper,.khach.pmode #secSizes,.khach.pmode #secBorder,.khach.pmode #secCut,.khach.pmode #groups .q,.khach.pmode #groups .gp,.khach.pmode #groups [data-pq],.khach.pmode #groups .gbt,.khach.pmode #groups .gh,.tplm #secPaper,.tplm #secSizes,.tplm #secBorder,.tplm #secCut,.tplm #groups .q,.tplm #groups .gp,.tplm #groups [data-pq],.tplm #groups .gbt,.tplm #groups .gh{display:none!important}
 #shopEd{position:fixed;inset:0;background:rgba(40,45,75,.42);display:grid;place-items:center;z-index:21;padding:14px}#shopEd[hidden]{display:none}
 .bst{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px}.bst input{width:18px;height:18px}
 #shw{position:fixed;inset:0;background:rgba(40,45,75,.42);display:grid;place-items:center;z-index:21;padding:14px}#shw[hidden]{display:none}
@@ -1231,7 +1231,7 @@ function syncForm(){
 }
 function pmUpdate(){
   const on=KHACH&&location.hash!=='#khach/in',has=!!(S.sc||S.sp||tplOn||(S.prod&&S.prod!=='none'));
-  document.body.classList.toggle('pmode',on);if(on)$('#pmName').textContent=has?curName():t('pm_pick');
+  document.body.classList.toggle('pmode',on);document.body.classList.toggle('tplm',!KHACH&&has);if(on)$('#pmName').textContent=has?curName():t('pm_pick');
 }
 function renderAll(){renderSizes();renderGroups();renderEditor();schedule();try{pmUpdate()}catch(e){}}
 // ---------- stock: how many pieces the shop has left ----------
@@ -2644,7 +2644,7 @@ function start(d){
   items.push(newItem('Phong cảnh mẫu',b,null,g2.id,{qty:2,sample:true}));
   if(KHACH){document.body.classList.add('khach');$('#billSlot').append($('#bill'));tplCat='photo';S.sc='';S.sp='';S.prod='none';document.body.classList.toggle('home',location.hash==='#khach')}
   applyLang();initCloud();
-  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self)navigator.serviceWorker.register('sw.js')}catch(e){}
+  try{if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){const had=!!navigator.serviceWorker.controller;let rl=0;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})})}}catch(e){}
 }
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#khach')!==KHACH)location.reload();else showView()});
 const hot=window.claude&&window.claude.hot;

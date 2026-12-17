@@ -8,30 +8,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f5fe0">
+<meta name="theme-color" content="#e2ebff">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style id="pageStyle"></style>
 <style>
-:root{color-scheme:light dark;--blue:#1f5fe0;--navy:#0f2350;--pink:#ff3d8b;--bg:light-dark(#f6f8ff,#0d1630);--panel:light-dark(#fff,#121d3d);--ink:light-dark(#101a33,#eef2ff);--mut:light-dark(#566079,#a8b3cf);--line:light-dark(#dbe2f3,#26345e);--soft:light-dark(#eef3ff,#1a2850);--pinkSoft:light-dark(#ffe6f0,#3a1a35)}
+:root{color-scheme:light dark;--blue:#5576c0;--navy:#2f3a5c;--pink:#c9507f;--bg:light-dark(#fbf8fc,#151a2c);--panel:light-dark(#fff,#1b2238);--ink:light-dark(#2b3150,#eef1fb);--mut:light-dark(#6b7190,#aab3cc);--line:light-dark(#ece4f1,#2d3653);--soft:light-dark(#f2f5ff,#232c47);--pinkSoft:light-dark(#fdedf3,#3a2337);--h1:light-dark(#e2ebff,#1f2947);--h2:light-dark(#fde6ef,#3a2443);--desk:light-dark(#eef1f9,#10162a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px clamp(16px,3vw,28px)}
-.logo{width:40px;height:40px;border-radius:12px;background:var(--pink);display:grid;place-items:center;flex:none}
+header{background:linear-gradient(120deg,var(--h1),var(--h2));color:var(--ink);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:12px clamp(16px,3vw,28px)}
+.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#e889ad,#8aa6e3);display:grid;place-items:center;flex:none}
 .logo i{width:18px;height:14px;border:3px solid #fff;border-radius:3px;display:block;position:relative}
 .logo i::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;left:3px;top:1px}
 h1{font-size:clamp(24px,3vw,32px);line-height:1.05;margin:0;font-weight:700}
-header p{margin:0;color:#d6e2ff;font-size:14px}
+header p{margin:0;color:var(--mut);font-size:14px}
 .hr{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#stats{font-size:15px;color:#fff;background:rgba(255,255,255,.16);padding:8px 14px;border-radius:999px}
+#stats{font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--panel) 70%,transparent);padding:8px 14px;border-radius:999px}
 #stats b{color:#fff;background:var(--pink);padding:2px 10px;border-radius:999px;font-weight:600}
-#lang{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:999px;overflow:hidden}
-#lang button{background:none;border:0;color:#fff;min-height:38px;border-radius:0;padding:0 12px;font-size:14px}
-#lang button.on{background:#fff;color:var(--blue)}
+#lang{display:flex;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);border-radius:999px;overflow:hidden}
+#lang button{background:none;border:0;color:var(--ink);min-height:38px;border-radius:0;padding:0 12px;font-size:14px}
+#lang button.on{background:var(--blue);color:#fff}
 main{display:grid;grid-template-columns:minmax(320px,440px) minmax(0,1fr)}
 aside{border-inline-end:1px solid var(--line);background:var(--panel);height:calc(100vh - 64px);overflow:auto;padding:4px 0 40px}
-#desk{background:var(--navy);height:calc(100vh - 64px);overflow:auto;padding:24px clamp(12px,3vw,40px) 60px;display:flex;flex-direction:column;align-items:center;gap:28px}
+#desk{background:var(--desk);height:calc(100vh - 64px);overflow:auto;padding:24px clamp(12px,3vw,40px) 60px;display:flex;flex-direction:column;align-items:center;gap:28px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside,#desk{height:auto;overflow:visible}#desk{order:-1;max-height:75vh;overflow:auto}}
 section{padding:18px 20px;border-bottom:1px solid var(--line)}
 h2{font-size:17px;margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:10px}
@@ -46,7 +46,7 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-rad
 input[type=range]{width:100%;accent-color:var(--pink);height:30px;margin:0}
 .chk{display:flex;align-items:center;gap:10px;color:var(--ink);min-height:40px;font-size:15px}
 .chk input{width:20px;height:20px;accent-color:var(--pink);flex:none}
-button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:500}
+button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:500}
 button:hover{border-color:var(--blue)}button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px}
@@ -119,15 +119,29 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 .done strong{color:var(--pink);font-size:22px;display:block}
 #net{display:none;font-size:13px;background:var(--pink);color:#fff;padding:4px 12px;border-radius:999px}
 .pg{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-.pg canvas{box-shadow:0 10px 30px rgba(0,0,0,.45);background:#fff;touch-action:none;cursor:grab;max-width:100%}
-.pg div{color:#c9d6ff;font-size:14px}
-.sample{color:#c9d6ff;font-size:13px;text-align:center}
-.empty{color:#c9d6ff;text-align:center;margin-top:20vh}
+.pg canvas{box-shadow:0 8px 26px rgba(60,70,120,.18);border-radius:2px;background:#fff;touch-action:none;cursor:grab;max-width:100%}
+.pg div{color:var(--mut);font-size:14px}
+.sample{color:var(--mut);font-size:13px;text-align:center}
+.empty{color:var(--mut);text-align:center;margin-top:20vh}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;border-left:4px solid var(--pink)}
 #toast.on{opacity:1}
 #printArea{display:none}
 @media print{body>*{display:none!important}#printArea{display:block!important}#printArea img{display:block;break-after:page}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}.wob{animation:none!important}}
+.addrL{display:none}.ship .addrL{display:block}
+#v3d{position:fixed;inset:0;background:rgba(40,45,75,.42);display:grid;place-items:center;z-index:20;padding:14px}
+#v3d[hidden]{display:none}
+.v3card{background:var(--panel);border-radius:22px;padding:16px;width:min(580px,100%);max-height:96vh;overflow:auto;box-shadow:0 20px 60px rgba(40,45,90,.3)}
+.v3top{display:flex;justify-content:space-between;align-items:center;gap:10px}.v3top strong{font-size:18px}
+.v3top button{width:44px;padding:0;font-size:22px;border-radius:50%}
+.stage{height:min(400px,55vh);perspective:1100px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#fff,var(--h1) 60%,var(--h2));border-radius:18px;margin-top:10px;touch-action:none;cursor:grab;overflow:hidden;user-select:none}
+.scene,.g3{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.scene{position:relative;left:0;top:0}
+.fc{position:absolute;backface-visibility:hidden;background-size:cover;background-position:center}
+.fc.both{backface-visibility:visible}
+.wob{animation:wob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes wob{0%,100%{transform:rotateZ(-5deg)}50%{transform:rotateZ(5deg)}}
+#v3prod{margin-top:10px}
 </style>
 </head>
 <body>
@@ -144,8 +158,9 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
   <section>
     <h2><b class="z">★</b><span data-i="s_tpl">Kho mẫu</span></h2>
     <p class="note" style="margin-top:0" data-i="n_tpl">Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.</p>
-    <div class="tabs" id="tplTabs" style="margin-top:10px"><button data-c="id" data-i="cat_id">Ảnh thẻ</button><button data-c="photo" data-i="cat_photo">Ảnh kỷ niệm</button><button data-c="frame" data-i="cat_frame">Khung trang trí</button></div>
+    <div class="tabs" id="tplTabs" style="margin-top:10px"></div>
     <div class="tpls" id="tpls"></div>
+    <div class="go"><button class="sec" id="b3d" data-i="b_3d">Xem thử sản phẩm 3D</button></div>
   </section>
 
   <section>
@@ -167,6 +182,10 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
     <div class="seg" style="margin-top:12px" id="orient">
       <button data-v="p" data-i="portrait">Giấy dọc</button><button data-v="l" data-i="landscape">Giấy ngang</button>
     </div>
+    <div class="f">
+      <label><span data-i="l_prod">Sản phẩm</span><select id="prod" data-s="prod"></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="lam" data-s="lam"><span id="lamTxt">Ép plastic</span></label>
   </section>
 
   <section>
@@ -200,10 +219,16 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
         <option value="color" data-i="fr_color">Viền màu</option>
         <option value="round" data-i="fr_round">Bo góc</option>
         <option value="film" data-i="fr_film">Dải phim</option>
+        <option value="card" data-i="fr_card">Thiệp (có lời chúc)</option>
+        <option value="cal" data-i="fr_cal">Lịch (mỗi ảnh một tháng)</option>
       </select></label>
       <label id="fcolorL"><span data-i="l_fcolor">Màu viền</span><input type="color" id="fcolor" data-s="fcolor"></label>
     </div>
     <label id="captionL" style="margin-top:10px"><span data-i="l_caption">Dòng chữ dưới ảnh</span><input type="text" id="caption" data-s="caption" maxlength="40"></label>
+    <div class="f" id="calL">
+      <label><span data-i="l_calY">Năm</span><input type="number" id="calY" data-s="calY" min="2020" max="2100"></label>
+      <label><span data-i="l_calM">Bắt đầu từ tháng</span><input type="number" id="calM" data-s="calM" min="1" max="12"></label>
+    </div>
   </section>
 
   <section>
@@ -245,6 +270,8 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
         <label><span data-i="l_name">Tên</span><input type="text" id="kName" autocomplete="name"></label>
         <label><span data-i="l_phone">Số điện thoại / Zalo / FB</span><input type="text" id="kPhone" autocomplete="tel"></label>
       </div>
+      <label style="margin-top:10px"><span data-i="l_ship">Cách nhận ảnh</span><select id="kShip" class="shipSel"></select></label>
+      <label class="addrL" style="margin-top:10px"><span data-i="l_addr">Địa chỉ nhận hàng</span><textarea id="kAddr" autocomplete="street-address"></textarea></label>
       <label style="margin-top:10px"><span data-i="l_note">Ghi chú</span><textarea id="kNote"></textarea></label>
       <p class="note" data-i="n_send">Tiệm sẽ liên hệ bạn qua số điện thoại hoặc Zalo/FB khi in xong.</p>
       <div class="go"><button class="pri" id="bSend" data-i="b_send">Gửi đơn</button></div>
@@ -260,6 +287,8 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
       <label><span data-i="l_name">Tên khách</span><input type="text" id="oName" autocomplete="off"></label>
       <label><span data-i="l_phone">Số điện thoại / Zalo / FB</span><input type="text" id="oPhone" autocomplete="off"></label>
     </div>
+    <label style="margin-top:10px"><span data-i="l_ship">Cách nhận ảnh</span><select id="oShip" class="shipSel"></select></label>
+    <label class="addrL" style="margin-top:10px"><span data-i="l_addr">Địa chỉ nhận hàng</span><textarea id="oAddr"></textarea></label>
     <label style="margin-top:10px"><span data-i="l_note">Ghi chú</span><textarea id="oNote"></textarea></label>
     <div class="go"><button id="bSave" class="sec" data-i="b_saveOrder">Lưu đơn (giữ 7 ngày)</button></div>
     <details class="more" id="ordersBox">
@@ -272,6 +301,8 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
         <label><span data-i="l_cur">Tiền tệ</span><select id="cur" data-s="cur"><option value="₩">₩ (KRW)</option><option value="đ">đ (VND)</option><option value="$">$ (USD)</option></select></label>
         <label><span data-i="l_bgPrice">Phí tách nền / ảnh</span><input type="number" id="bgPrice" data-s="bgPrice" min="0"></label>
         <label><span data-i="l_decal">Phụ thu decal / ảnh</span><input type="number" id="decalPrice" data-s="decalPrice" min="0"></label>
+        <label><span data-i="l_shipMain">Phí 택배 đất liền</span><input type="number" id="shipMain" data-s="shipMain" min="0"></label>
+        <label><span data-i="l_shipIsland">Phụ thu ra đảo</span><input type="number" id="shipIsland" data-s="shipIsland" min="0"></label>
       </div>
       <p class="note" data-i="price_hint">Giá mỗi tấm ảnh theo cỡ. Giá ban đầu chỉ là giá mẫu, anh sửa lại cho đúng giá tiệm.</p>
       <div class="ptab" id="ptab"></div>
@@ -303,13 +334,25 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 </main>
 <div id="printArea"></div>
 <div id="toast" role="status"></div>
+<div id="v3d" hidden><div class="v3card" role="dialog" aria-modal="true" aria-labelledby="v3t">
+  <div class="v3top"><strong id="v3t" data-i="v3_title">Xem thử sản phẩm 3D</strong><button id="v3close" aria-label="Đóng">×</button></div>
+  <div class="tabs" id="v3prod"></div>
+  <div class="stage" id="stage"><div class="scene" id="scene"></div></div>
+  <p class="note" data-i="v3_hint">Kéo để xoay. Đây là hình minh hoạ, sản phẩm thật có thể khác một chút.</p>
+</div></div>
 <script src="supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T={
-vi:{title:'Ghép ảnh in',sub:'Dàn ảnh lên giấy cho máy Epson L8050',s_paper:'Chất liệu và khổ giấy',l_material:'Chất liệu giấy',mat_glossy:'Giấy bóng',mat_luster:'Giấy lụa',mat_matte:'Giấy mờ',mat_dglossy:'Decal bóng',mat_dmatte:'Decal mờ',l_paper:'Khổ giấy',l_w:'Rộng (mm)',l_h:'Cao (mm)',portrait:'Giấy dọc',landscape:'Giấy ngang',custom:'Tự nhập kích thước…',
+vi:{p_chibi:'Chibi',p_mirror:'Khung ảnh gương',p_lamp:'Khung đèn',p_frameN:'Khung thường',p_key:'Móc khoá',p_pend:'Con lắc chibi',p_book:'Sổ kỷ niệm',p_card:'Thiệp chúc mừng',p_cal:'Lịch ảnh',p_lam:'Ép plastic',p_print:'Ảnh in',
+l_prod:'Sản phẩm',prod_none:'Chỉ in ảnh',l_lam:'Ép plastic cho ảnh (+{0} / ảnh)',line_lam:'Ép plastic × {0}',line_prod:'{0} × {1}',
+l_ship:'Cách nhận ảnh',sh_pickup:'Nhận tại tiệm',sh_main:'Gửi 택배 trong đất liền (+{0})',sh_island:'Gửi 택배 ra đảo (+{0})',ship_main:'Phí 택배',ship_island:'Phí 택배 ra đảo',l_addr:'Địa chỉ nhận hàng',need_addr:'Bạn nhập địa chỉ nhận hàng giúp tiệm nhé.',
+l_shipMain:'Phí 택배 đất liền',l_shipIsland:'Phụ thu ra đảo',price_prod:'Giá sản phẩm (mỗi cái)',price_size:'Giá in theo cỡ (mỗi tấm)',per_n:'{0} ảnh / cái',
+fr_card:'Thiệp (có lời chúc)',fr_cal:'Lịch (mỗi ảnh một tháng)',l_calY:'Năm',l_calM:'Bắt đầu từ tháng',
+b_3d:'Xem thử sản phẩm 3D',v3_title:'Xem thử sản phẩm 3D',v3_hint:'Kéo để xoay. Đây là hình minh hoạ, sản phẩm thật có thể khác một chút.',v3_none:'Thêm ảnh trước rồi xem thử nhé.',
+title:'Ghép ảnh in',sub:'Dàn ảnh lên giấy cho máy Epson L8050',s_paper:'Chất liệu và khổ giấy',l_material:'Chất liệu giấy',mat_glossy:'Giấy bóng',mat_luster:'Giấy lụa',mat_matte:'Giấy mờ',mat_dglossy:'Decal bóng',mat_dmatte:'Decal mờ',l_paper:'Khổ giấy',l_w:'Rộng (mm)',l_h:'Cao (mm)',portrait:'Giấy dọc',landscape:'Giấy ngang',custom:'Tự nhập kích thước…',
 s_sizes:'Có mấy cỡ ảnh?',size_n:'Cỡ {0}',
 s_qty:'Số lượng và ảnh cho từng cỡ',n_qty:'Nhập số tấm cần in, rồi thêm ảnh vào đúng cỡ. Kéo thả ảnh vào khung, hoặc Ctrl+V để dán.',qty:'Số tấm',add_photos:'+ Thêm ảnh',b_fill:'Lấp đầy trang',no_photo:'Chưa có ảnh: đang hiện khung trống.',photo_qty:'Số tấm của ảnh',
 s_border:'Viền',m_borderless:'Không viền (tràn lề)',m_margin:'Có lề giấy',m_border:'Viền trắng từng ảnh',
@@ -329,7 +372,13 @@ s_export:'Xuất file in',l_dpi:'Độ phân giải',dpi300:'300 DPI (chuẩn)',
 tipMedia:'Trong driver chọn loại giấy: {0}.',tip1:'Khi in chọn Epson L8050, tỷ lệ 100% (kích thước thực), không chọn "Vừa trang".',tip2:'Khổ giấy trong driver phải giống khổ đã chọn ở bước 0.',tip3:'Chế độ không viền: tick Borderless trong driver.',tip4:'Nếu bản in bị lệch, đo số mm lệch rồi nhập vào ô Bù lệch máy ở bước 5.',
 working:'Đang xử lý…',saved_file:'Đã lưu {0}',save_fail:'Không lưu được: {0}',nothing:'Chưa có ảnh nào để in.',stats_empty:'Chưa có ảnh',stats:'{0} tờ {1} · {2} ảnh',page:'Trang {0} / {1} · {2} ảnh',sample:'Đang hiện ảnh mẫu. Xoá ảnh mẫu rồi thêm ảnh của khách.',empty:'Chọn cỡ ảnh và số lượng ở cột bên trái.',
 tag_kHalf:'반명함',tag_kPass:'hộ chiếu / thẻ Hàn',tag_us:'visa Mỹ',tag_kCard:'명함판',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Tự nhập…',s_tpl:'Kho mẫu',n_tpl:'Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.',cat_id:'Ảnh thẻ',cat_photo:'Ảnh kỷ niệm',cat_frame:'Khung trang trí',tpl_applied:'Đã dùng mẫu: {0}',l_frame:'Khung trang trí',fr_none:'Không có',fr_polaroid:'Polaroid (có dòng chữ)',fr_color:'Viền màu',fr_round:'Bo góc',fr_film:'Dải phim',l_fcolor:'Màu viền',l_caption:'Dòng chữ dưới ảnh',tpl_n:'{0} tấm',offline_b:'Mất mạng',acct_title:'Tài khoản nhân viên',l_email:'Email',l_pass:'Mật khẩu',b_login:'Đăng nhập',b_signup:'Tạo tài khoản',b_logout:'Đăng xuất',logged:'Đang đăng nhập: {0}',not_staff:'Email này chưa có trong danh sách nhân viên. Nhờ chủ tiệm thêm vào.',add_staff:'Thêm email nhân viên',b_add:'Thêm',staff_added:'Đã thêm {0}',signup_sent:'Đã tạo tài khoản. Mở email để bấm xác nhận rồi đăng nhập.',login_fail:'Chưa đăng nhập được: {0}',offline:'Đang mất mạng: đơn sẽ lưu trên máy này.',no_cloud:'Chưa đăng nhập: đơn chỉ lưu trên máy này.',local_only:'chỉ trên máy này',src_customer:'Khách đặt',src_shop:'Tại tiệm',st_new:'Mới',st_printing:'Đang in',st_done:'Xong',st_cancelled:'Huỷ',new_orders:'Có {0} đơn mới của khách',cust_link:'Link cho khách tự đặt:',b_copy:'Sao chép link',copied:'Đã sao chép link',title_k:'Đặt in ảnh',sub_k:'Chọn mẫu, thêm ảnh của bạn rồi gửi đơn cho tiệm',s_send:'Gửi đơn cho tiệm',n_send:'Tiệm sẽ liên hệ bạn qua số điện thoại hoặc Zalo/FB khi in xong.',b_send:'Gửi đơn',need_contact:'Vui lòng nhập tên và số điện thoại / Zalo.',need_photo:'Hãy thêm ít nhất một ảnh của bạn.',sending:'Đang gửi ảnh {0}/{1}…',sent:'Tiệm đã nhận đơn của bạn.',sent_code:'Mã đơn',b_new:'Đặt đơn khác',send_fail:'Gửi chưa được: {0}',saved_cloud:'Đã lưu đơn, mọi máy đều thấy.',loading:'Đang tải…',orders_cloud:'Đơn chung cho mọi máy'},
-en:{title:'Photo print layout',sub:'Lay out photos on paper for the Epson L8050',s_paper:'Paper type and size',l_material:'Paper type',mat_glossy:'Glossy',mat_luster:'Luster / satin',mat_matte:'Matte',mat_dglossy:'Glossy sticker',mat_dmatte:'Matte sticker',l_paper:'Paper size',l_w:'Width (mm)',l_h:'Height (mm)',portrait:'Portrait',landscape:'Landscape',custom:'Custom size…',
+en:{p_chibi:'Chibi',p_mirror:'Mirror photo frame',p_lamp:'Light-up frame',p_frameN:'Photo frame',p_key:'Keychain',p_pend:'Chibi wobble stand',p_book:'Memory book',p_card:'Greeting card',p_cal:'Photo calendar',p_lam:'Lamination',p_print:'Print',
+l_prod:'Product',prod_none:'Prints only',l_lam:'Laminate the photos (+{0} / photo)',line_lam:'Lamination × {0}',line_prod:'{0} × {1}',
+l_ship:'Delivery',sh_pickup:'Pick up at the shop',sh_main:'Courier, mainland (+{0})',sh_island:'Courier to an island (+{0})',ship_main:'Courier',ship_island:'Courier to island',l_addr:'Delivery address',need_addr:'Please enter the delivery address.',
+l_shipMain:'Courier fee, mainland',l_shipIsland:'Island extra',price_prod:'Product price (each)',price_size:'Print price by size (each)',per_n:'{0} photos each',
+fr_card:'Card (with a message)',fr_cal:'Calendar (one month per photo)',l_calY:'Year',l_calM:'Start month',
+b_3d:'3D product preview',v3_title:'3D product preview',v3_hint:'Drag to turn it. This is an illustration: the real product may look a little different.',v3_none:'Add a photo first, then preview.',
+title:'Photo print layout',sub:'Lay out photos on paper for the Epson L8050',s_paper:'Paper type and size',l_material:'Paper type',mat_glossy:'Glossy',mat_luster:'Luster / satin',mat_matte:'Matte',mat_dglossy:'Glossy sticker',mat_dmatte:'Matte sticker',l_paper:'Paper size',l_w:'Width (mm)',l_h:'Height (mm)',portrait:'Portrait',landscape:'Landscape',custom:'Custom size…',
 s_sizes:'How many photo sizes?',size_n:'Size {0}',
 s_qty:'Quantity and photos for each size',n_qty:'Enter how many prints you need, then add the photos to the right size. Drop photos on a box, or paste with Ctrl+V.',qty:'Prints',add_photos:'+ Add photos',b_fill:'Fill page',no_photo:'No photo yet: showing empty frames.',photo_qty:'Prints of this photo',
 s_border:'Border',m_borderless:'Borderless (full bleed)',m_margin:'Paper margin',m_border:'White border per photo',
@@ -349,7 +398,13 @@ s_export:'Export for printing',l_dpi:'Resolution',dpi300:'300 DPI (standard)',dp
 tipMedia:'In the driver, set paper type: {0}.',tip1:'Print to the Epson L8050 at 100% (actual size), not "Fit to page".',tip2:'Set the same paper size in the driver as in step 0.',tip3:'Borderless mode: tick Borderless in the driver.',tip4:'If prints come out shifted, measure it in mm and enter it as printer offset in step 5.',
 working:'Working…',saved_file:'Saved {0}',save_fail:'Could not save: {0}',nothing:'No photos to print yet.',stats_empty:'No photos',stats:'{0} × {1} · {2} photos',page:'Page {0} / {1} · {2} photos',sample:'Showing sample photos. Delete them and add your customer\'s photos.',empty:'Choose sizes and quantities on the left.',
 tag_kHalf:'Korean half-ID',tag_kPass:'passport / Korean ID',tag_us:'US visa',tag_kCard:'business-card size',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Custom…',s_tpl:'Templates',n_tpl:'Click a template to try it with the photos you added. You can still change everything in the steps below.',cat_id:'ID photos',cat_photo:'Keepsake prints',cat_frame:'Decorative frames',tpl_applied:'Template: {0}',l_frame:'Decorative frame',fr_none:'None',fr_polaroid:'Polaroid (with caption)',fr_color:'Colour border',fr_round:'Rounded corners',fr_film:'Film strip',l_fcolor:'Border colour',l_caption:'Caption under photo',tpl_n:'{0} prints',offline_b:'Offline',acct_title:'Staff account',l_email:'Email',l_pass:'Password',b_login:'Sign in',b_signup:'Create account',b_logout:'Sign out',logged:'Signed in: {0}',not_staff:'This email is not on the staff list yet. Ask the owner to add it.',add_staff:'Add staff email',b_add:'Add',staff_added:'Added {0}',signup_sent:'Account created. Open the email to confirm, then sign in.',login_fail:'Could not sign in: {0}',offline:'Offline: orders are saved on this computer.',no_cloud:'Not signed in: orders are saved on this computer only.',local_only:'this computer only',src_customer:'Customer',src_shop:'In shop',st_new:'New',st_printing:'Printing',st_done:'Done',st_cancelled:'Cancelled',new_orders:'{0} new customer order(s)',cust_link:'Customer order link:',b_copy:'Copy link',copied:'Link copied',title_k:'Order prints',sub_k:'Pick a template, add your photos and send the order to the shop',s_send:'Send the order',n_send:'The shop will contact you by phone or Zalo/Facebook when the prints are ready.',b_send:'Send order',need_contact:'Please enter your name and phone / Zalo.',need_photo:'Please add at least one of your photos.',sending:'Uploading photo {0}/{1}…',sent:'The shop has received your order.',sent_code:'Order code',b_new:'Place another order',send_fail:'Could not send: {0}',saved_cloud:'Order saved for all computers.',loading:'Loading…',orders_cloud:'Shared orders'},
-ko:{title:'사진 인화 배치',sub:'Epson L8050용 사진 용지 배치',s_paper:'용지 종류와 크기',l_material:'용지 종류',mat_glossy:'광택지',mat_luster:'반광(러스터)지',mat_matte:'무광지',mat_dglossy:'광택 스티커지',mat_dmatte:'무광 스티커지',l_paper:'용지 크기',l_w:'가로 (mm)',l_h:'세로 (mm)',portrait:'세로 방향',landscape:'가로 방향',custom:'직접 입력…',
+ko:{p_chibi:'치비',p_mirror:'거울 액자',p_lamp:'무드등 액자',p_frameN:'일반 액자',p_key:'키링',p_pend:'흔들 치비',p_book:'추억 앨범',p_card:'축하 카드',p_cal:'사진 달력',p_lam:'코팅',p_print:'사진 인화',
+l_prod:'상품',prod_none:'사진 인화만',l_lam:'사진 코팅 (장당 +{0})',line_lam:'코팅 × {0}',line_prod:'{0} × {1}',
+l_ship:'받는 방법',sh_pickup:'매장 수령',sh_main:'택배 (육지, +{0})',sh_island:'택배 (도서 지역, +{0})',ship_main:'택배비',ship_island:'택배비 (도서 지역)',l_addr:'받는 주소',need_addr:'받는 주소를 입력해 주세요.',
+l_shipMain:'택배비 (육지)',l_shipIsland:'도서 지역 추가',price_prod:'상품 가격 (개당)',price_size:'크기별 인화 가격 (장당)',per_n:'개당 사진 {0}장',
+fr_card:'카드 (축하 문구)',fr_cal:'달력 (사진마다 한 달)',l_calY:'연도',l_calM:'시작 월',
+b_3d:'3D 상품 미리보기',v3_title:'3D 상품 미리보기',v3_hint:'끌어서 돌려 보세요. 예시 이미지이며 실제 상품과 조금 다를 수 있습니다.',v3_none:'먼저 사진을 추가해 주세요.',
+title:'사진 인화 배치',sub:'Epson L8050용 사진 용지 배치',s_paper:'용지 종류와 크기',l_material:'용지 종류',mat_glossy:'광택지',mat_luster:'반광(러스터)지',mat_matte:'무광지',mat_dglossy:'광택 스티커지',mat_dmatte:'무광 스티커지',l_paper:'용지 크기',l_w:'가로 (mm)',l_h:'세로 (mm)',portrait:'세로 방향',landscape:'가로 방향',custom:'직접 입력…',
 s_sizes:'사진 크기는 몇 가지인가요?',size_n:'크기 {0}',
 s_qty:'크기별 수량과 사진',n_qty:'인쇄할 장수를 입력하고 해당 크기에 사진을 추가하세요. 상자에 끌어 놓거나 Ctrl+V로 붙여넣을 수 있습니다.',qty:'장수',add_photos:'+ 사진 추가',b_fill:'용지 채우기',no_photo:'사진 없음: 빈 틀을 표시 중입니다.',photo_qty:'이 사진 장수',
 s_border:'테두리',m_borderless:'무테 (가장자리까지)',m_margin:'용지 여백',m_border:'사진마다 흰 테두리',
@@ -376,9 +431,14 @@ const PAPERS=[['A4',210,297],['A5',148,210],['A6',105,148],['4R',102,152,'10 × 
 const SIZES=[['30x40',30,40,1,'kHalf',1500],['35x45',35,45,1,'kPass',1500],['25x30',25,30,1,0,1500],['50x50',50,50,1,'us',2000],['50x70',50,70,1,'kCard',2000],['40x60',40,60,1,0,1500],
 ['60x90',60,90,0,0,1500],['70x100',70,100,0,0,2000],['90x130',90,130,0,0,2500],['100x150',100,150,0,0,3000],['130x180',130,180,0,0,5000],['150x200',150,200,0,0,7000],
 ['105x148',105,148,0,'a6',3500],['148x210',148,210,0,'a5',6000],['210x297',210,297,0,'a4',10000],['custom',0,0,0,0,3000]];
-const GC=['#ff3d8b','#1f5fe0','#12a4b5','#8b5cf6','#f59e0b','#16a34a'];
+const GC=['#d9709b','#6a8bd0','#45a9b6','#9a84d6','#d9a04f','#58b083'];
 const TONES={none:[100,100,100,0],bright:[112,104,105,0],warm:[103,102,108,30],cool:[102,102,98,-30],vivid:[102,112,140,5],soft:[106,88,88,5],film:[100,92,82,18],sepia:[100,95,100,0],bw:[102,110,100,0]};
 const MODES={borderless:{margin:0,gap:0,border:0},margin:{margin:5,gap:0,border:0},border:{margin:5,gap:0,border:3}};
+// products: example price each, and how many photos make one piece (0 = one per order)
+const PRODS={chibi:[3000,1],mirror:[15000,1],lamp:[25000,1],frameN:[10000,1],key:[5000,2],pend:[8000,1],book:[30000,0],card:[3000,1],cal:[15000,12]};
+const CATS=['id','photo','frame','chibi','mirror','lamp','frameN','key','pend','book','card','cal'];
+const catName=c=>t(PRODS[c]?'p_'+c:'cat_'+c);
+const CAPS={bday:{vi:'Chúc mừng sinh nhật',en:'Happy Birthday',ko:'생일 축하해'},love:{vi:'Yêu thương',en:'With love',ko:'사랑해'},thx:{vi:'Cảm ơn bạn',en:'Thank you',ko:'감사합니다'}};
 const TPL=[
  {id:'kpass8',c:'id',n:{vi:'Hộ chiếu Hàn 3,5×4,5',en:'Korean passport 3.5×4.5',ko:'여권·증명 3.5×4.5'},s:{paper:'4R',orient:'p',mode:'margin',margin:3,gap:0,border:0,cut:'edge',frame:'none'},g:[['35x45',8]]},
  {id:'khalf9',c:'id',n:{vi:'반명함 3×4',en:'Korean half-ID 3×4',ko:'반명함 3×4'},s:{paper:'4R',orient:'p',mode:'margin',margin:3,gap:0,border:0,cut:'edge',frame:'none'},g:[['30x40',9]]},
@@ -393,16 +453,49 @@ const TPL=[
  {id:'p69w',c:'photo',n:{vi:'9 ảnh 6×9 viền trắng',en:'Nine 6×9, white border',ko:'6×9 9장 흰 테두리'},s:{paper:'A4',orient:'p',mode:'border',margin:5,gap:0,border:3,cut:'edge',frame:'none'},g:[['60x90',9]]},
  {id:'fpola',c:'frame',n:{vi:'Polaroid 6×9',en:'Polaroid 6×9',ko:'폴라로이드 6×9'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'polaroid'},g:[['60x90',9]]},
  {id:'fpola2',c:'frame',n:{vi:'Polaroid 9×13',en:'Polaroid 9×13',ko:'폴라로이드 9×13'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'polaroid'},g:[['90x130',4]]},
- {id:'fpink',c:'frame',n:{vi:'Viền hồng 10×15',en:'Pink border 10×15',ko:'핑크 테두리 10×15'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'color',fcolor:'#ff3d8b'},g:[['100x150',1],['60x90',4]]},
- {id:'fblue',c:'frame',n:{vi:'Viền xanh 7×10',en:'Blue border 7×10',ko:'블루 테두리 7×10'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'color',fcolor:'#1f5fe0'},g:[['70x100',8]]},
+ {id:'fpink',c:'frame',n:{vi:'Viền hồng 10×15',en:'Pink border 10×15',ko:'핑크 테두리 10×15'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'color',fcolor:'#f2a9c4'},g:[['100x150',1],['60x90',4]]},
+ {id:'fblue',c:'frame',n:{vi:'Viền xanh 7×10',en:'Blue border 7×10',ko:'블루 테두리 7×10'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'color',fcolor:'#a9c0ee'},g:[['70x100',8]]},
  {id:'fround',c:'frame',n:{vi:'Bo góc 9×13',en:'Rounded 9×13',ko:'둥근 모서리 9×13'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:2,border:0,cut:'none',frame:'round'},g:[['90x130',4]]},
- {id:'ffilm',c:'frame',n:{vi:'Dải phim 6×9',en:'Film strip 6×9',ko:'필름 6×9'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'film'},g:[['60x90',9]]}
+ {id:'ffilm',c:'frame',n:{vi:'Dải phim 6×9',en:'Film strip 6×9',ko:'필름 6×9'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'film'},g:[['60x90',9]]},
+ {id:'chibi57',c:'chibi',n:{vi:'Chibi decal 5×7',en:'Chibi stickers 5×7',ko:'치비 스티커 5×7'},s:{paper:'A4',orient:'p',mode:'border',margin:5,gap:2,border:2,cut:'outline',frame:'round',material:'dglossy'},g:[['50x70',8]]},
+ {id:'chibi46',c:'chibi',n:{vi:'Chibi decal 4×6',en:'Chibi stickers 4×6',ko:'치비 스티커 4×6'},s:{paper:'A4',orient:'p',mode:'border',margin:5,gap:2,border:2,cut:'outline',frame:'round',material:'dglossy'},g:[['40x60',15]]},
+ {id:'chibimix',c:'chibi',n:{vi:'Chibi to + nhỏ',en:'Chibi big + small',ko:'치비 큰 + 작은'},s:{paper:'A4',orient:'p',mode:'border',margin:5,gap:2,border:2,cut:'outline',frame:'round',material:'dglossy'},g:[['60x90',2],['40x60',8]]},
+ {id:'mir1015',c:'mirror',n:{vi:'Gương 10×15',en:'Mirror 10×15',ko:'거울 10×15'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['100x150',1]]},
+ {id:'mir1318',c:'mirror',n:{vi:'Gương 13×18',en:'Mirror 13×18',ko:'거울 13×18'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['130x180',1]]},
+ {id:'mir1520',c:'mirror',n:{vi:'Gương 15×20',en:'Mirror 15×20',ko:'거울 15×20'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['150x200',1]]},
+ {id:'mirsq',c:'mirror',n:{vi:'Gương vuông 15×15',en:'Square mirror 15×15',ko:'정사각 거울 15×15'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'round'},g:[['custom',1,150,150]]},
+ {id:'lamp1520',c:'lamp',n:{vi:'Khung đèn 15×20',en:'Light frame 15×20',ko:'무드등 15×20'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['150x200',1]]},
+ {id:'lamp2020',c:'lamp',n:{vi:'Khung đèn vuông 20×20',en:'Square light frame 20×20',ko:'정사각 무드등 20×20'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['custom',1,200,200]]},
+ {id:'lamp1318',c:'lamp',n:{vi:'Khung đèn 13×18',en:'Light frame 13×18',ko:'무드등 13×18'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['130x180',1]]},
+ {id:'fr1015',c:'frameN',n:{vi:'Khung 10×15 (2 ảnh)',en:'Frame 10×15 (two)',ko:'액자 10×15 (2장)'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['100x150',2]]},
+ {id:'fr1318',c:'frameN',n:{vi:'Khung 13×18 (2 ảnh)',en:'Frame 13×18 (two)',ko:'액자 13×18 (2장)'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['130x180',2]]},
+ {id:'fr1520',c:'frameN',n:{vi:'Khung 15×20',en:'Frame 15×20',ko:'액자 15×20'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'none'},g:[['150x200',1]]},
+ {id:'frA4',c:'frameN',n:{vi:'Khung A4 tràn viền',en:'A4 frame, borderless',ko:'A4 액자 (무테)'},s:{paper:'A4',orient:'p',mode:'borderless',margin:0,gap:0,border:0,cut:'none',frame:'none'},g:[['210x297',1]]},
+ {id:'key45',c:'key',n:{vi:'Móc khoá vuông 4,5×4,5',en:'Square keychain 4.5×4.5',ko:'사각 키링 4.5×4.5'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:2,border:0,cut:'outline',frame:'round'},g:[['custom',12,45,45]]},
+ {id:'key46',c:'key',n:{vi:'Móc khoá chữ nhật 4×6',en:'Keychain 4×6',ko:'직사각 키링 4×6'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:2,border:0,cut:'outline',frame:'round'},g:[['40x60',12]]},
+ {id:'key55',c:'key',n:{vi:'Móc khoá 5×5 viền màu',en:'Keychain 5×5, colour border',ko:'키링 5×5 컬러 테두리'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:2,border:0,cut:'outline',frame:'color',fcolor:'#f2a9c4'},g:[['50x50',8]]},
+ {id:'pend69',c:'pend',n:{vi:'Con lắc chibi 6×9',en:'Wobble chibi 6×9',ko:'흔들 치비 6×9'},s:{paper:'A4',orient:'p',mode:'border',margin:5,gap:2,border:2,cut:'outline',frame:'round',material:'dglossy'},g:[['60x90',6]]},
+ {id:'pend57',c:'pend',n:{vi:'Con lắc chibi 5×7',en:'Wobble chibi 5×7',ko:'흔들 치비 5×7'},s:{paper:'A4',orient:'p',mode:'border',margin:5,gap:2,border:2,cut:'outline',frame:'round',material:'dglossy'},g:[['50x70',8]]},
+ {id:'bookA5',c:'book',n:{vi:'Trang sổ A5 (2 trang / tờ)',en:'A5 book pages (two per sheet)',ko:'A5 앨범 페이지 (2장)'},s:{paper:'A4',orient:'l',mode:'borderless',margin:0,gap:0,border:0,cut:'guides',frame:'none'},g:[['148x210',2]]},
+ {id:'bookPola',c:'book',n:{vi:'Ảnh dán sổ polaroid 9×13',en:'Polaroid book prints 9×13',ko:'폴라로이드 앨범 9×13'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'polaroid'},g:[['90x130',4]]},
+ {id:'bookMix',c:'book',n:{vi:'Ảnh dán sổ 6×9 + 10×15',en:'Book prints 6×9 + 10×15',ko:'앨범용 6×9 + 10×15'},s:{paper:'A4',orient:'p',mode:'border',margin:5,gap:0,border:3,cut:'edge',frame:'none'},g:[['100x150',1],['60x90',4]]},
+ {id:'cardBday',c:'card',cap:'bday',n:{vi:'Thiệp sinh nhật A6',en:'Birthday card A6',ko:'생일 카드 A6'},s:{paper:'A4',orient:'p',mode:'borderless',margin:0,gap:0,border:0,cut:'guides',frame:'card',fcolor:'#fbe1ea'},g:[['105x148',4]]},
+ {id:'cardLove',c:'card',cap:'love',n:{vi:'Thiệp yêu thương A6',en:'Love card A6',ko:'사랑 카드 A6'},s:{paper:'A4',orient:'p',mode:'borderless',margin:0,gap:0,border:0,cut:'guides',frame:'card',fcolor:'#e3ebff'},g:[['105x148',4]]},
+ {id:'cardThx',c:'card',cap:'thx',n:{vi:'Thiệp cảm ơn 10×15',en:'Thank-you card 10×15',ko:'감사 카드 10×15'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'card',fcolor:'#fdf1e4'},g:[['100x150',2]]},
+ {id:'calDesk',c:'cal',n:{vi:'Lịch để bàn 10×15 (12 tháng)',en:'Desk calendar 10×15 (12 months)',ko:'탁상 달력 10×15 (12개월)'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'cal'},g:[['100x150',12]]},
+ {id:'cal1318',c:'cal',n:{vi:'Lịch để bàn 13×18 (12 tháng)',en:'Desk calendar 13×18 (12 months)',ko:'탁상 달력 13×18 (12개월)'},s:{paper:'A4',orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',frame:'cal'},g:[['130x180',12]]},
+ {id:'calA5',c:'cal',n:{vi:'Lịch treo A5 (12 tháng)',en:'Wall calendar A5 (12 months)',ko:'벽걸이 달력 A5 (12개월)'},s:{paper:'A4',orient:'l',mode:'borderless',margin:0,gap:0,border:0,cut:'guides',frame:'cal'},g:[['148x210',12]]},
+ {id:'calA4',c:'cal',n:{vi:'Lịch treo A4 (12 tháng)',en:'Wall calendar A4 (12 months)',ko:'벽걸이 달력 A4 (12개월)'},s:{paper:'A4',orient:'p',mode:'borderless',margin:0,gap:0,border:0,cut:'none',frame:'cal'},g:[['210x297',12]]}
 ];
-const DEF={lang:'vi',material:'glossy',paper:'A4',pw:210,ph:297,orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',cutW:0.15,cutC:'#8a8a8a',offX:0,offY:0,rotPack:true,center:true,idGuide:true,frame:'none',fcolor:'#ff3d8b',caption:'',dpi:'300',cur:'₩',bgPrice:3000,decalPrice:500,prices:{}};
+const DEF={lang:'vi',material:'glossy',paper:'A4',pw:210,ph:297,orient:'p',mode:'margin',margin:5,gap:0,border:0,cut:'edge',cutW:0.15,cutC:'#8a8a8a',offX:0,offY:0,rotPack:true,center:true,idGuide:true,frame:'none',fcolor:'#f2a9c4',caption:'',dpi:'300',cur:'₩',bgPrice:3000,decalPrice:500,prices:{},prod:'none',lam:false,pp:{},shipMain:4000,shipIsland:3000,calY:new Date().getFullYear()+(new Date().getMonth()>=9?1:0),calM:1};
 const KHACH=location.hash==='#khach';
 let S={...DEF};
 try{Object.assign(S,JSON.parse(localStorage.getItem('ghepanh3')||'{}'))}catch(e){}
 if(!S.prices||typeof S.prices!=='object')S.prices={};
+if(!S.pp||typeof S.pp!=='object')S.pp={};
+const pprice=id=>{const v=S.pp[id];return v==null||v===''?(id==='lam'?1000:(PRODS[id]||[0])[0]):+v||0};
+let ship='pickup';
+const shipFee=()=>ship==='main'?+S.shipMain||0:ship==='island'?(+S.shipMain||0)+(+S.shipIsland||0):0;
 let groups=[],items=[],sel=null,uid=0,L=null,views=[],drag=null,target=null;
 const t=(k,...a)=>{let s=(T[S.lang]&&T[S.lang][k])??T.vi[k]??k;a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
 const loc=()=>({vi:'vi-VN',en:'en-US',ko:'ko-KR'}[S.lang]||'vi-VN');
@@ -558,12 +651,35 @@ function frameBox(fw,fh){
     case'color':{const p=Math.max(1.5,.055*m);return{x:x+p,y:y+p,w:fw-2*p,h:fh-2*p}}
     case'round':{const p=Math.max(.8,.025*m);return{x:x+p,y:y+p,w:fw-2*p,h:fh-2*p,r:.09*m}}
     case'film':{const px=Math.max(1,.045*fw),py=Math.max(2.5,.13*fh);return{x:x+px,y:y+py,w:fw-2*px,h:fh-2*py,py}}
+    case'card':{const p=Math.max(2,.07*m),bt=Math.max(p*2.5,.24*fh);return{x:x+p,y:y+p,w:fw-2*p,h:fh-p-bt,bt,r:.03*m}}
+    case'cal':{const p=Math.max(2,.05*m);return{x:x+p,y:y+p,w:fw-2*p,h:fh*.55-p}}
   }
   return{x,y,w:fw,h:fh};
 }
-function frameBg(ctx,fw,fh,fr){
+const WD={vi:['T2','T3','T4','T5','T6','T7','CN'],en:['Mo','Tu','We','Th','Fr','Sa','Su'],ko:['월','화','수','목','금','토','일']};
+const FONT='"Be Vietnam Pro","Noto Sans KR",sans-serif';
+function fitText(ctx,txt,w,fs,wt){ctx.font=`${wt} ${fs}px ${FONT}`;const tw=ctx.measureText(txt).width;if(tw>w){fs*=w/tw;ctx.font=`${wt} ${fs}px ${FONT}`}return fs}
+function drawCal(ctx,fw,fh,fr,idx){
+  const x=-fw/2,y=-fh/2;ctx.fillStyle='#fff';ctx.fillRect(x,y,fw,fh);
+  let m=(+S.calM||1)-1+(idx||0),yr=(+S.calY||2027)+Math.floor(m/12);m=((m%12)+12)%12;
+  const pad=fr.x-x,top=fr.y+fr.h,ah=y+fh-top,th=ah*.2,gx=x+pad,gw=fw-2*pad,gy=top+th,gh=ah-th-pad*.6,rh=gh/7,cw=gw/7;
+  const title=S.lang==='ko'?`${yr}년 ${m+1}월`:S.lang==='en'?new Date(yr,m,1).toLocaleString('en-US',{month:'long'})+' '+yr:`Tháng ${m+1} · ${yr}`;
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#c9507f';fitText(ctx,title,gw*.9,th*.62,600);ctx.fillText(title,0,top+th*.55);
+  const fs=Math.min(rh*.58,cw*.42),wd=WD[S.lang]||WD.vi;
+  wd.forEach((d,c)=>{ctx.fillStyle=c===6?'#d24a72':c===5?'#5576c0':'#8a8fa8';ctx.font=`600 ${fs*.9}px ${FONT}`;ctx.fillText(d,gx+cw*(c+.5),gy+rh*.5)});
+  const first=(new Date(yr,m,1).getDay()+6)%7,days=new Date(yr,m+1,0).getDate();
+  ctx.font=`500 ${fs}px ${FONT}`;
+  for(let d=1;d<=days;d++){const i=first+d-1,r=Math.floor(i/7),c=i%7;ctx.fillStyle=c===6?'#d24a72':c===5?'#5576c0':'#3a3f55';ctx.fillText(String(d),gx+cw*(c+.5),gy+rh*(r+1.5))}
+}
+function frameBg(ctx,fw,fh,fr,idx){
   if(S.frame==='none')return;
   const x=-fw/2,y=-fh/2;
+  if(S.frame==='cal'){drawCal(ctx,fw,fh,fr,idx);return}
+  if(S.frame==='card'){
+    ctx.fillStyle=S.fcolor||'#fbe1ea';ctx.fillRect(x,y,fw,fh);
+    if(S.caption){ctx.fillStyle='#5a4660';ctx.textAlign='center';ctx.textBaseline='middle';fitText(ctx,S.caption,fw*.86,fr.bt*.3,600);ctx.fillText(S.caption,0,fr.y+fr.h+fr.bt/2)}
+    return;
+  }
   if(S.frame==='color'){ctx.fillStyle=S.fcolor||'#ff3d8b';ctx.fillRect(x,y,fw,fh)}
   if(S.frame==='film'){
     ctx.fillStyle='#141414';ctx.fillRect(x,y,fw,fh);ctx.fillStyle='#f4f4f4';
@@ -584,6 +700,7 @@ function draw(ctx,L,p,k,preview){
   const ox=preview?0:(+S.offX||0),oy=preview?0:(+S.offY||0);
   ctx.setTransform(k,0,0,k,ox*k,oy*k);ctx.imageSmoothingQuality='high';
   const b=Math.max(0,+S.border||0),px=1/k*(devicePixelRatio||1);
+  let calBase=0;for(const q of L.pages){if(q===p)break;calBase+=q.slots.length}
   for(const s of p.slots){
     const it=s.it,g=gOf(it),ax=s.x+b,ay=s.y+b,aw=s.w-2*b,ah=s.h-2*b;
     if(aw<=0||ah<=0)continue;
@@ -600,7 +717,7 @@ function draw(ctx,L,p,k,preview){
     const fw=s.cellRot?ah:aw,fh=s.cellRot?aw:ah;
     ctx.save();ctx.beginPath();ctx.rect(ax,ay,aw,ah);ctx.clip();
     ctx.translate(ax+aw/2,ay+ah/2);if(s.cellRot)ctx.rotate(Math.PI/2);
-    const fr=frameBox(fw,fh);frameBg(ctx,fw,fh,fr);
+    const fr=frameBox(fw,fh);frameBg(ctx,fw,fh,fr,calBase+p.slots.indexOf(s));
     ctx.beginPath();if(fr.r)ctx.roundRect(fr.x,fr.y,fr.w,fr.h,fr.r);else ctx.rect(fr.x,fr.y,fr.w,fr.h);ctx.clip();
     if(it.fit==='contain'&&it.bg.on){ctx.fillStyle=it.bg.color;ctx.fillRect(fr.x,fr.y,fr.w,fr.h)}
     const img=it.img,iw=img.width,ih=img.height;
@@ -683,11 +800,14 @@ function bill(){
   items.forEach(it=>{if(it.bg.on)bgN+=it.qty});
   if(bgN&&+S.bgPrice){tot+=bgN*S.bgPrice;rows.push([t('line_bg',bgN),money(bgN*S.bgPrice)])}
   if(decal()&&all&&+S.decalPrice){tot+=all*S.decalPrice;rows.push([t('line_decal',all),money(all*S.decalPrice)])}
+  if(PRODS[S.prod]&&all){const per=PRODS[S.prod][1],u=per?Math.ceil(all/per):1,pr=pprice(S.prod);if(pr){tot+=u*pr;rows.push([t('line_prod',t('p_'+S.prod),u),money(u*pr)])}}
+  if(S.lam&&all&&pprice('lam')){tot+=all*pprice('lam');rows.push([t('line_lam',all),money(all*pprice('lam'))])}
+  const sf=shipFee();if(sf){tot+=sf;rows.push([t(ship==='island'?'ship_island':'ship_main'),money(sf)])}
   $('#bill').innerHTML=(rows.length?rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(''):`<tr><td>${esc(t('no_items'))}</td><td></td></tr>`)+`<tr class="tot"><td>${esc(t('total'))}</td><td>${esc(money(tot))}</td></tr>`;
   return tot;
 }
-function renderPrices(){$('#ptab').innerHTML=SIZES.map(s=>`<span>${esc(sizeLabel(s))}</span><input type="number" min="0" data-p="${s[0]}" value="${price(s[0])}" aria-label="${esc(sizeLabel(s))}">`).join('')}
-$('#ptab').addEventListener('input',e=>{const id=e.target.dataset.p;if(!id)return;S.prices[id]=e.target.value===''?'':+e.target.value;saveS();pushPrices();refreshGP();schedule()});
+function renderPrices(){$('#ptab').innerHTML=`<b style="grid-column:1/-1">${esc(t('price_prod'))}</b>`+[...Object.keys(PRODS),'lam'].map(id=>`<span>${esc(t('p_'+id))}${PRODS[id]&&PRODS[id][1]>1?` <small>(${esc(t('per_n',PRODS[id][1]))})</small>`:''}</span><input type="number" min="0" data-pp="${id}" value="${pprice(id)}" aria-label="${esc(t('p_'+id))}">`).join('')+`<b style="grid-column:1/-1;margin-top:8px">${esc(t('price_size'))}</b>`+SIZES.map(s=>`<span>${esc(sizeLabel(s))}</span><input type="number" min="0" data-p="${s[0]}" value="${price(s[0])}" aria-label="${esc(sizeLabel(s))}">`).join('')}
+$('#ptab').addEventListener('input',e=>{const pp=e.target.dataset.pp;if(pp){S.pp[pp]=e.target.value===''?'':+e.target.value;saveS();pushPrices();buildSelects();refreshGP();schedule();return}const id=e.target.dataset.p;if(!id)return;S.prices[id]=e.target.value===''?'':+e.target.value;saveS();pushPrices();refreshGP();schedule()});
 
 // ---------- step 1: sizes ----------
 function renderSizes(){
@@ -836,7 +956,15 @@ ed.addEventListener('click',e=>{
 });
 
 // ---------- settings ----------
-function buildSelects(){$('#paper').innerHTML=opts(PAPERS,paperLabel,S.paper)}
+function buildSelects(){
+  $('#paper').innerHTML=opts(PAPERS,paperLabel,S.paper);
+  $('#prod').innerHTML=`<option value="none">${esc(t('prod_none'))}</option>`+Object.keys(PRODS).map(id=>`<option value="${id}">${esc(t('p_'+id))} · ${esc(money(pprice(id)))}</option>`).join('');
+  $('#prod').value=PRODS[S.prod]?S.prod:'none';
+  $('#lamTxt').textContent=t('l_lam',money(pprice('lam')));
+  document.querySelectorAll('.shipSel').forEach(el=>{el.innerHTML=`<option value="pickup">${esc(t('sh_pickup'))}</option><option value="main">${esc(t('sh_main',money(+S.shipMain||0)))}</option><option value="island">${esc(t('sh_island',money((+S.shipMain||0)+(+S.shipIsland||0))))}</option>`;el.value=ship});
+}
+function setShip(v){ship=v;document.querySelectorAll('.shipSel').forEach(el=>{el.value=v;el.closest('section').classList.toggle('ship',v!=='pickup')});schedule()}
+document.querySelectorAll('.shipSel').forEach(el=>el.addEventListener('change',()=>setShip(el.value)));
 function syncForm(){
   document.querySelectorAll('[data-s]').forEach(el=>{const v=S[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
   $('#customPaper').style.display=S.paper==='custom'?'':'none';
@@ -845,7 +973,7 @@ function syncForm(){
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.lang));
   $('#modeNote').textContent=t('note_'+S.mode);
   $('#border').closest('label').style.opacity=S.mode==='border'?1:.55;
-  $('#fcolorL').style.display=S.frame==='color'?'':'none';$('#captionL').style.display=S.frame==='polaroid'?'':'none';
+  $('#fcolorL').style.display=S.frame==='color'||S.frame==='card'?'':'none';$('#captionL').style.display=S.frame==='polaroid'||S.frame==='card'?'':'none';$('#calL').style.display=S.frame==='cal'?'':'none';
   $('#tipMedia').textContent=t('tipMedia',MEDIA[S.material]||MEDIA.glossy);
 }
 function renderAll(){renderSizes();renderGroups();renderEditor();schedule()}
@@ -859,7 +987,7 @@ function applyLang(){
 document.querySelectorAll('[data-s]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='color'?'change':'input',()=>{
   const k=el.dataset.s;S[k]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''?0:+el.value):el.value;
   if(k==='border'&&+S.border>0&&S.mode!=='border')S.mode='border';
-  saveS();syncForm();if(['cur','bgPrice','decalPrice','material'].includes(k))refreshGP();if(['cur','bgPrice','decalPrice'].includes(k))pushPrices();schedule();
+  saveS();syncForm();if(['cur','bgPrice','decalPrice','material','prod','lam','shipMain','shipIsland'].includes(k))refreshGP();if(['cur','bgPrice','decalPrice','shipMain','shipIsland'].includes(k)){pushPrices();buildSelects()}if(k==='prod'){tplCat=PRODS[S.prod]?S.prod:tplCat;renderTpls()}schedule();
 }));
 $('#orient').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.orient=v;saveS();syncForm();schedule()};
 $('#mode').onclick=e=>{const v=e.target.dataset.v;if(!v)return;Object.assign(S,MODES[v],{mode:v});if(v==='borderless'&&S.cut==='edge')S.cut='none';if(v!=='borderless'&&S.cut==='none')S.cut='edge';saveS();syncForm();schedule()};
@@ -1027,12 +1155,12 @@ $('#acct').addEventListener('click',async e=>{
 async function loadPrices(){
   if(!sb||!online())return;
   try{const{data}=await sb.from('settings').select('value').eq('key','prices').maybeSingle();
-    if(data&&data.value){const v=data.value;if(v.prices)S.prices=v.prices;['cur','bgPrice','decalPrice'].forEach(k=>{if(v[k]!=null)S[k]=v[k]});saveS();syncForm();renderPrices();refreshGP();schedule()}}catch(e){}
+    if(data&&data.value){const v=data.value;if(v.prices)S.prices=v.prices;if(v.pp)S.pp=v.pp;['cur','bgPrice','decalPrice','shipMain','shipIsland'].forEach(k=>{if(v[k]!=null)S[k]=v[k]});saveS();buildSelects();syncForm();renderPrices();refreshGP();schedule()}}catch(e){}
 }
 let pushT=0;
 function pushPrices(){
   if(!sb||!staff)return;clearTimeout(pushT);
-  pushT=setTimeout(()=>{sb.from('settings').upsert({key:'prices',value:{prices:S.prices,cur:S.cur,bgPrice:S.bgPrice,decalPrice:S.decalPrice},updated_at:new Date().toISOString()}).then(()=>{},()=>{})},800);
+  pushT=setTimeout(()=>{sb.from('settings').upsert({key:'prices',value:{prices:S.prices,pp:S.pp,cur:S.cur,bgPrice:S.bgPrice,decalPrice:S.decalPrice,shipMain:S.shipMain,shipIsland:S.shipIsland},updated_at:new Date().toISOString()}).then(()=>{},()=>{})},800);
 }
 async function cleanup(){
   try{
@@ -1079,12 +1207,13 @@ function renderOrders(){
     const st=o.cloud?`<select data-st aria-label="status">${['new','printing','done','cancelled'].map(v=>`<option value="${v}"${o.status===v?' selected':''}>${esc(t('st_'+v))}</option>`).join('')}</select>`:'';
     return`<div class="ord" data-o="${esc(o.id)}"><strong>${esc(o.name||t('no_name'))}${tag}</strong><span>${esc(money(o.total||0))}</span>
     <span>${esc(d.toLocaleString(loc(),{dateStyle:'short',timeStyle:'short'}))} · ${n} · ${esc(t('expires',left))}</span><span>${esc(o.phone||'')}</span>
+    ${(()=>{const L0=o.cloud?o.layout||{}:o,sh=L0.ship&&L0.ship!=='pickup'?t(L0.ship==='island'?'ship_island':'ship_main'):'';return sh||L0.addr?`<span style="grid-column:1/-1">📦 ${esc([sh,L0.addr].filter(Boolean).join(': '))}</span>`:''})()}
     ${o.note?`<span style="grid-column:1/-1">${esc(o.note)}</span>`:''}
     <div class="bt">${st}<button data-oa="open">${esc(t('b_open'))}</button><button data-oa="files">${esc(t('b_files'))}</button><button data-oa="del" class="del">${esc(t('b_delOrder'))}</button></div></div>`}).join(''):`<p class="note">${esc(t('no_orders'))}</p>`;
 }
 const pick=it=>({gid:it.gid,name:it.name,qty:it.qty,fit:it.fit,zoom:it.zoom,ox:it.ox,oy:it.oy,rot:it.rot,adj:{...it.adj},bg:{on:it.bg.on,color:it.bg.color,soft:it.bg.soft}});
-const SETKEYS=['material','paper','pw','ph','orient','mode','margin','gap','border','cut','cutW','cutC','frame','fcolor','caption'];
-function layoutData(paths){const set={};SETKEYS.forEach(k=>set[k]=S[k]);const real=items.filter(i=>i.file);return{v:4,set,groups:groups.map(g=>({...g})),items:real.map((it,i)=>({...pick(it),path:paths?paths[i]:null}))}}
+const SETKEYS=['material','paper','pw','ph','orient','mode','margin','gap','border','cut','cutW','cutC','frame','fcolor','caption','prod','lam','calY','calM'];
+function layoutData(paths){const set={};SETKEYS.forEach(k=>set[k]=S[k]);const real=items.filter(i=>i.file);return{v:4,set,ship,addr:(KHACH?$('#kAddr'):$('#oAddr')).value.trim(),groups:groups.map(g=>({...g})),items:real.map((it,i)=>({...pick(it),path:paths?paths[i]:null}))}}
 async function uploadAll(id,real,progress){
   const paths=[];
   for(let i=0;i<real.length;i++){
@@ -1106,7 +1235,7 @@ $('#bSave').onclick=e=>busy(e.currentTarget,async()=>{
     if(error)throw error;toast(t('saved_cloud'));
   }else{
     const set={};SETKEYS.forEach(k=>set[k]=S[k]);
-    const o={id:Date.now(),at:Date.now(),v:4,name,phone,note,total,set,groups:groups.map(g=>({...g})),items:real.map(it=>({...pick(it),file:it.file}))};
+    const o={id:Date.now(),at:Date.now(),v:4,name,phone,note,total,set,ship,addr:$('#oAddr').value.trim(),groups:groups.map(g=>({...g})),items:real.map(it=>({...pick(it),file:it.file}))};
     await store('readwrite',st=>st.put(o));toast(online()?t('no_cloud'):t('offline'));
   }
   await loadOrders();$('#ordersBox').open=true;
@@ -1142,7 +1271,7 @@ $('#orders').addEventListener('click',async e=>{
       const fresh=[];
       for(const s of list){try{const src=await loadImg(s.file);const gid=map[s.gid]||groups[0].id;fresh.push({...newItem(s.name,src,s.file,gid,{}),...s,gid,src,img:src,file:s.file,adj:{...s.adj},bg:{...s.bg},dirty:true,id:++uid})}catch(err){}}
       items=fresh;sel=null;Object.assign(S,L0.set||{});saveS();
-      $('#oName').value=o.name||'';$('#oPhone').value=o.phone||'';$('#oNote').value=o.note||'';
+      $('#oName').value=o.name||'';$('#oPhone').value=o.phone||'';$('#oNote').value=o.note||'';$('#oAddr').value=L0.addr||'';setShip(L0.ship||'pickup');buildSelects();
       syncForm();renderAll();toast(t('opened',o.name||t('no_name')));
       if(o.cloud&&o.status==='new'){await sb.from('orders').update({status:'printing'}).eq('id',o.id);o.status='printing';renderOrders();poll()}
     }
@@ -1154,6 +1283,7 @@ $('#bSend').onclick=async e=>{
   const btn=e.currentTarget,name=$('#kName').value.trim(),phone=$('#kPhone').value.trim(),note=$('#kNote').value.trim();
   const real=items.filter(i=>i.file&&i.qty>0);
   if(!name||!phone){toast(t('need_contact'));return}
+  if(ship!=='pickup'&&!$('#kAddr').value.trim()){toast(t('need_addr'));$('#kAddr').focus();return}
   if(!real.length){toast(t('need_photo'));return}
   if(!sb||!online()){toast(t('send_fail',t('offline_b')));return}
   const tx=btn.textContent;btn.disabled=true;
@@ -1173,7 +1303,9 @@ $('#sentBox').addEventListener('click',e=>{if(e.target.matches('[data-new]')){it
 let tplCat='id',tplOn=null;
 const tplName=tp=>tp.n[S.lang]||tp.n.vi;
 function tplSetup(tp){
-  const st={...DEF,...S,frame:'none',fcolor:DEF.fcolor,...tp.s},gs=tp.g.map(([size,q])=>({...newGroup(size,q)}));
+  const st={...DEF,...S,frame:'none',fcolor:DEF.fcolor,material:S.material==='dglossy'||S.material==='dmatte'?'glossy':S.material,prod:PRODS[tp.c]?tp.c:'none',...tp.s};
+  if(tp.cap&&(!S.caption||Object.values(CAPS).some(c=>Object.values(c).includes(S.caption))))st.caption=CAPS[tp.cap][S.lang]||CAPS[tp.cap].vi;
+  const gs=tp.g.map(([size,q,cw,ch])=>{const g=newGroup(size,q);if(cw){g.cw=cw;g.ch=ch}return g});
   return{st,gs};
 }
 function tplThumb(tp){
@@ -1186,7 +1318,7 @@ function tplThumb(tp){
   return c;
 }
 function renderTpls(){
-  document.querySelectorAll('#tplTabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===tplCat));
+  $('#tplTabs').innerHTML=CATS.map(c=>`<button data-c="${c}" class="${c===tplCat?'on':''}">${esc(catName(c))}</button>`).join('');
   const box=$('#tpls');box.innerHTML='';
   TPL.filter(tp=>tp.c===tplCat).forEach(tp=>{
     const b=document.createElement('button');b.className='tpl'+(tplOn===tp.id?' on':'');b.dataset.t=tp.id;
@@ -1212,8 +1344,104 @@ function applyTpl(tp){
       setGQty(g,tp.g[i][1]);
     });
   }
-  tplOn=tp.id;sel=null;saveS();syncForm();renderTpls();renderAll();toast(t('tpl_applied',tplName(tp)));
+  tplOn=tp.id;sel=null;saveS();buildSelects();syncForm();renderTpls();renderAll();toast(t('tpl_applied',tplName(tp)));
 }
+
+// ---------- 3D product preview (CSS 3D, drag to turn) ----------
+const V3=['print','frameN','mirror','lamp','key','pend','cal','card','book','chibi'];
+let v3p='print',v3rx=-12,v3ry=-28,v3raf=0,v3drag=null,v3art=null,v3t0=0;
+function v3image(){
+  if(!L)return null;let s=null,pg=null;
+  for(const q of L.pages){s=q.slots.find(x=>!x.it.empty);if(s){pg=q;break}}
+  if(!s)return null;
+  const k=4,pc=document.createElement('canvas');pc.width=Math.round(L.W*k);pc.height=Math.round(L.H*k);
+  draw(pc.getContext('2d'),L,pg,k,false);
+  const sw=s.w*k,sh=s.h*k,c=document.createElement('canvas'),x=c.getContext('2d'),ox=(+S.offX||0)*k,oy=(+S.offY||0)*k;
+  if(s.cellRot){c.width=sh;c.height=sw;x.translate(sh/2,sw/2);x.rotate(-Math.PI/2);x.drawImage(pc,s.x*k+ox,s.y*k+oy,sw,sh,-sw/2,-sh/2,sw,sh)}
+  else{c.width=sw;c.height=sh;x.drawImage(pc,s.x*k+ox,s.y*k+oy,sw,sh,0,0,sw,sh)}
+  return{url:c.toDataURL('image/jpeg',.9),a:c.width/c.height};
+}
+function fc(w,h,tf,bg,extra){const d=document.createElement('div');d.className='fc'+(extra&&extra.both?' both':'');Object.assign(d.style,{width:w+'px',height:h+'px',left:-w/2+'px',top:-h/2+'px',transform:tf,background:bg},extra&&extra.css||{});return d}
+function g3(tf,cls){const d=document.createElement('div');d.className='g3'+(cls?' '+cls:'');if(tf)d.style.transform=tf;return d}
+// a box centred on its group: f = {front,back,side,top,r}
+function box(W,H,D,f){
+  const g=g3(),r=f.r?{css:{borderRadius:f.r+'px'}}:null;
+  g.append(fc(W,H,`translateZ(${D/2}px)`,f.front,r),fc(W,H,`rotateY(180deg) translateZ(${D/2}px)`,f.back||f.side,r),
+    fc(D,H,`rotateY(90deg) translateZ(${W/2}px)`,f.side),fc(D,H,`rotateY(-90deg) translateZ(${W/2}px)`,f.sideL||f.side),
+    fc(W,D,`rotateX(90deg) translateZ(${H/2}px)`,f.top||f.side),fc(W,D,`rotateX(-90deg) translateZ(${H/2}px)`,f.top||f.side));
+  return g;
+}
+const photo=u=>`center/cover no-repeat url(${u})`;
+function framed(W,H,b,frameBgCss,u,shine){
+  const d=document.createElement('div');d.style.cssText=`position:absolute;inset:${b}px;background:${photo(u)};box-shadow:inset 0 0 6px rgba(0,0,0,.35)`;
+  if(shine){const s2=document.createElement('div');s2.style.cssText='position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.5) 48%,transparent 60%)';d.append(s2)}
+  return d;
+}
+function build3d(){
+  const sc=$('#scene');sc.innerHTML='';
+  if(!v3art){const e=document.createElement('p');e.className='note';e.style.cssText='position:absolute;width:260px;left:-130px;top:-20px;text-align:center';e.textContent=t('v3_none');sc.append(e);return}
+  const u=v3art.url,a=v3art.a,M=v3p==='key'?150:v3p==='pend'?170:230;
+  let W=a>=1?M:M*a,H=a>=1?M/a:M;
+  const wood='linear-gradient(135deg,#d2a77b,#a8774c 50%,#c89a6c)',silver='linear-gradient(135deg,#f6f8fb,#b7bfcc 30%,#fdfdff 50%,#a8b0be 70%,#eef1f6)';
+  const acr='rgba(205,220,250,.8)',paper='#fafafa';
+  let obj;
+  if(v3p==='frameN'||v3p==='mirror'||v3p==='lamp'){
+    const b=v3p==='mirror'?W*.13:v3p==='lamp'?W*.05:W*.09,D=v3p==='lamp'?44:20,bg=v3p==='mirror'?silver:v3p==='lamp'?'#fbfbfd':wood;
+    obj=box(W+2*b,H+2*b,D,{front:bg,side:v3p==='mirror'?'#c3c9d3':v3p==='lamp'?'#efeff4':'#9c6d43',back:v3p==='lamp'?'#e9e9ef':'#7d5634'});
+    const front=obj.firstChild;front.append(framed(W,H,b,bg,u,v3p==='mirror'));
+    if(v3p==='lamp'){front.style.boxShadow='0 0 60px 18px rgba(255,214,140,.75)';front.firstChild.style.filter='brightness(1.12) saturate(1.05)'}
+  }else if(v3p==='key'){
+    obj=g3();obj.append(box(W,H,7,{front:photo(u),back:photo(u),side:acr,r:12}));
+    const ring=fc(34,34,`translateY(${-H/2-20}px)`,'transparent',{both:true,css:{border:'4px solid #b9c0cc',borderRadius:'50%',boxSizing:'border-box'}});
+    const ring2=fc(34,34,`translateY(${-H/2-20}px) rotateY(90deg)`,'transparent',{both:true,css:{border:'4px solid #c8ced8',borderRadius:'50%',boxSizing:'border-box',width:'22px',height:'40px',left:'-11px',top:'-20px'}});
+    const hole=fc(10,10,`translateY(${-H/2+10}px) translateZ(4px)`,'#fff',{css:{borderRadius:'50%'}});
+    obj.append(ring,ring2,hole);
+  }else if(v3p==='pend'){
+    obj=g3();const baseY=H/2+60;
+    const base=box(W*.8,14,W*.55,{front:'#fff',side:'#f1f1f5',top:'#fff'});base.style.transform=`translateY(${baseY-H*.2}px)`;
+    const wob=g3(`translateY(${-H*.2}px)`);const inner=g3('','wob');inner.style.transformOrigin=`0 ${H/2+60}px`;
+    inner.append(box(W,H,5,{front:photo(u),back:'#f4f4f4',side:acr,r:10}));
+    const spr='repeating-linear-gradient(#a7adb8 0 3px,#eceef2 3px 6px)';
+    inner.append(fc(8,54,`translateY(${H/2+27}px)`,spr,{both:true}),fc(8,54,`translateY(${H/2+27}px) rotateY(90deg)`,spr,{both:true}));
+    wob.append(inner);obj.append(base,wob);
+  }else if(v3p==='cal'){
+    obj=g3(`translateY(${-H*.05}px)`);
+    const fr=fc(W,H,'rotateX(14deg)',photo(u),{both:true,css:{transformOrigin:'50% 0',boxShadow:'0 4px 14px rgba(0,0,0,.18)'}});
+    const bk=fc(W,H,'rotateX(-14deg)','#ece6f2',{both:true,css:{transformOrigin:'50% 0'}});
+    obj.append(bk,fr);
+    for(let i=0;i<9;i++)obj.append(fc(8,14,`translateX(${(i-4)*W/9}px) translateY(${-H/2}px)`,'#9aa2b2',{both:true,css:{borderRadius:'4px'}}));
+  }else if(v3p==='card'){
+    obj=g3(`translateX(${-W*.35}px)`);
+    const fr=fc(W,H,'rotateY(-30deg)',photo(u),{both:true,css:{transformOrigin:'0 50%',left:'0',boxShadow:'0 4px 14px rgba(0,0,0,.15)'}});
+    const bk=fc(W,H,'rotateY(-150deg)','#fff',{both:true,css:{transformOrigin:'0 50%',left:'0'}});
+    obj.append(bk,fr);
+  }else if(v3p==='book'){
+    obj=box(W,H,30,{front:photo(u),back:'#c9507f',sideL:'#c9507f',side:'repeating-linear-gradient(90deg,#fff 0 2px,#e6e6ee 2px 3px)',top:'repeating-linear-gradient(#fff 0 2px,#e6e6ee 2px 3px)'});
+  }else{
+    obj=box(W,H,v3p==='chibi'?3:2,{front:photo(u),back:paper,side:'#fff',r:v3p==='chibi'?10:0});
+  }
+  sc.append(obj);
+}
+function turn3d(){$('#scene').style.transform=`rotateX(${v3rx}deg) rotateY(${v3ry}deg)`}
+function tick3d(ts){
+  if($('#v3d').hidden)return;
+  if(!v3drag&&!matchMedia('(prefers-reduced-motion: reduce)').matches){if(!v3t0)v3t0=ts;v3ry+=Math.sin((ts-v3t0)/1400)*.35;turn3d()}
+  v3raf=requestAnimationFrame(tick3d);
+}
+function tabs3d(){$('#v3prod').innerHTML=V3.map(c=>`<button data-v="${c}" class="${c===v3p?'on':''}">${esc(t('p_'+c))}</button>`).join('')}
+function open3d(){
+  v3art=v3image();v3p=V3.includes(S.prod)?S.prod:'print';v3rx=-12;v3ry=-28;v3t0=0;
+  $('#v3d').hidden=false;tabs3d();build3d();turn3d();cancelAnimationFrame(v3raf);v3raf=requestAnimationFrame(tick3d);$('#v3close').focus();
+}
+function close3d(){$('#v3d').hidden=true;cancelAnimationFrame(v3raf);$('#b3d').focus()}
+$('#b3d').onclick=open3d;$('#v3close').onclick=close3d;
+$('#v3d').addEventListener('click',e=>{if(e.target.id==='v3d')close3d()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#v3d').hidden)close3d()});
+$('#v3prod').onclick=e=>{const v=e.target.dataset.v;if(!v)return;v3p=v;tabs3d();build3d()};
+$('#stage').addEventListener('pointerdown',e=>{v3drag={x:e.clientX,y:e.clientY,rx:v3rx,ry:v3ry};e.currentTarget.setPointerCapture(e.pointerId)});
+$('#stage').addEventListener('pointermove',e=>{if(!v3drag)return;v3ry=v3drag.ry+(e.clientX-v3drag.x)*.5;v3rx=Math.max(-60,Math.min(60,v3drag.rx-(e.clientY-v3drag.y)*.4));turn3d()});
+$('#stage').addEventListener('pointerup',()=>{v3drag=null;v3t0=0});
+$('#stage').addEventListener('pointercancel',()=>{v3drag=null});
 
 // ---------- sample images ----------
 function sampleID(){
@@ -1229,10 +1457,10 @@ function sampleID(){
 }
 function sampleView(){
   const c=document.createElement('canvas');c.width=1500;c.height=1000;const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,620);g.addColorStop(0,'#ff8fb8');g.addColorStop(1,'#ffd6e6');x.fillStyle=g;x.fillRect(0,0,1500,1000);
+  const g=x.createLinearGradient(0,0,0,620);g.addColorStop(0,'#f6b6cf');g.addColorStop(1,'#fde9f1');x.fillStyle=g;x.fillRect(0,0,1500,1000);
   x.fillStyle='#fff5c9';x.beginPath();x.arc(1020,410,85,0,7);x.fill();
-  x.fillStyle='#3b4fa8';x.beginPath();x.moveTo(0,650);x.lineTo(320,320);x.lineTo(600,590);x.lineTo(870,380);x.lineTo(1250,650);x.lineTo(1500,470);x.lineTo(1500,1000);x.lineTo(0,1000);x.fill();
-  x.fillStyle='#1f5fe0';x.fillRect(0,700,1500,300);
+  x.fillStyle='#8ea3d8';x.beginPath();x.moveTo(0,650);x.lineTo(320,320);x.lineTo(600,590);x.lineTo(870,380);x.lineTo(1250,650);x.lineTo(1500,470);x.lineTo(1500,1000);x.lineTo(0,1000);x.fill();
+  x.fillStyle='#a9bfee';x.fillRect(0,700,1500,300);
   x.fillStyle='rgba(255,245,201,.5)';for(let i=0;i<7;i++)x.fillRect(950-i*14,735+i*34,140+i*28,7);
   return c;
 }

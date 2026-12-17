@@ -156,7 +156,7 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 .peWrap{margin-top:10px;background:var(--soft);border-radius:14px;padding:8px;display:grid;place-items:center}
 #peDzCv{max-width:100%;max-height:60vh;cursor:crosshair;border-radius:6px;background:repeating-conic-gradient(#f1edf4 0 25%,#fff 0 50%) 0 0/16px 16px}
 .txr{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;align-items:end;padding:8px;border:1px solid var(--line);border-radius:12px;margin-top:8px}
-.txr input,.txr select{height:38px;margin-top:2px}.txr button{min-height:38px;font-size:13px}.txr .on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.txr input,.txr select{height:38px;margin-top:2px}.txr label.ck{display:flex;align-items:center;gap:6px;min-height:38px}.txr label.ck input{width:18px;height:18px}.txr button{min-height:38px;font-size:13px}.txr .on{background:var(--pink);color:#fff;border-color:var(--pink)}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:999px;background:var(--pinkSoft);font-size:13px}.chip button{min-height:28px;width:28px;padding:0;border-radius:50%;font-size:14px}
 #peCv{max-width:100%;max-height:52vh;touch-action:none;cursor:crosshair;border-radius:8px}
 .pli{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -396,7 +396,9 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
   <div id="peDz">
     <p class="note" data-i="cv_hint">Trên Canva: thiết kế đúng cỡ in, chỗ để ảnh khách để trống trong suốt (hoặc tô màu xanh lá #00FF00), không ghi chữ khách sẽ tự điền. Tải về PNG rồi chọn file ở đây.</p>
     <div class="go"><button class="sec" id="peCvB" data-i="cv_pick">Chọn file PNG từ Canva</button></div>
-    <input type="file" id="peCvF" accept="image/png,image/webp,image/*" hidden>
+    <input type="file" id="peCvF" accept="application/pdf,.pdf,image/png,image/webp,image/*" hidden>
+    <input type="file" id="peFontF" accept=".ttf,.otf,.woff,.woff2,font/*" hidden>
+    <datalist id="gfonts"><option value="Baloo 2"><option value="Dancing Script"><option value="Pacifico"><option value="Lobster"><option value="Great Vibes"><option value="Charm"><option value="Pattaya"><option value="Sriracha"><option value="Itim"><option value="Mali"><option value="Pangolin"><option value="Patrick Hand"><option value="Comfortaa"><option value="Quicksand"><option value="Nunito"><option value="Montserrat"><option value="Be Vietnam Pro"><option value="Roboto"><option value="Lora"><option value="Merriweather"><option value="Playfair Display"><option value="Cormorant Garamond"><option value="Noto Serif"><option value="Paytone One"><option value="Bungee"><option value="Chakra Petch"><option value="Lexend"><option value="Signika"><option value="Josefin Sans"><option value="Oswald"><option value="Bangers"><option value="Saira Stencil One"><option value="Fuzzy Bubbles"><option value="Grandstander"><option value="Shantell Sans"><option value="Darumadrop One"><option value="Gaegu"><option value="Jua"><option value="Do Hyeon"><option value="Nanum Pen Script"><option value="Gowun Dodum"><option value="Noto Sans KR"></datalist>
     <div class="f"><label><span data-i="cv_w">Rộng bản in (mm)</span><input type="number" id="peDw" min="20" max="600"></label><label><span data-i="cv_h">Cao bản in (mm)</span><input type="number" id="peDh" min="20" max="600"></label></div>
     <div class="peWrap"><canvas id="peDzCv" width="10" height="10"></canvas></div>
     <p class="note" id="peDzMsg"></p>
@@ -430,7 +432,8 @@ if(window.crypto&&!crypto.randomUUID)crypto.randomUUID=()=>'10000000-1000-4000-8
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T={
-vi:{pk_photo:'Ảnh sản phẩm (1 ô ảnh)',pk_design:'Mẫu thiết kế từ Canva (nhiều ô, có chữ)',cv_hint:'Trên Canva: thiết kế đúng cỡ in, chỗ để ảnh khách để trống trong suốt (hoặc tô màu xanh lá #00FF00), không ghi chữ khách sẽ tự điền. Tải về PNG rồi chọn file ở đây.',cv_pick:'Chọn file PNG từ Canva',cv_w:'Rộng bản in (mm)',cv_h:'Cao bản in (mm)',cv_found:'Tìm thấy {0} ô để ảnh. Bấm × để bỏ ô thừa.',cv_none:'Không thấy ô trống nào. Trên Canva hãy để chỗ ảnh trong suốt (Tải xuống PNG, tick Nền trong suốt) hoặc tô màu xanh lá #00FF00.',cv_slot:'Ô {0}',cv_texts:'Ô chữ cho khách điền',cv_addtx:'+ Thêm ô chữ',cv_photo:'Ảnh sản phẩm thật để khách xem (không bắt buộc)',cv_label:'Tên ô (khách thấy)',cv_def:'Chữ mẫu',cv_size:'Cỡ chữ (mm)',cv_color:'Màu',cv_font:'Kiểu chữ',cv_place:'Đặt chỗ',cv_placing:'Bấm lên mẫu để đặt',f_round:'Tròn mập',f_script:'Viết tay',f_sans:'Thường',f_serif:'Có chân',cv_need:'Cần tên sản phẩm, file Canva và ít nhất 1 ô ảnh.',cv_newtx:'Chữ mới',
+vi:{cv_pick:'Chọn file PDF hoặc PNG từ Canva',cv_hint:'Trên Canva: thiết kế đúng cỡ in, đặt hình chữ nhật hoặc hình tròn màu xanh lá #00FF00 vào chỗ để ảnh khách, chữ cứ gõ chữ mẫu như bình thường. Tải xuống dạng PDF In (PDF Print). Web tự nhận chữ, phông, cỡ, màu và các ô ảnh.',cv_reading:'Đang đọc file PDF…',cv_pdfok:'Đã nhận {0} ô ảnh và {1} dòng chữ từ PDF. Kiểm tra lại phông chữ từng dòng bên dưới.',cv_pdffail:'Không đọc được file PDF: {0}',cv_wt:'Độ đậm',cv_it:'Nghiêng',cv_multi:'Nhiều màu (mỗi chữ cái)',cv_stroke:'Màu viền',cv_sw:'Viền dày (mm)',cv_shadow:'Đổ bóng',cv_curve:'Uốn cong (độ)',cv_ls:'Giãn chữ',cv_upfont:'Tải phông',cv_fonthint:'Gõ đúng tên phông như trên Canva (phông Google tự tải), hoặc bấm Tải phông để chọn file .ttf/.otf.',cv_fontok:'Đã thêm phông {0}.',
+pk_photo:'Ảnh sản phẩm (1 ô ảnh)',pk_design:'Mẫu thiết kế từ Canva (nhiều ô, có chữ)',cv_w:'Rộng bản in (mm)',cv_h:'Cao bản in (mm)',cv_found:'Tìm thấy {0} ô để ảnh. Bấm × để bỏ ô thừa.',cv_none:'Không thấy ô trống nào. Trên Canva hãy để chỗ ảnh trong suốt (Tải xuống PNG, tick Nền trong suốt) hoặc tô màu xanh lá #00FF00.',cv_slot:'Ô {0}',cv_texts:'Ô chữ cho khách điền',cv_addtx:'+ Thêm ô chữ',cv_photo:'Ảnh sản phẩm thật để khách xem (không bắt buộc)',cv_label:'Tên ô (khách thấy)',cv_def:'Chữ mẫu',cv_size:'Cỡ chữ (mm)',cv_color:'Màu',cv_font:'Kiểu chữ',cv_place:'Đặt chỗ',cv_placing:'Bấm lên mẫu để đặt',f_round:'Tròn mập',f_script:'Viết tay',f_sans:'Thường',f_serif:'Có chân',cv_need:'Cần tên sản phẩm, file Canva và ít nhất 1 ô ảnh.',cv_newtx:'Chữ mới',
 sc_tab1:'Ảnh mẫu',sc_tab2:'Tự xếp ảnh',sc_swipe:'Vuốt sang phải để tự xếp ảnh của bạn vào mẫu →',sc_shop:'Gửi ảnh, để tiệm thiết kế giúp',dz_tap:'Bấm vào ô để chọn ảnh, kéo để căn ảnh, cuộn chuột hoặc kéo thanh để phóng to.',dz_zoom:'Phóng to',dz_change:'Đổi ảnh',dz_remove:'Bỏ ảnh',dz_add:'Thêm nhiều ảnh',dz_theme:'Tông màu',th_pink:'Hồng',th_blue:'Xanh',dz_done:'Xong, dùng thiết kế này',dz_ok:'Đã tạo bản thiết kế {0}. Xem lại rồi gửi đơn nhé.',dz_missing:'Còn {0} ô chưa có ảnh. Bấm Xong lần nữa nếu vẫn muốn dùng.',
 sc_go:'Chọn mẫu này',sc_note:'Mẫu: {0}\nTên bé: \nNgày sinh: \nGiờ sinh: \nChiều dài (cm): \nCân nặng (kg): \nTên ở nhà: \nLời chúc: ',sc_done:'Đã chọn mẫu. Bạn thêm {0} ảnh ở bước 2 và điền thông tin của bé vào ô Ghi chú nhé.',sc_inc:'đã gồm in ảnh',
 cat_shop:'Sản phẩm của tiệm',b_prods:'Quản lý sản phẩm của tiệm',pe_title:'Sản phẩm của tiệm',pe_new:'Thêm sản phẩm mới',pe_editing:'Đang sửa: {0}',pe_cat:'Loại',pe_name:'Tên sản phẩm',pe_price:'Giá (mỗi cái)',pe_size:'Cỡ ảnh in',pe_per:'Số ảnh cho 1 cái',pe_img:'Chọn ảnh thật của sản phẩm',pe_hint:'Kéo chuột trên ảnh để khoanh ô chữ nhật đúng chỗ sẽ đặt ảnh của khách (ví dụ phần kính của khung).',pe_save:'Lưu sản phẩm',pe_edit:'Sửa',pe_del:'Xoá',pe_need:'Cần tên và ảnh sản phẩm.',pe_saved:'Đã lưu. Khách sẽ thấy sản phẩm này.',pe_local:'Đã lưu trên máy này. Đăng nhập tài khoản tiệm để khách cũng thấy.',pe_empty:'Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở dưới.',v3_real:'Sản phẩm thật',sp_hint:'Ảnh của bạn đặt vào sản phẩm thật của tiệm',
@@ -460,7 +463,8 @@ s_export:'Xuất file in',l_dpi:'Độ phân giải',dpi300:'300 DPI (chuẩn)',
 tipMedia:'Trong driver chọn loại giấy: {0}.',tip1:'Khi in chọn Epson L8050, tỷ lệ 100% (kích thước thực), không chọn "Vừa trang".',tip2:'Khổ giấy trong driver phải giống khổ đã chọn ở bước 0.',tip3:'Chế độ không viền: tick Borderless trong driver.',tip4:'Nếu bản in bị lệch, đo số mm lệch rồi nhập vào ô Bù lệch máy ở bước 5.',
 working:'Đang xử lý…',saved_file:'Đã lưu {0}',save_fail:'Không lưu được: {0}',nothing:'Chưa có ảnh nào để in.',stats_empty:'Chưa có ảnh',stats:'{0} tờ {1} · {2} ảnh',page:'Trang {0} / {1} · {2} ảnh',sample:'Đang hiện ảnh mẫu. Xoá ảnh mẫu rồi thêm ảnh của khách.',empty:'Chọn cỡ ảnh và số lượng ở cột bên trái.',
 tag_kHalf:'반명함',tag_kPass:'hộ chiếu / thẻ Hàn',tag_us:'visa Mỹ',tag_kCard:'명함판',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Tự nhập…',s_tpl:'Kho mẫu',n_tpl:'Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.',cat_id:'Ảnh thẻ',cat_photo:'Ảnh kỷ niệm',cat_frame:'Khung trang trí',tpl_applied:'Đã dùng mẫu: {0}',l_frame:'Khung trang trí',fr_none:'Không có',fr_polaroid:'Polaroid (có dòng chữ)',fr_color:'Viền màu',fr_round:'Bo góc',fr_film:'Dải phim',l_fcolor:'Màu viền',l_caption:'Dòng chữ dưới ảnh',tpl_n:'{0} tấm',offline_b:'Mất mạng',acct_title:'Tài khoản nhân viên',l_email:'Email',l_pass:'Mật khẩu',b_login:'Đăng nhập',b_signup:'Tạo tài khoản',b_logout:'Đăng xuất',logged:'Đang đăng nhập: {0}',not_staff:'Email này chưa có trong danh sách nhân viên. Nhờ chủ tiệm thêm vào.',add_staff:'Thêm email nhân viên',b_add:'Thêm',staff_added:'Đã thêm {0}',signup_sent:'Đã tạo tài khoản. Mở email để bấm xác nhận rồi đăng nhập.',login_fail:'Chưa đăng nhập được: {0}',offline:'Đang mất mạng: đơn sẽ lưu trên máy này.',no_cloud:'Chưa đăng nhập: đơn chỉ lưu trên máy này.',local_only:'chỉ trên máy này',src_customer:'Khách đặt',src_shop:'Tại tiệm',st_new:'Mới',st_printing:'Đang in',st_done:'Xong',st_cancelled:'Huỷ',new_orders:'Có {0} đơn mới của khách',cust_link:'Link cho khách tự đặt:',b_copy:'Sao chép link',copied:'Đã sao chép link',title_k:'Đặt in ảnh',sub_k:'Chọn mẫu, thêm ảnh của bạn rồi gửi đơn cho tiệm',s_send:'Gửi đơn cho tiệm',n_send:'Tiệm sẽ liên hệ bạn qua số điện thoại hoặc Zalo/FB khi in xong.',b_send:'Gửi đơn',need_contact:'Vui lòng nhập tên và số điện thoại / Zalo.',need_photo:'Hãy thêm ít nhất một ảnh của bạn.',sending:'Đang gửi ảnh {0}/{1}…',sent:'Tiệm đã nhận đơn của bạn.',sent_code:'Mã đơn',b_new:'Đặt đơn khác',send_fail:'Gửi chưa được: {0}',saved_cloud:'Đã lưu đơn, mọi máy đều thấy.',loading:'Đang tải…',orders_cloud:'Đơn chung cho mọi máy'},
-en:{pk_photo:'Product photo (one photo area)',pk_design:'Canva design (several photos, with text)',cv_hint:'In Canva: design at the real print size, leave the photo areas transparent (or fill them with green #00FF00), and leave out the text customers will write. Download as PNG and choose the file here.',cv_pick:'Choose the PNG from Canva',cv_w:'Print width (mm)',cv_h:'Print height (mm)',cv_found:'Found {0} photo areas. Tap × to drop extra ones.',cv_none:'No empty areas found. In Canva leave the photo areas transparent (Download PNG with transparent background) or fill them with green #00FF00.',cv_slot:'Area {0}',cv_texts:'Text for the customer to fill in',cv_addtx:'+ Add a text box',cv_photo:'Real product photo for customers (optional)',cv_label:'Box name (customers see it)',cv_def:'Sample text',cv_size:'Text size (mm)',cv_color:'Colour',cv_font:'Font',cv_place:'Place',cv_placing:'Tap the design to place it',f_round:'Rounded',f_script:'Handwriting',f_sans:'Plain',f_serif:'Serif',cv_need:'A product name, the Canva file and at least one photo area are needed.',cv_newtx:'New text',
+en:{cv_pick:'Choose the PDF or PNG from Canva',cv_hint:'In Canva: design at the real print size, put a green #00FF00 rectangle or circle where each customer photo goes, and type sample text as usual. Download as PDF Print. The web reads the text, font, size, colour and photo areas by itself.',cv_reading:'Reading the PDF…',cv_pdfok:'Found {0} photo areas and {1} text lines in the PDF. Check the font of each line below.',cv_pdffail:'Could not read the PDF: {0}',cv_wt:'Weight',cv_it:'Italic',cv_multi:'Several colours (per letter)',cv_stroke:'Outline colour',cv_sw:'Outline (mm)',cv_shadow:'Shadow',cv_curve:'Curve (degrees)',cv_ls:'Spacing',cv_upfont:'Upload font',cv_fonthint:'Type the font name as in Canva (Google fonts load by themselves), or tap Upload font to choose a .ttf/.otf file.',cv_fontok:'Font {0} added.',
+pk_photo:'Product photo (one photo area)',pk_design:'Canva design (several photos, with text)',cv_w:'Print width (mm)',cv_h:'Print height (mm)',cv_found:'Found {0} photo areas. Tap × to drop extra ones.',cv_none:'No empty areas found. In Canva leave the photo areas transparent (Download PNG with transparent background) or fill them with green #00FF00.',cv_slot:'Area {0}',cv_texts:'Text for the customer to fill in',cv_addtx:'+ Add a text box',cv_photo:'Real product photo for customers (optional)',cv_label:'Box name (customers see it)',cv_def:'Sample text',cv_size:'Text size (mm)',cv_color:'Colour',cv_font:'Font',cv_place:'Place',cv_placing:'Tap the design to place it',f_round:'Rounded',f_script:'Handwriting',f_sans:'Plain',f_serif:'Serif',cv_need:'A product name, the Canva file and at least one photo area are needed.',cv_newtx:'New text',
 sc_tab1:'Sample',sc_tab2:'Place my photos',sc_swipe:'Swipe right to place your own photos in this design →',sc_shop:'Send photos, the shop designs it',dz_tap:'Tap a box to choose a photo, drag to move it, scroll or use the slider to zoom.',dz_zoom:'Zoom',dz_change:'Change photo',dz_remove:'Remove photo',dz_add:'Add several photos',dz_theme:'Colours',th_pink:'Pink',th_blue:'Blue',dz_done:'Done, use this design',dz_ok:'Design made at {0}. Check it, then send the order.',dz_missing:'{0} boxes have no photo yet. Tap Done again to use it anyway.',
 sc_go:'Choose this design',sc_note:'Design: {0}\nBaby name: \nBirth date: \nBirth time: \nLength (cm): \nWeight (kg): \nNickname: \nWish: ',sc_done:'Design chosen. Add {0} photos in step 2 and write the baby details in Notes.',sc_inc:'printing included',
 cat_shop:'Our products',b_prods:'Manage shop products',pe_title:'Shop products',pe_new:'Add a new product',pe_editing:'Editing: {0}',pe_cat:'Type',pe_name:'Product name',pe_price:'Price (each)',pe_size:'Print size',pe_per:'Photos per piece',pe_img:'Choose a real photo of the product',pe_hint:'Drag on the picture to mark the rectangle where the customer photo goes (for example the glass of the frame).',pe_save:'Save product',pe_edit:'Edit',pe_del:'Delete',pe_need:'A name and a product photo are needed.',pe_saved:'Saved. Customers will see this product.',pe_local:'Saved on this computer. Sign in with the shop account so customers see it too.',pe_empty:'No products yet. Add the first one below.',v3_real:'Real product',sp_hint:'Your photo in the shop\'s real product',
@@ -490,7 +494,8 @@ s_export:'Export for printing',l_dpi:'Resolution',dpi300:'300 DPI (standard)',dp
 tipMedia:'In the driver, set paper type: {0}.',tip1:'Print to the Epson L8050 at 100% (actual size), not "Fit to page".',tip2:'Set the same paper size in the driver as in step 0.',tip3:'Borderless mode: tick Borderless in the driver.',tip4:'If prints come out shifted, measure it in mm and enter it as printer offset in step 5.',
 working:'Working…',saved_file:'Saved {0}',save_fail:'Could not save: {0}',nothing:'No photos to print yet.',stats_empty:'No photos',stats:'{0} × {1} · {2} photos',page:'Page {0} / {1} · {2} photos',sample:'Showing sample photos. Delete them and add your customer\'s photos.',empty:'Choose sizes and quantities on the left.',
 tag_kHalf:'Korean half-ID',tag_kPass:'passport / Korean ID',tag_us:'US visa',tag_kCard:'business-card size',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Custom…',s_tpl:'Templates',n_tpl:'Click a template to try it with the photos you added. You can still change everything in the steps below.',cat_id:'ID photos',cat_photo:'Keepsake prints',cat_frame:'Decorative frames',tpl_applied:'Template: {0}',l_frame:'Decorative frame',fr_none:'None',fr_polaroid:'Polaroid (with caption)',fr_color:'Colour border',fr_round:'Rounded corners',fr_film:'Film strip',l_fcolor:'Border colour',l_caption:'Caption under photo',tpl_n:'{0} prints',offline_b:'Offline',acct_title:'Staff account',l_email:'Email',l_pass:'Password',b_login:'Sign in',b_signup:'Create account',b_logout:'Sign out',logged:'Signed in: {0}',not_staff:'This email is not on the staff list yet. Ask the owner to add it.',add_staff:'Add staff email',b_add:'Add',staff_added:'Added {0}',signup_sent:'Account created. Open the email to confirm, then sign in.',login_fail:'Could not sign in: {0}',offline:'Offline: orders are saved on this computer.',no_cloud:'Not signed in: orders are saved on this computer only.',local_only:'this computer only',src_customer:'Customer',src_shop:'In shop',st_new:'New',st_printing:'Printing',st_done:'Done',st_cancelled:'Cancelled',new_orders:'{0} new customer order(s)',cust_link:'Customer order link:',b_copy:'Copy link',copied:'Link copied',title_k:'Order prints',sub_k:'Pick a template, add your photos and send the order to the shop',s_send:'Send the order',n_send:'The shop will contact you by phone or Zalo/Facebook when the prints are ready.',b_send:'Send order',need_contact:'Please enter your name and phone / Zalo.',need_photo:'Please add at least one of your photos.',sending:'Uploading photo {0}/{1}…',sent:'The shop has received your order.',sent_code:'Order code',b_new:'Place another order',send_fail:'Could not send: {0}',saved_cloud:'Order saved for all computers.',loading:'Loading…',orders_cloud:'Shared orders'},
-ko:{pk_photo:'상품 사진 (사진 1칸)',pk_design:'캔바 디자인 (여러 사진, 문구)',cv_hint:'캔바에서 실제 인화 크기로 디자인하고, 고객 사진 자리는 투명하게 비우거나 초록색 #00FF00으로 칠하세요. 고객이 쓸 문구는 넣지 마세요. PNG로 다운로드해서 여기서 선택하세요.',cv_pick:'캔바 PNG 파일 선택',cv_w:'인화 너비 (mm)',cv_h:'인화 높이 (mm)',cv_found:'사진 자리 {0}개를 찾았습니다. 필요 없는 칸은 ×를 누르세요.',cv_none:'빈 자리를 찾지 못했습니다. 캔바에서 사진 자리를 투명하게(투명 배경 PNG) 하거나 초록색 #00FF00으로 칠하세요.',cv_slot:'{0}번 칸',cv_texts:'고객이 쓰는 문구',cv_addtx:'+ 문구 칸 추가',cv_photo:'고객에게 보여줄 실제 상품 사진 (선택)',cv_label:'칸 이름 (고객에게 보임)',cv_def:'예시 문구',cv_size:'글자 크기 (mm)',cv_color:'색',cv_font:'글꼴',cv_place:'위치 지정',cv_placing:'디자인을 눌러 위치 지정',f_round:'둥근',f_script:'손글씨',f_sans:'기본',f_serif:'명조',cv_need:'상품 이름, 캔바 파일, 사진 칸 1개 이상이 필요합니다.',cv_newtx:'새 문구',
+ko:{cv_pick:'캔바 PDF 또는 PNG 파일 선택',cv_hint:'캔바에서 실제 인화 크기로 디자인하고, 고객 사진 자리에 초록색 #00FF00 사각형이나 원을 놓고, 문구는 예시로 평소처럼 입력하세요. PDF 인쇄로 다운로드하면 웹이 문구, 글꼴, 크기, 색, 사진 자리를 자동으로 읽습니다.',cv_reading:'PDF 읽는 중…',cv_pdfok:'PDF에서 사진 자리 {0}개와 문구 {1}줄을 찾았습니다. 아래에서 줄마다 글꼴을 확인하세요.',cv_pdffail:'PDF를 읽지 못했습니다: {0}',cv_wt:'굵기',cv_it:'기울임',cv_multi:'여러 색 (글자마다)',cv_stroke:'외곽선 색',cv_sw:'외곽선 (mm)',cv_shadow:'그림자',cv_curve:'곡선 (도)',cv_ls:'자간',cv_upfont:'글꼴 올리기',cv_fonthint:'캔바와 같은 글꼴 이름을 입력하거나 (구글 글꼴은 자동), 글꼴 올리기로 .ttf/.otf 파일을 선택하세요.',cv_fontok:'{0} 글꼴을 추가했습니다.',
+pk_photo:'상품 사진 (사진 1칸)',pk_design:'캔바 디자인 (여러 사진, 문구)',cv_w:'인화 너비 (mm)',cv_h:'인화 높이 (mm)',cv_found:'사진 자리 {0}개를 찾았습니다. 필요 없는 칸은 ×를 누르세요.',cv_none:'빈 자리를 찾지 못했습니다. 캔바에서 사진 자리를 투명하게(투명 배경 PNG) 하거나 초록색 #00FF00으로 칠하세요.',cv_slot:'{0}번 칸',cv_texts:'고객이 쓰는 문구',cv_addtx:'+ 문구 칸 추가',cv_photo:'고객에게 보여줄 실제 상품 사진 (선택)',cv_label:'칸 이름 (고객에게 보임)',cv_def:'예시 문구',cv_size:'글자 크기 (mm)',cv_color:'색',cv_font:'글꼴',cv_place:'위치 지정',cv_placing:'디자인을 눌러 위치 지정',f_round:'둥근',f_script:'손글씨',f_sans:'기본',f_serif:'명조',cv_need:'상품 이름, 캔바 파일, 사진 칸 1개 이상이 필요합니다.',cv_newtx:'새 문구',
 sc_tab1:'샘플',sc_tab2:'내 사진 넣기',sc_swipe:'오른쪽으로 넘겨 내 사진을 직접 넣어 보세요 →',sc_shop:'사진만 보내고 매장에서 디자인',dz_tap:'칸을 눌러 사진을 고르고, 끌어서 위치를, 스크롤이나 막대로 크기를 조절하세요.',dz_zoom:'확대',dz_change:'사진 바꾸기',dz_remove:'사진 빼기',dz_add:'사진 여러 장 추가',dz_theme:'색상',th_pink:'핑크',th_blue:'블루',dz_done:'완료, 이 디자인 사용',dz_ok:'{0} 디자인을 만들었습니다. 확인 후 주문을 보내 주세요.',dz_missing:'사진이 없는 칸이 {0}개 있습니다. 그대로 쓰려면 완료를 한 번 더 누르세요.',
 sc_go:'이 디자인 선택',sc_note:'디자인: {0}\n아기 이름: \n생년월일: \n태어난 시간: \n키 (cm): \n몸무게 (kg): \n애칭: \n축하 문구: ',sc_done:'디자인을 선택했습니다. 2단계에서 사진 {0}장을 추가하고 메모에 아기 정보를 적어 주세요.',sc_inc:'인화 포함',
 cat_shop:'매장 상품',b_prods:'매장 상품 관리',pe_title:'매장 상품',pe_new:'새 상품 추가',pe_editing:'수정 중: {0}',pe_cat:'종류',pe_name:'상품 이름',pe_price:'가격 (개당)',pe_size:'인화 크기',pe_per:'개당 사진 수',pe_img:'실제 상품 사진 선택',pe_hint:'사진 위를 드래그해서 고객 사진이 들어갈 자리를 표시하세요 (예: 액자 유리 부분).',pe_save:'상품 저장',pe_edit:'수정',pe_del:'삭제',pe_need:'상품 이름과 사진이 필요합니다.',pe_saved:'저장했습니다. 고객에게 이 상품이 보입니다.',pe_local:'이 컴퓨터에 저장했습니다. 고객도 보려면 매장 계정으로 로그인하세요.',pe_empty:'아직 상품이 없습니다. 아래에서 첫 상품을 추가하세요.',v3_real:'실제 상품',sp_hint:'매장 실제 상품에 넣은 내 사진',
@@ -1649,7 +1654,7 @@ function dzRender(x,k,edit){
   if(D.ov){
     D.slots.forEach((sl,i)=>dzPhoto(x,sl,dz.ph[i],edit,i,true));
     x.drawImage(D.ov,0,0,D.w,D.h);
-    D.texts.forEach(tx=>dzText(x,v[tx.k]||'',tx.x,tx.y,+tx.size||6,`700|${FONTS[tx.font]||DF}`,tx.color||'#3a3550',D.w*.9));
+    D.texts.forEach(tx=>drawTx(x,tx,v[tx.k]||'',tx.x,tx.y,D.w*.9));
     if(edit&&dzSelI>=0){const sl=D.slots[dzSelI];x.save();x.strokeStyle='#c9507f';x.lineWidth=1;x.setLineDash([2.5,1.5]);x.strokeRect(sl.x-.6,sl.y-.6,sl.w+1.2,sl.h+1.2);x.restore()}
     return;
   }
@@ -1719,18 +1724,60 @@ $('#shPgs').addEventListener('scroll',()=>{const pg=$('#shPgs'),n=Math.round(pg.
 $('#shTabs').onclick=e=>{const n=e.target.dataset.pg;if(n==null)return;shPage(+n)};
 $('#shDz').onclick=()=>shPage(1);
 
+// ---------- styled text for Canva designs: the shop sets the style, customers only type ----------
+const qf=f=>`"${String(f).replace(/"/g,'')}"`;
+const fontFam=(f,fb)=>FONTS[f]||(f||fb?[f,fb].filter(Boolean).map(qf).join(',')+',"Be Vietnam Pro",sans-serif':DF);
+const fontsDone={};
+async function ensureFont(name,up,wt){
+  if(!name||FONTS[name]||fontsDone[name])return;fontsDone[name]=1;
+  try{
+    if(up&&up[name]){const ff=new FontFace(name,`url(${up[name]})`);await ff.load();document.fonts.add(ff);return}
+    for(const q of['',':wght@700',':wght@800',':ital,wght@1,400;1,700',...(wt&&![400,700,800].includes(+wt)?[`:wght@${wt}`]:[])]){const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g,'+')}${q}&display=swap`;document.head.append(l)}
+    await new Promise(r=>setTimeout(r,400));await Promise.race([Promise.all([document.fonts.load(`400 20px "${name}"`),document.fonts.load(`700 20px "${name}"`)]),new Promise(r=>setTimeout(r,4000))]);
+  }catch(e){fontsDone[name]=0}
+}
+function drawTx(x,tx,str,cx,cy,maxW){
+  if(!str)return 0;
+  let size=+tx.size||6;const fam=fontFam(tx.font,tx.fb),wt=tx.wt||700,ls=(+tx.ls||0)*size/20,curve=(+tx.curve||0)*Math.PI/180;
+  const set=()=>{x.font=`${tx.it?'italic ':''}${wt} ${size}px ${fam}`};set();
+  const ch=[...str];let ws=ch.map(c=>x.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0)+ls*(ch.length-1);
+  if(!curve&&tot>maxW){const f=maxW/tot;size*=f;set();ws=ch.map(c=>x.measureText(c).width);tot=ws.reduce((a,b)=>a+b,0)+ls*(ch.length-1)}
+  let cols=String(tx.colors||'').split(/[\s,;]+/).filter(c=>/^#[0-9a-f]{3,8}$/i.test(c));if(!cols.length)cols=[tx.color||'#3a3550'];
+  const sw=+tx.sw||0;
+  // where each letter goes
+  const pos=[];let acc=0,ci=0;
+  if(!curve)ch.forEach((c,i)=>{pos.push([cx-tot/2+acc+ws[i]/2,cy,0]);acc+=ws[i]+ls});
+  else{const up=curve>0,r=tot/Math.abs(curve),oy=up?cy+r:cy-r,t0=up?-Math.PI/2-Math.abs(curve)/2:Math.PI/2+Math.abs(curve)/2;
+    ch.forEach((c,i)=>{const a=t0+(up?1:-1)*(acc+ws[i]/2)/r;pos.push([cx+r*Math.cos(a),oy+r*Math.sin(a),up?a+Math.PI/2:a-Math.PI/2]);acc+=ws[i]+ls})}
+  x.save();x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  for(const pass of[0,1]){
+    ci=0;let wi=0,prevSp=true;
+    ch.forEach((c,i)=>{
+      const sp=!c.trim();if(!sp&&prevSp&&i)wi++;prevSp=sp;
+      const col=tx.cmode==='word'?cols[wi%cols.length]:c.trim()?cols[(ci++)%cols.length]:cols[0];
+      x.save();x.translate(pos[i][0],pos[i][1]);x.rotate(pos[i][2]);
+      if(pass===0){if(tx.sh){x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=size*.18;x.shadowOffsetY=size*.07}
+        if(sw>0){x.strokeStyle=tx.stroke||'#fff';x.lineWidth=sw*2;x.strokeText(c,0,0)}else if(tx.sh){x.fillStyle=col;x.fillText(c,0,0)}}
+      else{x.fillStyle=col;x.fillText(c,0,0)}
+      x.restore();
+    });
+  }
+  x.restore();return tot;
+}
+
 // ---------- Canva designs: a PNG with see-through (or green) photo areas, plus text boxes ----------
 const DZOV={};
 async function ovData(id){
   if(DZOV[id])return DZOV[id];
-  try{const v=localStorage.getItem('ghepanhDZ:'+id);if(v)return DZOV[id]=v}catch(e){}
-  if(sb&&online()){try{const{data}=await sb.from('settings').select('value').eq('key','dz:'+id).maybeSingle();if(data&&data.value&&data.value.img)return DZOV[id]=data.value.img}catch(e){}}
+  try{const v=localStorage.getItem('ghepanhDZ:'+id);if(v)return DZOV[id]=v[0]==='{'?JSON.parse(v):{img:v,fonts:{}}}catch(e){}
+  if(sb&&online()){try{const{data}=await sb.from('settings').select('value').eq('key','dz:'+id).maybeSingle();if(data&&data.value&&data.value.img)return DZOV[id]={img:data.value.img,fonts:data.value.fonts||{}}}catch(e){}}
   return null;
 }
 function imgFrom(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function loadDesign(x){
-  const src=await ovData(x.id);if(!src)return false;
-  const ov=await imgFrom(src),d=x.design,w=+d.w||200,h=+d.h||250;
+  const od=await ovData(x.id);if(!od)return false;
+  const ov=await imgFrom(od.img),d=x.design,w=+d.w||200,h=+d.h||250;
+  await Promise.all(d.texts.flatMap(tx=>[ensureFont(tx.font,od.fonts,tx.wt),ensureFont(tx.fb,od.fonts)]));
   DZ[x.id]={w,h,ov,slots:d.slots.map(s=>({x:s.x*w,y:s.y*h,w:s.w*w,h:s.h*h,round:s.round})),texts:d.texts.map(tx=>({...tx,x:tx.x*w,y:tx.y*h})),fields:d.texts.map(tx=>[tx.k,{vi:tx.label,en:tx.label,ko:tx.label},tx.def||''])};
   return true;
 }
@@ -1774,27 +1821,95 @@ function peDzDraw(){
     g.drawImage(im,0,0,c.width,c.height);
     g.textAlign='center';g.textBaseline='middle';
     pe.dz.slots.forEach((s2,i)=>{const cx=(s2.x+s2.w/2)*c.width,cy=(s2.y+s2.h/2)*c.height,r=Math.max(12,c.width/40);g.fillStyle='#c9507f';g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle='#fff';g.font=`700 ${r}px sans-serif`;g.fillText(i+1,cx,cy)});
-    const mmk=c.width/(+$('#peDw').value||200);
-    pe.dz.texts.forEach((tx,i)=>{g.font=`700 ${(+tx.size||6)*mmk}px ${FONTS[tx.font]||DF}`;g.fillStyle=tx.color||'#3a3550';g.fillText(tx.def||tx.label||'…',tx.x*c.width,tx.y*c.height);
+    const wmm=+$('#peDw').value||200,hmm=+$('#peDh').value||250,mmk=c.width/wmm;
+    pe.dz.texts.forEach((tx,i)=>{g.save();g.scale(mmk,c.height/hmm);drawTx(g,tx,tx.def||tx.label||'…',tx.x*wmm,tx.y*hmm,wmm*.9);g.restore();
       if(i===pePlace){g.strokeStyle='#c9507f';g.setLineDash([6,4]);g.strokeRect(tx.x*c.width-60,tx.y*c.height-20,120,40);g.setLineDash([])}});
   });
   $('#peDzMsg').textContent=pe.dz.slots.length?t('cv_found',pe.dz.slots.length):t('cv_none');
   $('#peSl').innerHTML=pe.dz.slots.map((_,i)=>`<span class="chip">${esc(t('cv_slot',i+1))}<button data-sl="${i}" aria-label="×">×</button></span>`).join('');
   renderPeTx();
 }
-function renderPeTx(){
-  const fo=Object.keys(FONTS);
-  $('#peTx').innerHTML=pe.dz.texts.map((tx,i)=>`<div class="txr" data-tx="${i}">
+let renderPeTx=function(){
+  const fv=f=>FONTS[f]?t('f_'+f):f||'';
+  $('#peTx').innerHTML=(pe.dz.texts.length?`<p class="note">${esc(t('cv_fonthint'))}</p>`:'')+pe.dz.texts.map((tx,i)=>`<div class="txr" data-tx="${i}">
     <label>${esc(t('cv_label'))}<input type="text" data-tk="label" value="${esc(tx.label)}"></label>
     <label>${esc(t('cv_def'))}<input type="text" data-tk="def" value="${esc(tx.def||'')}"></label>
-    <label>${esc(t('cv_size'))}<input type="number" data-tk="size" min="2" max="60" step="0.5" value="${+tx.size||6}"></label>
+    <label style="grid-column:span 2">${esc(t('cv_font'))}<input type="text" data-tk="font" list="gfonts" value="${esc(fv(tx.font))}"></label>
+    <button data-ta="upfont">${esc(t('cv_upfont'))}</button>
+    <label>${esc(t('cv_size'))}<input type="number" data-tk="size" min="2" max="80" step="0.5" value="${+tx.size||6}"></label>
+    <label>${esc(t('cv_wt'))}<select data-tk="wt">${[400,700,800].map(w=>`<option value="${w}"${+(tx.wt||700)===w?' selected':''}>${w}</option>`).join('')}</select></label>
+    <label class="ck"><input type="checkbox" data-tk="it"${tx.it?' checked':''}>${esc(t('cv_it'))}</label>
     <label>${esc(t('cv_color'))}<input type="color" data-tk="color" value="${esc(tx.color||'#3a3550')}"></label>
-    <label>${esc(t('cv_font'))}<select data-tk="font">${fo.map(f=>`<option value="${f}"${tx.font===f?' selected':''}>${esc(t('f_'+f))}</option>`).join('')}</select></label>
+    <label style="grid-column:span 2">${esc(t('cv_multi'))}<input type="text" data-tk="colors" placeholder="#ef86b0 #b08ae6 #83b2ef" value="${esc(tx.colors||'')}"></label>
+    <label>${esc(t('cv_stroke'))}<input type="color" data-tk="stroke" value="${esc(tx.stroke||'#ffffff')}"></label>
+    <label>${esc(t('cv_sw'))}<input type="number" data-tk="sw" min="0" max="5" step="0.1" value="${+tx.sw||0}"></label>
+    <label class="ck"><input type="checkbox" data-tk="sh"${tx.sh?' checked':''}>${esc(t('cv_shadow'))}</label>
+    <label>${esc(t('cv_curve'))}<input type="number" data-tk="curve" min="-300" max="300" step="5" value="${+tx.curve||0}"></label>
+    <label>${esc(t('cv_ls'))}<input type="number" data-tk="ls" min="-5" max="20" step="0.5" value="${+tx.ls||0}"></label>
     <button data-ta="place" class="${pePlace===i?'on':''}">${esc(pePlace===i?t('cv_placing'):t('cv_place'))}</button><button data-ta="del" class="del">×</button></div>`).join('');
-}
+};
 $('#peCvB').onclick=()=>$('#peCvF').click();
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error(src));document.head.append(sc)})}
+const b64=u8=>{let s2='';for(let i=0;i<u8.length;i+=32768)s2+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s2)};
+// "ABCDEF+DancingScript-Bold" -> {fam:"Dancing Script", wt:700, it:false}
+function pdfFontName(raw){
+  let n=String(raw||'').replace(/^[A-Z]{6}\+/,'');const parts=n.split(/[-,]/),st=(parts.slice(1).join('')||'').toLowerCase();
+  let fam=parts[0].replace(/(MT|PS|Std|Pro)$/,'').replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/([0-9])([A-Za-z])/g,'$1 $2').trim();
+  if(/^Baloo\s?2/i.test(fam))fam='Baloo 2';
+  const wt=/black|heavy/.test(st)?900:/extrabold|ultrabold/.test(st)?800:/semibold|demibold/.test(st)?600:/bold/.test(st)?700:/medium/.test(st)?500:/light/.test(st)?300:/thin/.test(st)?200:400;
+  return{fam,wt,it:/italic|oblique/.test(st)};
+}
+async function importPdf(f){
+  $('#peDzMsg').textContent=t('cv_reading');
+  await loadScript('pdf/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='pdf/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),fontExtraProperties:true}).promise,page=await doc.getPage(1);
+  const v1=page.getViewport({scale:1}),wmm=Math.round(v1.width*25.4/72),hmm=Math.round(v1.height*25.4/72);
+  const sc=Math.min(2000/v1.width,2000/v1.height),vp=page.getViewport({scale:sc});
+  const mk=()=>{const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);return c};
+  const full=mk(),bg=mk(),fx=full.getContext('2d'),bx=bg.getContext('2d');
+  await page.render({canvasContext:fx,viewport:vp}).promise;
+  bx.fillText=()=>{};bx.strokeText=()=>{};
+  await page.render({canvasContext:bx,viewport:vp}).promise;
+  // text lines
+  const tc=await page.getTextContent(),it=[];
+  for(const o of tc.items){if(!o.str||!o.str.trim())continue;
+    const m=pdfjsLib.Util.transform(vp.transform,o.transform),fs=Math.hypot(m[2],m[3]),w=o.width*sc;
+    let fk=o.fontName;try{const fo=page.commonObjs.get(o.fontName);if(fo&&fo.name)fk=fo.name.replace(/^[A-Z]{6}\+/,'')}catch(e){}
+    it.push({s:o.str,f:o.fontName,fk,x0:m[4],x1:m[4]+w,base:m[5],fs});}
+  it.sort((a,b)=>(Math.abs(a.base-b.base)<a.fs*.3?0:a.base-b.base)||a.x0-b.x0);
+  const lines=[];
+  for(const o of it){const L2=lines.at(-1);
+    if(L2&&L2.fk===o.fk&&Math.abs(L2.fs-o.fs)<o.fs*.1&&Math.abs(L2.base-o.base)<o.fs*.3&&o.x0-L2.x1<o.fs*1.2){const gap=o.x0-L2.x1;L2.s+=(gap>o.fs*.15&&!/\s$/.test(L2.s)&&!/^\s/.test(o.s)?' ':'')+o.s;L2.x1=o.x1;L2.parts.push(o)}
+    else lines.push({...o,parts:[o]})}
+  // colour of each part = average of the pixels the text changed
+  const fd=fx.getImageData(0,0,full.width,full.height).data,bd=bx.getImageData(0,0,bg.width,bg.height).data,W=full.width;
+  const colorOf=o=>{let r=0,g=0,b=0,n=0;const y0=Math.max(0,Math.floor(o.base-o.fs*.9)),y1=Math.min(full.height-1,Math.ceil(o.base+o.fs*.25)),x0=Math.max(0,Math.floor(o.x0)),x1=Math.min(W-1,Math.ceil(o.x1));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=(y*W+x)*4,dd=Math.abs(fd[i]-bd[i])+Math.abs(fd[i+1]-bd[i+1])+Math.abs(fd[i+2]-bd[i+2]);if(dd>150){r+=fd[i];g+=fd[i+1];b+=fd[i+2];n++}}
+    return n?'#'+[r,g,b].map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join(''):'#3a3550'};
+  pe.fonts=pe.fonts||{};const texts=[],loads=[];
+  for(const L2 of lines){
+    let fo=null;try{fo=page.commonObjs.get(L2.f)}catch(e){}
+    // colour per word: split the line's width by letter count
+    const str=L2.s,words=[...str.matchAll(/\S+/g)],len=str.length||1,span=L2.x1-L2.x0;
+    const wcols=words.map(m=>colorOf({...L2,x0:L2.x0+span*m.index/len,x1:L2.x0+span*(m.index+m[0].length)/len}));
+    const nm=pdfFontName(fo&&fo.name),cols=[...new Set(wcols)].filter(Boolean);
+    let fb='';if(fo&&fo.data&&fo.data.length){fb='pdf '+(fo.name||L2.f).replace(/[^\w]/g,'');if(!pe.fonts[fb]){pe.fonts[fb]=`data:font/otf;base64,${b64(fo.data)}`;fontsDone[fb]=0}}
+    const tx={k:'t'+Math.random().toString(36).slice(2,8),label:L2.s.trim().slice(0,30),def:L2.s.trim(),size:Math.round(L2.fs/vp.width*wmm*10)/10,color:cols[0],font:nm.fam,fb,wt:nm.wt,it:nm.it,
+      x:Math.round((L2.x0+L2.x1)/2/vp.width*1000)/1000,y:Math.round((L2.base-L2.fs*.32)/vp.height*1000)/1000};
+    const near=(a,b)=>{const p2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p2(a),B=p2(b);return A.reduce((s2,v,i)=>s2+Math.abs(v-B[i]),0)<60};
+    tx.color=wcols[0]||tx.color;if(wcols.some(c=>!near(c,wcols[0]))){tx.colors=wcols.join(' ');tx.cmode='word'}
+    texts.push(tx);loads.push(ensureFont(tx.font,pe.fonts,tx.wt),ensureFont(fb,pe.fonts));
+  }
+  greenToClear(bg);
+  let u=bg.toDataURL('image/webp',.9);if(!u.startsWith('data:image/webp'))u=bg.toDataURL('image/png');
+  pe.ov=u;pe.dz.slots=findHoles(bg);pe.dz.texts=texts;
+  $('#peDw').value=wmm;$('#peDh').value=hmm;
+  const th=document.createElement('canvas'),tk=300/full.width;th.width=300;th.height=Math.round(full.height*tk);th.getContext('2d').drawImage(full,0,0,th.width,th.height);pe.thumb=th.toDataURL('image/jpeg',.8);
+  await Promise.all(loads);peDzDraw();toast(t('cv_pdfok',pe.dz.slots.length,texts.length));
+}
 $('#peCvF').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){try{await importPdf(f)}catch(err){toast(t('cv_pdffail',err.message||err));$('#peDzMsg').textContent=''}return}
   try{
     const im=await loadImg(f),k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);greenToClear(c);
@@ -1807,9 +1922,21 @@ $('#peCvF').onchange=async e=>{
 };
 $('#peDw').oninput=()=>{const c=$('#peDzCv');if(pe.ov&&c.width>10)$('#peDh').value=Math.round((+$('#peDw').value||0)*c.height/c.width);peDzDraw()};
 $('#peSl').onclick=e=>{const i=e.target.dataset.sl;if(i==null)return;pe.dz.slots.splice(+i,1);peDzDraw()};
-$('#peTxAdd').onclick=()=>{pe.dz.texts.push({k:'t'+Date.now().toString(36),label:t('cv_newtx'),def:'',size:8,color:'#3a3550',font:'round',x:.5,y:.1+.08*pe.dz.texts.length});pePlace=pe.dz.texts.length-1;peDzDraw()};
-$('#peTx').addEventListener('input',e=>{const k=e.target.dataset.tk;if(!k)return;const tx=pe.dz.texts[+e.target.closest('[data-tx]').dataset.tx];tx[k]=e.target.type==='number'?+e.target.value:e.target.value;peDzDraw()});
-$('#peTx').addEventListener('click',e=>{const a=e.target.dataset.ta;if(!a)return;const i=+e.target.closest('[data-tx]').dataset.tx;if(a==='del'){pe.dz.texts.splice(i,1);pePlace=-1}else pePlace=pePlace===i?-1:i;peDzDraw()});
+$('#peTxAdd').onclick=()=>{pe.dz.texts.push({k:'t'+Date.now().toString(36),label:t('cv_newtx'),def:'',size:8,color:'#3a3550',font:'Baloo 2',wt:700,x:.5,y:.1+.08*pe.dz.texts.length});pePlace=pe.dz.texts.length-1;peDzDraw()};
+let peFontFor=-1,peFontT=0;
+$('#peTx').addEventListener('input',e=>{const k=e.target.dataset.tk;if(!k)return;const tx=pe.dz.texts[+e.target.closest('[data-tx]').dataset.tx];
+  if(k==='font'){const v=e.target.value.trim(),bi=Object.keys(FONTS).find(f=>t('f_'+f)===v);tx.font=bi||v;clearTimeout(peFontT);peFontT=setTimeout(()=>ensureFont(tx.font,pe.fonts).then(peDzRedraw),500);return}
+  tx[k]=e.target.type==='checkbox'?e.target.checked:e.target.type==='number'?+e.target.value:e.target.value;peDzRedraw()});
+$('#peTx').addEventListener('change',e=>{if(e.target.type==='checkbox'){const tx=pe.dz.texts[+e.target.closest('[data-tx]').dataset.tx];tx[e.target.dataset.tk]=e.target.checked;peDzRedraw()}});
+// redraw the picture only, so typing in a box keeps its focus
+function peDzRedraw(){const keep=renderPeTx;renderPeTx=()=>{};try{peDzDraw()}finally{renderPeTx=keep}}
+$('#peFontF').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||peFontFor<0)return;
+  const name=f.name.replace(/\.[^.]+$/,'').replace(/[^\w \-]/g,' ').trim()||'Font';
+  const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+  pe.fonts[name]=url;fontsDone[name]=0;await ensureFont(name,pe.fonts);pe.dz.texts[peFontFor].font=name;peFontFor=-1;peDzDraw();toast(t('cv_fontok',name));
+};
+$('#peTx').addEventListener('click',e=>{const a=e.target.dataset.ta;if(!a)return;const i=+e.target.closest('[data-tx]').dataset.tx;if(a==='upfont'){peFontFor=i;$('#peFontF').click();return}if(a==='del'){pe.dz.texts.splice(i,1);pePlace=-1}else pePlace=pePlace===i?-1:i;peDzDraw()});
 $('#peDzCv').addEventListener('click',e=>{if(pePlace<0||!pe.ov)return;const r=e.currentTarget.getBoundingClientRect(),tx=pe.dz.texts[pePlace];tx.x=Math.round((e.clientX-r.left)/r.width*1000)/1000;tx.y=Math.round((e.clientY-r.top)/r.height*1000)/1000;pePlace=-1;peDzDraw()});
 
 // ---------- the shop's own products: a real product photo with a marked area for the customer photo ----------
@@ -1855,9 +1982,9 @@ function renderPList(){
   $('#pList').innerHTML=SP.length?SP.map(x=>`<div class="pli" data-id="${esc(x.id)}"><img src="${x.img||x.thumb}" alt=""><div><strong>${esc(x.name)}</strong><br><span class="note" style="margin:0">${esc(t('p_'+x.c))} · ${esc(money(+x.price||0))}</span></div><div class="r"><button data-pa="edit">${esc(t('pe_edit'))}</button><button class="del" data-pa="del">${esc(t('pe_del'))}</button></div></div>`).join(''):`<p class="note">${esc(t('pe_empty'))}</p>`;
 }
 function peForm(x){
-  pe={id:x?x.id:null,img:x?x.img||null:null,box:x&&x.box?[...x.box]:[.2,.2,.6,.6],ov:null,thumb:x?x.thumb:null,dz:x&&x.design?JSON.parse(JSON.stringify({slots:x.design.slots,texts:x.design.texts})):{slots:[],texts:[]}};pePlace=-1;
+  pe={id:x?x.id:null,img:x?x.img||null:null,box:x&&x.box?[...x.box]:[.2,.2,.6,.6],ov:null,fonts:{},thumb:x?x.thumb:null,dz:x&&x.design?JSON.parse(JSON.stringify({slots:x.design.slots,texts:x.design.texts})):{slots:[],texts:[]}};pePlace=-1;
   $('#peDw').value=x&&x.design?x.design.w:200;$('#peDh').value=x&&x.design?x.design.h:250;
-  if(x&&x.kind==='design')ovData(x.id).then(u=>{if(pe.id===x.id){pe.ov=u;peDzDraw()}});
+  if(x&&x.kind==='design')ovData(x.id).then(async od=>{if(od&&pe.id===x.id){pe.ov=od.img;pe.fonts={...(od.fonts||{})};await Promise.all(pe.dz.texts.flatMap(tx=>[ensureFont(tx.font,pe.fonts,tx.wt),ensureFont(tx.fb,pe.fonts)]));peDzDraw()}});
   $('#peC').innerHTML=Object.keys(PRODS).map(id=>`<option value="${id}">${esc(t('p_'+id))}</option>`).join('');
   $('#peS').innerHTML=opts(SIZES,sizeLabel,x?x.size:'100x150');
   $('#peC').value=x?x.c:(PRODS[tplCat]?tplCat:'frameN');$('#peN').value=x?x.name:'';$('#peP').value=x?x.price:'';$('#peQ').value=x?x.per:1;
@@ -1886,10 +2013,11 @@ $('#peSave').onclick=e=>busy(e.currentTarget,async()=>{
     if(!name||!pe.ov||!pe.dz.slots.length){toast(t('cv_need'));return}
     const w=+$('#peDw').value||200,h=+$('#peDh').value||250;
     const x={id:pe.id||'dz'+Date.now().toString(36),kind:'design',c:$('#peC').value,name,price:+$('#peP').value||0,per:1,size:'custom',cw:w,ch:h,img:pe.img,thumb:pe.thumb,design:{w,h,slots:pe.dz.slots,texts:pe.dz.texts}};
-    DZOV[x.id]=pe.ov;try{localStorage.setItem('ghepanhDZ:'+x.id,pe.ov)}catch(e){}
+    const used=Object.fromEntries(Object.entries(pe.fonts).filter(([n])=>pe.dz.texts.some(tx=>tx.font===n||tx.fb===n)));
+    DZOV[x.id]={img:pe.ov,fonts:used};try{localStorage.setItem('ghepanhDZ:'+x.id,JSON.stringify(DZOV[x.id]))}catch(e){}
     const i=SP.findIndex(o=>o.id===x.id);if(i>=0)SP[i]=x;else SP.push(x);delete DZ[x.id];
     let ok=await pushProducts();
-    if(ok){const{error}=await sb.from('settings').upsert({key:'dz:'+x.id,value:{img:pe.ov},updated_at:new Date().toISOString()});if(error)throw error}
+    if(ok){const{error}=await sb.from('settings').upsert({key:'dz:'+x.id,value:{img:pe.ov,fonts:used},updated_at:new Date().toISOString()});if(error)throw error}
     toast(t(ok?'pe_saved':'pe_local'));renderPList();peForm(null);tplCat='shop';renderTpls();schedule();return;
   }
   if(!name||!pe.img){toast(t('pe_need'));return}

@@ -31,6 +31,9 @@ button.blu{background:var(--blue);border-color:var(--blue);color:#fff}
 button:disabled{opacity:.5;cursor:default}
 .drop{border:2px dashed #e3c6d6;border-radius:14px;padding:16px;text-align:center;color:var(--mut);background:#fffafd}
 .drop.over{border-color:var(--pink);background:var(--pinkS)}
+.grp{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:12px;background:#fffbfd}.grp.over{border-color:var(--pink);background:var(--pinkS)}
+.grp .gh{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center}.grp .dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:700}
+.grp .gq{margin-top:8px;font-size:14px}.grp .gadd{width:100%;margin-top:8px;border-style:dashed;color:var(--pinkD)}.grp .cus{margin-top:6px}
 .ph{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .ph:last-child{border-bottom:0}
 .ph img{width:54px;height:54px;object-fit:cover;border-radius:10px;background:#f3eef5;cursor:pointer}
@@ -128,8 +131,7 @@ body.inpart #start{display:none}body.inpart #partBar{display:flex}body:not(.inpa
 
   <section class="card">
     <h2><b>2</b><span data-i="s_photos">Ảnh và cỡ in</span></h2>
-    <div class="onlyPrint"><div class="drop" id="drop"><p style="margin:0 0 8px" data-i="drop">Kéo ảnh vào đây, hoặc</p><button class="b pri" id="bAdd" data-i="add">＋ Chọn ảnh</button><input type="file" id="file" accept="image/*" multiple hidden></div>
-    <div class="row" style="margin-top:10px"><div style="flex:1;min-width:150px"><label for="defSize" data-i="def_size">Cỡ cho ảnh mới</label><select id="defSize"></select></div><button class="b" id="bAll" style="margin-top:22px" data-i="all_size">Áp cỡ này cho tất cả</button></div></div>
+    <div class="onlyPrint"><label data-i="n_sizes">Bao nhiêu cỡ ảnh?</label><div class="seg" id="nSizes"></div><div id="groups"></div><p class="note" data-i="drop2">Mẹo: trên máy tính có thể kéo ảnh thả thẳng vào ô cỡ.</p><input type="file" id="file" accept="image/*" multiple hidden></div>
     <div id="list"></div>
   </section>
 
@@ -179,7 +181,7 @@ body.inpart #start{display:none}body.inpart #partBar{display:flex}body:not(.inpa
 'use strict';
 const $=s=>document.querySelector(s);
 const T={
-vi:{tab1n:'In ảnh thường',tab2n:'Mẫu thiết kế',tab3n:'Móc khoá',tab4n:'Chibi',tab5n:'Chibi lắc',d1:'Chọn cỡ ảnh, số ảnh, xếp lên giấy và in',d2:'Ghép ảnh vào mẫu, cỡ khung 4×6 đến A4',d3:'Đang làm',d4:'Đang làm',d5:'Đang làm',back:'← Màn hình chính',tab1:'📸 In ảnh thường',tab2:'🖼 Mẫu thiết kế',tab3:'🔑 Móc khoá',tab4:'🧸 Chibi',tab5:'🎎 Chibi lắc',soon_t:'Phần này đang làm',soon:'Tôi đang làm phần này, xong sẽ báo bạn. Trong lúc chờ, bạn dùng phần In ảnh thường và Mẫu thiết kế.',dz_t:'Mẫu thiết kế',t_add:'＋ Thêm mẫu (chọn nhiều file)',t_hint:'Mẫu là file PNG từ Canva: chỗ để ảnh là vùng trong suốt hoặc tô màu xanh lá. Mẫu được lưu trên máy này.',t_none:'Chưa có mẫu nào. Bấm Thêm mẫu.',t_noh:'{0}: không thấy ô ảnh (vùng trong suốt hoặc xanh lá), mẫu sẽ được in nguyên ảnh.',t_del:'Xoá mẫu {0}?',fsize:'Cỡ khung',f_warn:'Mẫu này vừa nhất với cỡ {0} (⭐). Cỡ đang chọn sẽ có viền trắng.',dz_tip:'Bấm vào ô để chọn ảnh, kéo để căn ảnh.',dz_many:'Thêm nhiều ảnh',dz_chg:'Đổi ảnh ô này',dz_rm:'Bỏ ảnh ô này',dz_addp:'➕ Thêm vào bản in',dz_added:'Đã thêm vào bản in: {0}',dz_miss:'Còn {0} ô chưa có ảnh. Bấm lại để vẫn thêm.',g_frame:'Cỡ khung',title:'In ảnh',sub:'Xếp ảnh lên giấy cho máy Epson L8050',s_paper:'Giấy in',paper:'Khổ giấy',media:'Loại giấy',orient:'Hướng giấy',o_auto:'Tự chọn',o_p:'Dọc',o_l:'Ngang',
+vi:{n_sizes:'Bao nhiêu cỡ ảnh?',drop2:'Mẹo: trên máy tính có thể kéo ảnh thả thẳng vào ô cỡ.',size_n:'Cỡ {0}',per_photo:'Số tấm mỗi ảnh',g_total:'{0} ảnh · {1} tấm',g_add:'＋ Thêm ảnh vào cỡ này',tab1n:'In ảnh thường',tab2n:'Mẫu thiết kế',tab3n:'Móc khoá',tab4n:'Chibi',tab5n:'Chibi lắc',d1:'Chọn cỡ ảnh, số ảnh, xếp lên giấy và in',d2:'Ghép ảnh vào mẫu, cỡ khung 4×6 đến A4',d3:'Đang làm',d4:'Đang làm',d5:'Đang làm',back:'← Màn hình chính',tab1:'📸 In ảnh thường',tab2:'🖼 Mẫu thiết kế',tab3:'🔑 Móc khoá',tab4:'🧸 Chibi',tab5:'🎎 Chibi lắc',soon_t:'Phần này đang làm',soon:'Tôi đang làm phần này, xong sẽ báo bạn. Trong lúc chờ, bạn dùng phần In ảnh thường và Mẫu thiết kế.',dz_t:'Mẫu thiết kế',t_add:'＋ Thêm mẫu (chọn nhiều file)',t_hint:'Mẫu là file PNG từ Canva: chỗ để ảnh là vùng trong suốt hoặc tô màu xanh lá. Mẫu được lưu trên máy này.',t_none:'Chưa có mẫu nào. Bấm Thêm mẫu.',t_noh:'{0}: không thấy ô ảnh (vùng trong suốt hoặc xanh lá), mẫu sẽ được in nguyên ảnh.',t_del:'Xoá mẫu {0}?',fsize:'Cỡ khung',f_warn:'Mẫu này vừa nhất với cỡ {0} (⭐). Cỡ đang chọn sẽ có viền trắng.',dz_tip:'Bấm vào ô để chọn ảnh, kéo để căn ảnh.',dz_many:'Thêm nhiều ảnh',dz_chg:'Đổi ảnh ô này',dz_rm:'Bỏ ảnh ô này',dz_addp:'➕ Thêm vào bản in',dz_added:'Đã thêm vào bản in: {0}',dz_miss:'Còn {0} ô chưa có ảnh. Bấm lại để vẫn thêm.',g_frame:'Cỡ khung',title:'In ảnh',sub:'Xếp ảnh lên giấy cho máy Epson L8050',s_paper:'Giấy in',paper:'Khổ giấy',media:'Loại giấy',orient:'Hướng giấy',o_auto:'Tự chọn',o_p:'Dọc',o_l:'Ngang',
  s_photos:'Ảnh và cỡ in',drop:'Kéo ảnh vào đây, hoặc',add:'＋ Chọn ảnh',def_size:'Cỡ cho ảnh mới',all_size:'Áp cỡ này cho tất cả',
  s_cut:'Viền và đường cắt',m_margin:'Có lề',m_full:'Tràn viền',margin:'Lề giấy (mm)',gap:'Khe giữa ảnh (mm)',border:'Viền trắng (mm)',marks:'Dấu cắt ở mép ngoài',
  n_margin:'Ảnh xếp sát nhau theo hàng để cắt thẳng một đường. Dấu cắt nằm ở lề giấy.',n_full:'Ảnh phủ kín tờ giấy, không lề, không khe. Trong cài đặt máy in chọn "Không viền" (Borderless).',
@@ -192,7 +194,7 @@ vi:{tab1n:'In ảnh thường',tab2n:'Mẫu thiết kế',tab3n:'Móc khoá',tab
  bg_load:'Đang tách nền, lần đầu mất vài giây…',bg_fail:'Không tách nền được ảnh này.',too_big:'Ảnh {0} lớn hơn khổ giấy, chọn giấy lớn hơn hoặc cỡ nhỏ hơn.',
  making:'Đang chuẩn bị bản in…',pdf_ok:'Đã tải file PDF.',no_photo:'Chưa có ảnh để in.',
  g_photo:'Ảnh thường',g_id:'Ảnh thẻ Hàn Quốc',glossy:'Bóng (Glossy)',matte:'Mờ / lụa (Matte)'},
-en:{tab1n:'Photo printing',tab2n:'Design templates',tab3n:'Keychains',tab4n:'Chibi',tab5n:'Chibi bobblehead',d1:'Pick sizes and copies, lay out and print',d2:'Put photos into templates, frames 4×6 to A4',d3:'Coming soon',d4:'Coming soon',d5:'Coming soon',back:'← Home',tab1:'📸 Photo printing',tab2:'🖼 Design templates',tab3:'🔑 Keychains',tab4:'🧸 Chibi',tab5:'🎎 Chibi bobblehead',soon_t:'Coming soon',soon:'This part is being built. Meanwhile, use Photo printing and Design templates.',dz_t:'Design templates',t_add:'＋ Add templates (pick many files)',t_hint:'A template is a PNG from Canva: photo spots are transparent or filled green. Templates are kept on this device.',t_none:'No templates yet. Tap Add templates.',t_noh:'{0}: no photo spots found (transparent or green); it will print as is.',t_del:'Delete template {0}?',fsize:'Frame size',f_warn:'This template fits {0} best (⭐). The size you picked will have a white border.',dz_tip:'Tap a spot to pick a photo, drag to position it.',dz_many:'Add many photos',dz_chg:'Change this photo',dz_rm:'Remove this photo',dz_addp:'➕ Add to print',dz_added:'Added to print: {0}',dz_miss:'{0} spots have no photo. Tap again to add anyway.',g_frame:'Frame sizes',title:'Photo printing',sub:'Lay photos out on paper for the Epson L8050',s_paper:'Paper',paper:'Paper size',media:'Paper type',orient:'Orientation',o_auto:'Auto',o_p:'Portrait',o_l:'Landscape',
+en:{n_sizes:'How many photo sizes?',drop2:'Tip: on a computer you can drop photos straight onto a size box.',size_n:'Size {0}',per_photo:'Copies of each photo',g_total:'{0} photos · {1} prints',g_add:'＋ Add photos to this size',tab1n:'Photo printing',tab2n:'Design templates',tab3n:'Keychains',tab4n:'Chibi',tab5n:'Chibi bobblehead',d1:'Pick sizes and copies, lay out and print',d2:'Put photos into templates, frames 4×6 to A4',d3:'Coming soon',d4:'Coming soon',d5:'Coming soon',back:'← Home',tab1:'📸 Photo printing',tab2:'🖼 Design templates',tab3:'🔑 Keychains',tab4:'🧸 Chibi',tab5:'🎎 Chibi bobblehead',soon_t:'Coming soon',soon:'This part is being built. Meanwhile, use Photo printing and Design templates.',dz_t:'Design templates',t_add:'＋ Add templates (pick many files)',t_hint:'A template is a PNG from Canva: photo spots are transparent or filled green. Templates are kept on this device.',t_none:'No templates yet. Tap Add templates.',t_noh:'{0}: no photo spots found (transparent or green); it will print as is.',t_del:'Delete template {0}?',fsize:'Frame size',f_warn:'This template fits {0} best (⭐). The size you picked will have a white border.',dz_tip:'Tap a spot to pick a photo, drag to position it.',dz_many:'Add many photos',dz_chg:'Change this photo',dz_rm:'Remove this photo',dz_addp:'➕ Add to print',dz_added:'Added to print: {0}',dz_miss:'{0} spots have no photo. Tap again to add anyway.',g_frame:'Frame sizes',title:'Photo printing',sub:'Lay photos out on paper for the Epson L8050',s_paper:'Paper',paper:'Paper size',media:'Paper type',orient:'Orientation',o_auto:'Auto',o_p:'Portrait',o_l:'Landscape',
  s_photos:'Photos and sizes',drop:'Drop photos here, or',add:'＋ Choose photos',def_size:'Size for new photos',all_size:'Use this size for all',
  s_cut:'Borders and cutting',m_margin:'With margins',m_full:'Borderless',margin:'Page margin (mm)',gap:'Gap between photos (mm)',border:'White border (mm)',marks:'Cut marks on the outer edge',
  n_margin:'Photos are packed in rows so each cut is one straight line. Cut marks sit in the page margin.',n_full:'Photos cover the whole sheet with no margin or gap. In the printer settings, pick Borderless.',
@@ -205,7 +207,7 @@ en:{tab1n:'Photo printing',tab2n:'Design templates',tab3n:'Keychains',tab4n:'Chi
  bg_load:'Removing the background; the first time takes a few seconds…',bg_fail:'Could not remove the background of this photo.',too_big:'Photo {0} is larger than the paper. Pick bigger paper or a smaller size.',
  making:'Preparing the print…',pdf_ok:'PDF downloaded.',no_photo:'No photos to print yet.',
  g_photo:'Photos',g_id:'Korean ID photos',glossy:'Glossy',matte:'Matte / lustre'},
-ko:{tab1n:'사진 인화',tab2n:'디자인 템플릿',tab3n:'키링',tab4n:'치비',tab5n:'흔들 치비',d1:'크기와 매수를 골라 배치하고 인쇄',d2:'템플릿에 사진 넣기, 4×6부터 A4까지',d3:'준비 중',d4:'준비 중',d5:'준비 중',back:'← 처음 화면',tab1:'📸 사진 인화',tab2:'🖼 디자인 템플릿',tab3:'🔑 키링',tab4:'🧸 치비',tab5:'🎎 흔들 치비',soon_t:'준비 중',soon:'이 기능은 만드는 중입니다. 그동안 사진 인화와 디자인 템플릿을 사용하세요.',dz_t:'디자인 템플릿',t_add:'＋ 템플릿 추가 (여러 파일 선택)',t_hint:'템플릿은 Canva PNG 파일입니다. 사진 자리는 투명하거나 초록색으로 칠한 부분입니다. 템플릿은 이 기기에 저장됩니다.',t_none:'템플릿이 없습니다. 템플릿 추가를 누르세요.',t_noh:'{0}: 사진 자리(투명 또는 초록)를 찾지 못해 그대로 인쇄합니다.',t_del:'템플릿 {0}을(를) 삭제할까요?',fsize:'액자 크기',f_warn:'이 템플릿은 {0}에 가장 잘 맞습니다(⭐). 고른 크기에서는 흰 여백이 생깁니다.',dz_tip:'칸을 눌러 사진을 고르고, 끌어서 위치를 맞추세요.',dz_many:'사진 여러 장 추가',dz_chg:'이 칸 사진 변경',dz_rm:'이 칸 사진 빼기',dz_addp:'➕ 인쇄에 추가',dz_added:'인쇄에 추가했습니다: {0}',dz_miss:'사진이 없는 칸이 {0}개 있습니다. 그래도 추가하려면 다시 누르세요.',g_frame:'액자 크기',title:'사진 인화',sub:'Epson L8050용 사진 배치',s_paper:'용지',paper:'용지 크기',media:'용지 종류',orient:'방향',o_auto:'자동',o_p:'세로',o_l:'가로',
+ko:{n_sizes:'사진 크기가 몇 가지인가요?',drop2:'팁: 컴퓨터에서는 사진을 크기 칸에 바로 끌어 놓을 수 있습니다.',size_n:'크기 {0}',per_photo:'사진당 매수',g_total:'사진 {0}장 · {1}매',g_add:'＋ 이 크기에 사진 추가',tab1n:'사진 인화',tab2n:'디자인 템플릿',tab3n:'키링',tab4n:'치비',tab5n:'흔들 치비',d1:'크기와 매수를 골라 배치하고 인쇄',d2:'템플릿에 사진 넣기, 4×6부터 A4까지',d3:'준비 중',d4:'준비 중',d5:'준비 중',back:'← 처음 화면',tab1:'📸 사진 인화',tab2:'🖼 디자인 템플릿',tab3:'🔑 키링',tab4:'🧸 치비',tab5:'🎎 흔들 치비',soon_t:'준비 중',soon:'이 기능은 만드는 중입니다. 그동안 사진 인화와 디자인 템플릿을 사용하세요.',dz_t:'디자인 템플릿',t_add:'＋ 템플릿 추가 (여러 파일 선택)',t_hint:'템플릿은 Canva PNG 파일입니다. 사진 자리는 투명하거나 초록색으로 칠한 부분입니다. 템플릿은 이 기기에 저장됩니다.',t_none:'템플릿이 없습니다. 템플릿 추가를 누르세요.',t_noh:'{0}: 사진 자리(투명 또는 초록)를 찾지 못해 그대로 인쇄합니다.',t_del:'템플릿 {0}을(를) 삭제할까요?',fsize:'액자 크기',f_warn:'이 템플릿은 {0}에 가장 잘 맞습니다(⭐). 고른 크기에서는 흰 여백이 생깁니다.',dz_tip:'칸을 눌러 사진을 고르고, 끌어서 위치를 맞추세요.',dz_many:'사진 여러 장 추가',dz_chg:'이 칸 사진 변경',dz_rm:'이 칸 사진 빼기',dz_addp:'➕ 인쇄에 추가',dz_added:'인쇄에 추가했습니다: {0}',dz_miss:'사진이 없는 칸이 {0}개 있습니다. 그래도 추가하려면 다시 누르세요.',g_frame:'액자 크기',title:'사진 인화',sub:'Epson L8050용 사진 배치',s_paper:'용지',paper:'용지 크기',media:'용지 종류',orient:'방향',o_auto:'자동',o_p:'세로',o_l:'가로',
  s_photos:'사진과 크기',drop:'여기에 사진을 끌어 놓거나',add:'＋ 사진 선택',def_size:'새 사진 크기',all_size:'모든 사진에 적용',
  s_cut:'여백과 재단',m_margin:'여백 있음',m_full:'무테 (꽉 차게)',margin:'용지 여백 (mm)',gap:'사진 간격 (mm)',border:'흰 테두리 (mm)',marks:'바깥 여백에 재단 표시',
  n_margin:'사진을 줄 단위로 배치해 한 번에 곧게 자를 수 있습니다. 재단 표시는 용지 여백에 있습니다.',n_full:'여백과 간격 없이 용지를 꽉 채웁니다. 프린터 설정에서 "테두리 없음"을 선택하세요.',
@@ -241,11 +243,10 @@ const sizeLabel=s=>s[0]==='custom'?t('custom'):s[4];
 let photos=[],uid=0;
 function loadImage(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
 function scaled(im,max){const k=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.naturalWidth||im.width)*k));c.height=Math.max(1,Math.round((im.naturalHeight||im.height)*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
-async function addFiles(files){
+async function addFiles(files,gid){const g=GROUPS.find(x=>x.id===gid)||GROUPS[0];
   for(const f of files){if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|gif|bmp)$/i.test(f.name))continue;
     try{const im=await loadImage(f),src=scaled(im,1600);URL.revokeObjectURL(im.src);
-      const s=sizeOf(S.defSize)||sizeOf('102x152'),land=src.width>src.height*1.02&&s[3]!=='id';
-      photos.push({id:++uid,file:f,name:f.name,src,thumb:scaled(src,160).toDataURL('image/jpeg',.8),size:s[0],cw:100,ch:150,land,qty:1,zoom:1,ox:0,oy:0,br:100,ct:100,sat:100,warm:0,tone:'none',bg:false,bgc:'#ffffff',mask:null,prev:null});
+      const p={id:++uid,file:f,name:f.name,src,thumb:scaled(src,160).toDataURL('image/jpeg',.8),size:g.size,cw:g.cw,ch:g.ch,land:false,qty:g.qty,zoom:1,ox:0,oy:0,br:100,ct:100,sat:100,warm:0,tone:'none',bg:false,bgc:'#ffffff',mask:null,prev:null};applyG(p,g);photos.push(p);
     }catch(e){toast('✕ '+f.name)}}
   renderList();layout();
 }
@@ -377,22 +378,44 @@ function renderPages(){
 function sizeOptions(sel){const grp=(g,lab)=>`<optgroup label="${esc(lab)}">`+SIZES.filter(s=>s[3]===g).map(s=>`<option value="${s[0]}"${s[0]===sel?' selected':''}>${esc(sizeLabel(s))}</option>`).join('')+'</optgroup>';
   return grp('p',t('g_photo'))+grp('id',t('g_id'))+grp('f',t('g_frame'))+`<option value="custom"${sel==='custom'?' selected':''}>${esc(t('custom'))}</option>`}
 function renderList(){
-  $('#list').innerHTML=photos.map(p=>`<div class="ph" data-id="${p.id}"><img src="${p.thumb}" alt="" data-a="edit" title="${esc(t('edit'))}">
-   <div><div class="nm">${esc(p.name)}</div><div class="ctl"><select data-k="size" aria-label="size">${sizeOptions(p.size)}</select><span class="qty"><button data-a="minus" aria-label="−">−</button><span>${p.qty}</span><button data-a="plus" aria-label="+">+</button></span>
-   ${p.size==='custom'?`<div class="cus"><input type="number" min="10" max="297" data-k="cw" value="${p.cw}" aria-label="${esc(t('w'))}" placeholder="${esc(t('w'))}"><input type="number" min="10" max="297" data-k="ch" value="${p.ch}" aria-label="${esc(t('h'))}" placeholder="${esc(t('h'))}"></div>`:''}</div></div>
-   <div class="acts"><button data-a="edit" title="${esc(t('edit'))}" aria-label="${esc(t('edit'))}">✏️</button><button data-a="del" title="${esc(t('del'))}" aria-label="${esc(t('del'))}">🗑</button></div></div>`).join('');
+  if(curTab==='print'){renderGroups();$('#list').innerHTML='';return}
+  $('#list').innerHTML=photos.map(p=>photoRow(p,true)).join('');
 }
-$('#list').addEventListener('click',e=>{const a=e.target.dataset.a,row=e.target.closest('.ph');if(!a||!row)return;const p=photos.find(x=>x.id===+row.dataset.id);if(!p)return;
+function listClick(e){const a=e.target.dataset.a,row=e.target.closest('.ph');if(!a||!row)return;const p=photos.find(x=>x.id===+row.dataset.id);if(!p)return;
   if(a==='plus')p.qty=Math.min(200,p.qty+1);else if(a==='minus')p.qty=Math.max(1,p.qty-1);else if(a==='del')photos=photos.filter(x=>x!==p);else if(a==='edit'){openEd(p);return}
-  renderList();layout()});
+  renderList();layout()}
+$('#list').addEventListener('click',listClick);$('#groups').addEventListener('click',e=>{if(e.target.dataset.a)listClick(e)});
 $('#list').addEventListener('change',e=>{const k=e.target.dataset.k,row=e.target.closest('.ph');if(!k||!row)return;const p=photos.find(x=>x.id===+row.dataset.id);if(!p)return;
   if(k==='size'){p.size=e.target.value;const s=sizeOf(p.size);if(s[3]==='id')p.land=false;renderList()}else p[k]=Math.max(10,Math.min(297,+e.target.value||50));layout()});
-$('#bAdd').onclick=()=>$('#file').click();
-$('#file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
-const dr=$('#drop');['dragenter','dragover'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.add('over')}));['dragleave','drop'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.remove('over')}));
-dr.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
-document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(!dr.contains(e.target))addFiles([...e.dataTransfer.files])});
-$('#bAll').onclick=()=>{photos.forEach(p=>{p.size=S.defSize;if(sizeOf(p.size)[3]==='id')p.land=false;else p.land=p.src.width>p.src.height*1.02});renderList();layout()};
+let fileG=null;
+$('#file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f,fileG)};
+const GC=['#e8799f','#7fa6e6','#9b86d8','#5fb5a5','#e3a04f','#d36f6f'],GDEF=['102x152','89x127','60x90','127x178','35x45','30x40'];
+let GROUPS=[],gUid=0;
+const newG=i=>({id:++gUid,size:GDEF[i%6],cw:100,ch:150,qty:1});
+function applyG(p,g){p.gid=g.id;p.size=g.size;p.cw=g.cw;p.ch=g.ch;p.land=sizeOf(g.size)[3]==='id'?false:p.src.width>p.src.height*1.02}
+function setNG(n){while(GROUPS.length<n)GROUPS.push(newG(GROUPS.length));if(GROUPS.length>n){const keep=GROUPS[n-1];GROUPS.slice(n).forEach(g=>photos.forEach(p=>{if(p.gid===g.id)applyG(p,keep)}));GROUPS.length=n}renderList();layout()}
+GROUPS.push(newG(0));
+function photoRow(p,withSize){return`<div class="ph" data-id="${p.id}"><img src="${p.thumb}" alt="" data-a="edit" title="${esc(t('edit'))}">
+   <div><div class="nm">${esc(p.name)}</div><div class="ctl">${withSize?`<select data-k="size" aria-label="size">${sizeOptions(p.size)}</select>`:`<span class="note" style="margin:0">${esc(t('copies'))}</span>`}<span class="qty"><button data-a="minus" aria-label="−">−</button><span>${p.qty}</span><button data-a="plus" aria-label="+">+</button></span>
+   ${withSize&&p.size==='custom'?`<div class="cus"><input type="number" min="10" max="297" data-k="cw" value="${p.cw}" aria-label="${esc(t('w'))}" placeholder="${esc(t('w'))}"><input type="number" min="10" max="297" data-k="ch" value="${p.ch}" aria-label="${esc(t('h'))}" placeholder="${esc(t('h'))}"></div>`:''}</div></div>
+   <div class="acts"><button data-a="edit" title="${esc(t('edit'))}" aria-label="${esc(t('edit'))}">✏️</button><button data-a="del" title="${esc(t('del'))}" aria-label="${esc(t('del'))}">🗑</button></div></div>`}
+function renderGroups(){
+  $('#nSizes').innerHTML=[1,2,3,4,5,6].map(n=>`<button data-n="${n}" class="${GROUPS.length===n?'on':''}">${n}</button>`).join('');
+  $('#groups').innerHTML=GROUPS.map((g,i)=>{const ps=photos.filter(p=>p.gid===g.id),tot=ps.reduce((a,p)=>a+p.qty,0);
+    return`<div class="grp" data-g="${g.id}"><div class="gh"><span class="dot" style="background:${GC[i%6]}">${i+1}</span><select data-gk="size" aria-label="${esc(t('size_n',i+1))}">${sizeOptions(g.size)}</select></div>
+    ${g.size==='custom'?`<div class="cus"><input type="number" min="10" max="297" data-gk="cw" value="${g.cw}" placeholder="${esc(t('w'))}" aria-label="${esc(t('w'))}"><input type="number" min="10" max="297" data-gk="ch" value="${g.ch}" placeholder="${esc(t('h'))}" aria-label="${esc(t('h'))}"></div>`:''}
+    <div class="row gq"><span>${esc(t('per_photo'))}</span><span class="qty"><button data-ga="minus" aria-label="−">−</button><span>${g.qty}</span><button data-ga="plus" aria-label="+">+</button></span><b style="margin-left:auto">${esc(t('g_total',ps.length,tot))}</b></div>
+    ${ps.map(p=>photoRow(p,false)).join('')}<button class="b gadd" data-ga="add">${esc(t('g_add'))}</button></div>`}).join('')}
+$('#nSizes').onclick=e=>{const n=+e.target.dataset.n;if(n)setNG(n)};
+$('#groups').addEventListener('click',e=>{const a=e.target.dataset.ga,box=e.target.closest('.grp');if(!a||!box)return;const g=GROUPS.find(x=>x.id===+box.dataset.g);if(!g)return;
+  if(a==='add'){fileG=g.id;$('#file').click();return}
+  g.qty=Math.max(1,Math.min(200,g.qty+(a==='plus'?1:-1)));photos.forEach(p=>{if(p.gid===g.id)p.qty=g.qty});renderList();layout()});
+$('#groups').addEventListener('change',e=>{const k=e.target.dataset.gk,box=e.target.closest('.grp');if(!k||!box)return;const g=GROUPS.find(x=>x.id===+box.dataset.g);if(!g)return;
+  if(k==='size')g.size=e.target.value;else g[k]=Math.max(10,Math.min(297,+e.target.value||50));photos.forEach(p=>{if(p.gid===g.id)applyG(p,g)});renderList();layout()});
+['dragenter','dragover'].forEach(v=>$('#groups').addEventListener(v,e=>{const b=e.target.closest('.grp');if(!b)return;e.preventDefault();document.querySelectorAll('.grp.over').forEach(x=>x!==b&&x.classList.remove('over'));b.classList.add('over')}));
+$('#groups').addEventListener('dragleave',e=>{const b=e.target.closest('.grp');if(b&&!b.contains(e.relatedTarget))b.classList.remove('over')});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();document.querySelectorAll('.grp.over').forEach(x=>x.classList.remove('over'));if(curTab!=='print'||!e.dataTransfer)return;const b=e.target.closest&&e.target.closest('.grp');addFiles([...e.dataTransfer.files],b?+b.dataset.g:null)});
 
 // ---------- photo editor ----------
 let edP=null,drag=null;
@@ -545,7 +568,7 @@ $('#dzAddP').onclick=()=>{if(!dz)return;const miss=dz.ph.filter(p=>!p).length;if
   const name=`${dz.tp.name} · ${sizeOf(dz.size)[4]}`;
   photos.push({id:++uid,file:null,name,src:c,thumb:scaled(c,160).toDataURL('image/jpeg',.8),size:dz.size,cw:100,ch:150,land:w>h,qty:dzQty,zoom:1,ox:0,oy:0,br:100,ct:100,sat:100,warm:0,tone:'none',bg:false,bgc:'#ffffff',mask:null,prev:null});
   renderList();layout();toast(t('dz_added',name));dzMissOk=0};
-const LISTS={};let curTab='print';
+var curTab='print';const LISTS={};
 function setTab(v){if(v!==curTab){LISTS[curTab]=photos;photos=LISTS[v]||[];curTab=v;renderList();layout()}S.tab=v;save();$('#partT').textContent=t({print:'tab1n',dz:'tab2n',key:'tab3n',chibi:'tab4n',bob:'tab5n'}[v]);
   $('#cDz').hidden=v!=='dz';$('#cSoon').hidden=v==='print'||v==='dz';const soon=!['print','dz'].includes(v);document.querySelectorAll('main section.card:not(#cDz):not(#cSoon)').forEach(e=>e.hidden=soon);$('#prev').hidden=soon;document.querySelectorAll('.onlyPrint').forEach(e=>e.style.display=v==='print'?'':'none');if(v==='dz')drawDz()}
 const PARTS=['print','dz','key','chibi','bob'];
@@ -559,7 +582,6 @@ function applyLang(){
   document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));document.title=t('title')+' · Tiệm in Việt tại Hàn';
   $('#paper').innerHTML=PAPERS.map(p=>`<option value="${p[0]}">${esc(p[3]||p[0])} · ${p[1]}×${p[2]} mm</option>`).join('');$('#paper').value=S.paper;
   $('#media').innerHTML=['glossy','matte'].map(m=>`<option value="${m}">${esc(t(m))}</option>`).join('');$('#media').value=S.media;
-  $('#defSize').innerHTML=sizeOptions(S.defSize).replace(/<option value="custom"[^>]*>[^<]*<\/option>/,'');$('#defSize').value=S.defSize;
   syncForm();renderList();if(edP)syncEd();renderPages();try{if(dz)syncDz();renderLib();$('#partT').textContent=t({print:'tab1n',dz:'tab2n',key:'tab3n',chibi:'tab4n',bob:'tab5n'}[curTab])}catch(e){}
 }
 function syncForm(){
@@ -575,7 +597,6 @@ $('#orient').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.orient=v;save
 $('#mode').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.mode=v;save();syncForm();photos.forEach(dirty);layout()};
 $('#paper').onchange=e=>{S.paper=e.target.value;save();syncForm();layout()};
 $('#media').onchange=e=>{S.media=e.target.value;save();syncForm()};
-$('#defSize').onchange=e=>{S.defSize=e.target.value;save()};
 [['margin',0,30],['gap',0,20],['border',0,20]].forEach(([k,lo,hi])=>$('#'+k).addEventListener('input',e=>{const v=+e.target.value;if(e.target.value===''||isNaN(v))return;S[k]=Math.max(lo,Math.min(hi,v));save();layout();if(edP)drawEd()}));
 $('#marks').onchange=e=>{S.marks=e.target.checked;save();renderPages()};
 window.addEventListener('resize',()=>{renderPages();if(edP)drawEd();if(S.tab==='dz')drawDz()});

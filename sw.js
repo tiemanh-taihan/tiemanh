@@ -1,5 +1,5 @@
 // Keeps the app working without internet: the app's own files are cached on first visit.
-const V='ghep-anh-v21';
+const V='ghep-anh-v22';
 const CORE=['./','index.html','supabase.js','manifest.webmanifest','icon-192.png','icon-512.png',
   'mp/model.js','mp/selfie_segmentation.js','mp/selfie_segmentation_solution_simd_wasm_bin.js','mp/selfie_segmentation_solution_simd_wasm_bin.wasm'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

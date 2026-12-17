@@ -89,7 +89,7 @@ body.inpart #start{display:none}body.inpart #partBar{display:flex}body:not(.inpa
 </head>
 <body>
 <header>
-  <h1><span data-i="title">In ảnh</span><small data-i="sub">Xếp ảnh lên giấy cho máy Epson L8050</small><small style="opacity:.6">Bản 17/12-4</small></h1>
+  <h1><span data-i="title">In ảnh</span><small data-i="sub">Xếp ảnh lên giấy cho máy Epson L8050</small><small style="opacity:.6">Bản 17/12-5</small></h1>
   <div class="seg" id="lang"><button data-v="vi">VI</button><button data-v="en">EN</button><button data-v="ko">한국어</button></div>
 </header>
 <section id="start"><div class="tiles" id="tiles">
@@ -338,7 +338,7 @@ function layout(){
   const items=[];photos.forEach(p=>{const[w,h]=dims(p);for(let i=0;i<p.qty;i++)items.push({p,w,h})});
   items.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h)||Math.min(b.w,b.h)-Math.min(a.w,a.h)||a.p.id-b.p.id);
   const tries=(S.orient==='auto'?['p','l']:[S.orient]).map(o=>{const[w,h]=o==='l'?[pp[2],pp[1]]:[pp[1],pp[2]];return{w,h,pages:packOn(items,w,h,M,G)}}).filter(x=>x.pages);
-  if(items.length&&!tries.length){const big=items.find(i=>Math.min(i.w,i.h)>Math.min(pp[1],pp[2])-2*M||Math.max(i.w,i.h)>Math.max(pp[1],pp[2])-2*M);toast(t('too_big',big?big.p.name:''));PAGES=[];renderPages();return}
+  if(items.length&&!tries.length){const big=items.find(i=>Math.min(i.w,i.h)>Math.min(pp[1],pp[2])-2*M||Math.max(i.w,i.h)>Math.max(pp[1],pp[2])-2*M);toast(t('too_big',big?big.p.name:''));PAGES=[];renderPages();paperTip(items,M,G);return}
   tries.sort((a,b)=>a.pages.length-b.pages.length||a.pages.reduce((s,p)=>s+p.shelves.length,0)-b.pages.reduce((s,p)=>s+p.shelves.length,0));
   const best=tries[0]||{w:pp[1],h:pp[2],pages:[]};PW=best.w;PH=best.h;PAGES=best.pages;
   renderPages();paperTip(items,M,G);

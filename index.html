@@ -165,6 +165,10 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 @media(max-width:600px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.hero .go{justify-content:center}.cts{justify-content:center}}
 #msgr{display:none;position:fixed;right:16px;bottom:16px;z-index:15;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border-radius:999px;background:linear-gradient(135deg,#7b6cf6,#e86fae);color:#fff;text-decoration:none;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(120,90,200,.35)}
 .khach #msgr.on{display:inline-flex}.khach aside,.khach #home{padding-bottom:90px}#msgr svg{width:24px;height:24px;flex:none}
+.cart{margin:4px 0 12px}.ci{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ci img{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#fff;border:1px solid var(--line)}.ci b{font-variant-numeric:tabular-nums}.ci button{min-height:34px;width:34px;padding:0;border-radius:50%}
+.cartBt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 14px}.cartBt button{min-height:50px;font-weight:600}
+#cartN{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:12px;margin-inline-start:6px}
 .homeB{display:none}.khach .homeB{display:inline-flex}
 #shopEd{position:fixed;inset:0;background:rgba(40,45,75,.42);display:grid;place-items:center;z-index:21;padding:14px}#shopEd[hidden]{display:none}
 .bst{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px}.bst input{width:18px;height:18px}
@@ -203,7 +207,7 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 <main>
 <aside>
   <section>
-    <button class="homeB" id="bHome" data-i="h_home" style="margin-bottom:10px">← Trang chủ</button>
+    <div class="r" style="margin:0 0 10px"><button class="homeB" id="bHome" data-i="h_home">← Trang chủ</button><button class="homeB" id="bGoCart"><span data-i="c_title">Giỏ hàng</span><span id="cartN">0</span></button></div>
     <h2><b class="z">★</b><span data-i="s_tpl">Kho mẫu</span></h2>
     <p class="note" style="margin-top:0" data-i="n_tpl">Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.</p>
     <div class="tabs" id="tplTabs" style="margin-top:10px"></div>
@@ -312,6 +316,8 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 
   <section class="cust">
     <h2><b>6</b><span data-i="s_send">Gửi đơn cho tiệm</span></h2>
+    <div id="cartBox" class="cart"></div>
+    <div class="cartBt" id="cartBt"><button class="sec" id="bCart" data-i="c_add">🛒 Thêm vào giỏ hàng</button><button class="pri" id="bBuy" data-i="c_buy">Mua ngay</button></div>
     <div id="billSlot"></div>
     <div id="sendForm">
       <div class="f">
@@ -481,7 +487,7 @@ if(window.crypto&&!crypto.randomUUID)crypto.randomUUID=()=>'10000000-1000-4000-8
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T={
-vi:{msg_btn:'Nhắn tin tư vấn',msg_long:'Nhắn Facebook để được tư vấn',sd_msg:'Messenger (link m.me)',h_start:'Bắt đầu thiết kế',h_best:'Sản phẩm bán chạy',h_all:'Tất cả sản phẩm',h_home:'← Trang chủ',h_call:'Gọi',b_shop:'Thông tin tiệm và trang chủ',sd_name:'Tên tiệm',sd_phone:'Số điện thoại',sd_intro:'Giới thiệu tiệm',sd_zalo:'Zalo (số hoặc link)',sd_fb:'Facebook (link trang)',sd_kakao:'KakaoTalk (link)',sd_addr:'Địa chỉ, giờ mở cửa',sd_logo:'Chọn logo tiệm',sd_best:'Sản phẩm bán chạy (hiện trên trang chủ)',sd_save:'Lưu trang chủ',sd_saved:'Đã lưu trang chủ.',shop_intro:'In ảnh, ảnh thẻ, khung ảnh, khung đèn, móc khoá, lịch, thiệp… làm từ ảnh của bạn.\nGửi ảnh online, tiệm in xong báo bạn hoặc gửi 택배 tận nơi.',
+vi:{msg_btn:'Nhắn tin tư vấn',msg_long:'Nhắn Facebook để được tư vấn',sd_msg:'Messenger (link m.me)',c_add:'🛒 Thêm vào giỏ hàng',c_buy:'Mua ngay',c_title:'Giỏ hàng',c_added:'Đã thêm vào giỏ hàng. Chọn thêm sản phẩm khác hoặc gửi đơn ở bước cuối.',c_empty:'Chưa có ảnh trong thiết kế này.',c_cur:'Đang thiết kế',c_line:'🛒 {0}',c_items:'Giỏ hàng ({0} món)',c_part:'Mở món {0}',h_start:'Bắt đầu thiết kế',h_best:'Sản phẩm bán chạy',h_all:'Tất cả sản phẩm',h_home:'← Trang chủ',h_call:'Gọi',b_shop:'Thông tin tiệm và trang chủ',sd_name:'Tên tiệm',sd_phone:'Số điện thoại',sd_intro:'Giới thiệu tiệm',sd_zalo:'Zalo (số hoặc link)',sd_fb:'Facebook (link trang)',sd_kakao:'KakaoTalk (link)',sd_addr:'Địa chỉ, giờ mở cửa',sd_logo:'Chọn logo tiệm',sd_best:'Sản phẩm bán chạy (hiện trên trang chủ)',sd_save:'Lưu trang chủ',sd_saved:'Đã lưu trang chủ.',shop_intro:'In ảnh, ảnh thẻ, khung ảnh, khung đèn, móc khoá, lịch, thiệp… làm từ ảnh của bạn.\nGửi ảnh online, tiệm in xong báo bạn hoặc gửi 택배 tận nơi.',
 cv_pick:'Chọn file PDF hoặc PNG từ Canva',cv_hint:'Trên Canva: thiết kế đúng cỡ in, đặt hình chữ nhật hoặc hình tròn màu xanh lá #00FF00 vào chỗ để ảnh khách, chữ cứ gõ chữ mẫu như bình thường. Tải xuống dạng PDF In (PDF Print). Web tự nhận chữ, phông, cỡ, màu và các ô ảnh.',cv_reading:'Đang đọc file PDF…',cv_pdfok:'Đã nhận {0} ô ảnh và {1} dòng chữ từ PDF. Kiểm tra lại phông chữ từng dòng bên dưới.',cv_pdffail:'Không đọc được file PDF: {0}',cv_wt:'Độ đậm',cv_it:'Nghiêng',cv_multi:'Nhiều màu (mỗi chữ cái)',cv_stroke:'Màu viền',cv_sw:'Viền dày (mm)',cv_shadow:'Đổ bóng',cv_curve:'Uốn cong (độ)',cv_ls:'Giãn chữ',cv_upfont:'Tải phông',cv_fonthint:'Gõ đúng tên phông như trên Canva (phông Google tự tải), hoặc bấm Tải phông để chọn file .ttf/.otf.',cv_fontok:'Đã thêm phông {0}.',
 pk_photo:'Ảnh sản phẩm (1 ô ảnh)',pk_design:'Mẫu thiết kế từ Canva (nhiều ô, có chữ)',cv_w:'Rộng bản in (mm)',cv_h:'Cao bản in (mm)',cv_found:'Tìm thấy {0} ô để ảnh. Bấm × để bỏ ô thừa.',cv_none:'Không thấy ô trống nào. Trên Canva hãy để chỗ ảnh trong suốt (Tải xuống PNG, tick Nền trong suốt) hoặc tô màu xanh lá #00FF00.',cv_slot:'Ô {0}',cv_texts:'Ô chữ cho khách điền',cv_addtx:'+ Thêm ô chữ',cv_photo:'Ảnh sản phẩm thật để khách xem (không bắt buộc)',cv_label:'Tên ô (khách thấy)',cv_def:'Chữ mẫu',cv_size:'Cỡ chữ (mm)',cv_color:'Màu',cv_font:'Kiểu chữ',cv_place:'Đặt chỗ',cv_placing:'Bấm lên mẫu để đặt',f_round:'Tròn mập',f_script:'Viết tay',f_sans:'Thường',f_serif:'Có chân',cv_need:'Cần tên sản phẩm, file Canva và ít nhất 1 ô ảnh.',cv_newtx:'Chữ mới',
 sc_tab1:'Ảnh mẫu',sc_tab2:'Tự xếp ảnh',sc_swipe:'Vuốt sang phải để tự xếp ảnh của bạn vào mẫu →',sc_shop:'Gửi ảnh, để tiệm thiết kế giúp',dz_tap:'Bấm vào ô để chọn ảnh, kéo để căn ảnh, cuộn chuột hoặc kéo thanh để phóng to.',dz_zoom:'Phóng to',dz_change:'Đổi ảnh',dz_remove:'Bỏ ảnh',dz_add:'Thêm nhiều ảnh',dz_theme:'Tông màu',th_pink:'Hồng',th_blue:'Xanh',dz_done:'Xong, dùng thiết kế này',dz_ok:'Đã tạo bản thiết kế {0}. Xem lại rồi gửi đơn nhé.',dz_missing:'Còn {0} ô chưa có ảnh. Bấm Xong lần nữa nếu vẫn muốn dùng.',
@@ -513,7 +519,7 @@ s_export:'Xuất file in',l_dpi:'Độ phân giải',dpi300:'300 DPI (chuẩn)',
 tipMedia:'Trong driver chọn loại giấy: {0}.',tip1:'Khi in chọn Epson L8050, tỷ lệ 100% (kích thước thực), không chọn "Vừa trang".',tip2:'Khổ giấy trong driver phải giống khổ đã chọn ở bước 0.',tip3:'Chế độ không viền: tick Borderless trong driver.',tip4:'Nếu bản in bị lệch, đo số mm lệch rồi nhập vào ô Bù lệch máy ở bước 5.',
 working:'Đang xử lý…',saved_file:'Đã lưu {0}',save_fail:'Không lưu được: {0}',nothing:'Chưa có ảnh nào để in.',stats_empty:'Chưa có ảnh',stats:'{0} tờ {1} · {2} ảnh',page:'Trang {0} / {1} · {2} ảnh',sample:'Đang hiện ảnh mẫu. Xoá ảnh mẫu rồi thêm ảnh của khách.',empty:'Chọn cỡ ảnh và số lượng ở cột bên trái.',
 tag_kHalf:'반명함',tag_kPass:'hộ chiếu / thẻ Hàn',tag_us:'visa Mỹ',tag_kCard:'명함판',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Tự nhập…',s_tpl:'Kho mẫu',n_tpl:'Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.',cat_id:'Ảnh thẻ',cat_photo:'Ảnh kỷ niệm',cat_frame:'Khung trang trí',tpl_applied:'Đã dùng mẫu: {0}',l_frame:'Khung trang trí',fr_none:'Không có',fr_polaroid:'Polaroid (có dòng chữ)',fr_color:'Viền màu',fr_round:'Bo góc',fr_film:'Dải phim',l_fcolor:'Màu viền',l_caption:'Dòng chữ dưới ảnh',tpl_n:'{0} tấm',offline_b:'Mất mạng',acct_title:'Tài khoản nhân viên',l_email:'Email',l_pass:'Mật khẩu',b_login:'Đăng nhập',b_signup:'Tạo tài khoản',b_logout:'Đăng xuất',logged:'Đang đăng nhập: {0}',not_staff:'Email này chưa có trong danh sách nhân viên. Nhờ chủ tiệm thêm vào.',add_staff:'Thêm email nhân viên',b_add:'Thêm',staff_added:'Đã thêm {0}',signup_sent:'Đã tạo tài khoản. Mở email để bấm xác nhận rồi đăng nhập.',login_fail:'Chưa đăng nhập được: {0}',offline:'Đang mất mạng: đơn sẽ lưu trên máy này.',no_cloud:'Chưa đăng nhập: đơn chỉ lưu trên máy này.',local_only:'chỉ trên máy này',src_customer:'Khách đặt',src_shop:'Tại tiệm',st_new:'Mới',st_printing:'Đang in',st_done:'Xong',st_cancelled:'Huỷ',new_orders:'Có {0} đơn mới của khách',cust_link:'Link cho khách tự đặt:',b_copy:'Sao chép link',copied:'Đã sao chép link',title_k:'Đặt in ảnh',sub_k:'Chọn mẫu, thêm ảnh của bạn rồi gửi đơn cho tiệm',s_send:'Gửi đơn cho tiệm',n_send:'Tiệm sẽ liên hệ bạn qua số điện thoại hoặc Zalo/FB khi in xong.',b_send:'Gửi đơn',need_contact:'Vui lòng nhập tên và số điện thoại / Zalo.',need_photo:'Hãy thêm ít nhất một ảnh của bạn.',sending:'Đang gửi ảnh {0}/{1}…',sent:'Tiệm đã nhận đơn của bạn.',sent_code:'Mã đơn',b_new:'Đặt đơn khác',send_fail:'Gửi chưa được: {0}',saved_cloud:'Đã lưu đơn, mọi máy đều thấy.',loading:'Đang tải…',orders_cloud:'Đơn chung cho mọi máy'},
-en:{msg_btn:'Chat with us',msg_long:'Message us on Facebook',sd_msg:'Messenger (m.me link)',h_start:'Start designing',h_best:'Best sellers',h_all:'All products',h_home:'← Home',h_call:'Call',b_shop:'Shop info and home page',sd_name:'Shop name',sd_phone:'Phone',sd_intro:'About the shop',sd_zalo:'Zalo (number or link)',sd_fb:'Facebook (page link)',sd_kakao:'KakaoTalk (link)',sd_addr:'Address, opening hours',sd_logo:'Choose the shop logo',sd_best:'Best sellers (shown on the home page)',sd_save:'Save home page',sd_saved:'Home page saved.',shop_intro:'Photo prints, ID photos, frames, light-up frames, keychains, calendars, cards… made from your photos.\nSend photos online: we print and let you know, or ship by courier.',
+en:{msg_btn:'Chat with us',msg_long:'Message us on Facebook',sd_msg:'Messenger (m.me link)',c_add:'🛒 Add to cart',c_buy:'Buy now',c_title:'Cart',c_added:'Added to the cart. Choose another product, or send the order at the last step.',c_empty:'This design has no photos yet.',c_cur:'Designing now',c_line:'🛒 {0}',c_items:'Cart ({0} items)',c_part:'Open item {0}',h_start:'Start designing',h_best:'Best sellers',h_all:'All products',h_home:'← Home',h_call:'Call',b_shop:'Shop info and home page',sd_name:'Shop name',sd_phone:'Phone',sd_intro:'About the shop',sd_zalo:'Zalo (number or link)',sd_fb:'Facebook (page link)',sd_kakao:'KakaoTalk (link)',sd_addr:'Address, opening hours',sd_logo:'Choose the shop logo',sd_best:'Best sellers (shown on the home page)',sd_save:'Save home page',sd_saved:'Home page saved.',shop_intro:'Photo prints, ID photos, frames, light-up frames, keychains, calendars, cards… made from your photos.\nSend photos online: we print and let you know, or ship by courier.',
 cv_pick:'Choose the PDF or PNG from Canva',cv_hint:'In Canva: design at the real print size, put a green #00FF00 rectangle or circle where each customer photo goes, and type sample text as usual. Download as PDF Print. The web reads the text, font, size, colour and photo areas by itself.',cv_reading:'Reading the PDF…',cv_pdfok:'Found {0} photo areas and {1} text lines in the PDF. Check the font of each line below.',cv_pdffail:'Could not read the PDF: {0}',cv_wt:'Weight',cv_it:'Italic',cv_multi:'Several colours (per letter)',cv_stroke:'Outline colour',cv_sw:'Outline (mm)',cv_shadow:'Shadow',cv_curve:'Curve (degrees)',cv_ls:'Spacing',cv_upfont:'Upload font',cv_fonthint:'Type the font name as in Canva (Google fonts load by themselves), or tap Upload font to choose a .ttf/.otf file.',cv_fontok:'Font {0} added.',
 pk_photo:'Product photo (one photo area)',pk_design:'Canva design (several photos, with text)',cv_w:'Print width (mm)',cv_h:'Print height (mm)',cv_found:'Found {0} photo areas. Tap × to drop extra ones.',cv_none:'No empty areas found. In Canva leave the photo areas transparent (Download PNG with transparent background) or fill them with green #00FF00.',cv_slot:'Area {0}',cv_texts:'Text for the customer to fill in',cv_addtx:'+ Add a text box',cv_photo:'Real product photo for customers (optional)',cv_label:'Box name (customers see it)',cv_def:'Sample text',cv_size:'Text size (mm)',cv_color:'Colour',cv_font:'Font',cv_place:'Place',cv_placing:'Tap the design to place it',f_round:'Rounded',f_script:'Handwriting',f_sans:'Plain',f_serif:'Serif',cv_need:'A product name, the Canva file and at least one photo area are needed.',cv_newtx:'New text',
 sc_tab1:'Sample',sc_tab2:'Place my photos',sc_swipe:'Swipe right to place your own photos in this design →',sc_shop:'Send photos, the shop designs it',dz_tap:'Tap a box to choose a photo, drag to move it, scroll or use the slider to zoom.',dz_zoom:'Zoom',dz_change:'Change photo',dz_remove:'Remove photo',dz_add:'Add several photos',dz_theme:'Colours',th_pink:'Pink',th_blue:'Blue',dz_done:'Done, use this design',dz_ok:'Design made at {0}. Check it, then send the order.',dz_missing:'{0} boxes have no photo yet. Tap Done again to use it anyway.',
@@ -545,7 +551,7 @@ s_export:'Export for printing',l_dpi:'Resolution',dpi300:'300 DPI (standard)',dp
 tipMedia:'In the driver, set paper type: {0}.',tip1:'Print to the Epson L8050 at 100% (actual size), not "Fit to page".',tip2:'Set the same paper size in the driver as in step 0.',tip3:'Borderless mode: tick Borderless in the driver.',tip4:'If prints come out shifted, measure it in mm and enter it as printer offset in step 5.',
 working:'Working…',saved_file:'Saved {0}',save_fail:'Could not save: {0}',nothing:'No photos to print yet.',stats_empty:'No photos',stats:'{0} × {1} · {2} photos',page:'Page {0} / {1} · {2} photos',sample:'Showing sample photos. Delete them and add your customer\'s photos.',empty:'Choose sizes and quantities on the left.',
 tag_kHalf:'Korean half-ID',tag_kPass:'passport / Korean ID',tag_us:'US visa',tag_kCard:'business-card size',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Custom…',s_tpl:'Templates',n_tpl:'Click a template to try it with the photos you added. You can still change everything in the steps below.',cat_id:'ID photos',cat_photo:'Keepsake prints',cat_frame:'Decorative frames',tpl_applied:'Template: {0}',l_frame:'Decorative frame',fr_none:'None',fr_polaroid:'Polaroid (with caption)',fr_color:'Colour border',fr_round:'Rounded corners',fr_film:'Film strip',l_fcolor:'Border colour',l_caption:'Caption under photo',tpl_n:'{0} prints',offline_b:'Offline',acct_title:'Staff account',l_email:'Email',l_pass:'Password',b_login:'Sign in',b_signup:'Create account',b_logout:'Sign out',logged:'Signed in: {0}',not_staff:'This email is not on the staff list yet. Ask the owner to add it.',add_staff:'Add staff email',b_add:'Add',staff_added:'Added {0}',signup_sent:'Account created. Open the email to confirm, then sign in.',login_fail:'Could not sign in: {0}',offline:'Offline: orders are saved on this computer.',no_cloud:'Not signed in: orders are saved on this computer only.',local_only:'this computer only',src_customer:'Customer',src_shop:'In shop',st_new:'New',st_printing:'Printing',st_done:'Done',st_cancelled:'Cancelled',new_orders:'{0} new customer order(s)',cust_link:'Customer order link:',b_copy:'Copy link',copied:'Link copied',title_k:'Order prints',sub_k:'Pick a template, add your photos and send the order to the shop',s_send:'Send the order',n_send:'The shop will contact you by phone or Zalo/Facebook when the prints are ready.',b_send:'Send order',need_contact:'Please enter your name and phone / Zalo.',need_photo:'Please add at least one of your photos.',sending:'Uploading photo {0}/{1}…',sent:'The shop has received your order.',sent_code:'Order code',b_new:'Place another order',send_fail:'Could not send: {0}',saved_cloud:'Order saved for all computers.',loading:'Loading…',orders_cloud:'Shared orders'},
-ko:{msg_btn:'상담 메시지',msg_long:'페이스북 메시지로 상담하기',sd_msg:'메신저 (m.me 링크)',h_start:'디자인 시작',h_best:'인기 상품',h_all:'전체 상품',h_home:'← 홈',h_call:'전화',b_shop:'매장 정보와 홈페이지',sd_name:'매장 이름',sd_phone:'전화번호',sd_intro:'매장 소개',sd_zalo:'Zalo (번호 또는 링크)',sd_fb:'페이스북 (페이지 링크)',sd_kakao:'카카오톡 (링크)',sd_addr:'주소, 영업시간',sd_logo:'매장 로고 선택',sd_best:'인기 상품 (홈에 표시)',sd_save:'홈페이지 저장',sd_saved:'홈페이지를 저장했습니다.',shop_intro:'사진 인화, 증명사진, 액자, 무드등 액자, 키링, 달력, 카드… 내 사진으로 만들어 드립니다.\n온라인으로 사진을 보내면 인화 후 연락드리거나 택배로 보내 드립니다.',
+ko:{msg_btn:'상담 메시지',msg_long:'페이스북 메시지로 상담하기',sd_msg:'메신저 (m.me 링크)',c_add:'🛒 장바구니 담기',c_buy:'바로 구매',c_title:'장바구니',c_added:'장바구니에 담았습니다. 다른 상품을 고르거나 마지막 단계에서 주문을 보내세요.',c_empty:'이 디자인에 아직 사진이 없습니다.',c_cur:'디자인 중',c_line:'🛒 {0}',c_items:'장바구니 ({0}개)',c_part:'{0}번 상품 열기',h_start:'디자인 시작',h_best:'인기 상품',h_all:'전체 상품',h_home:'← 홈',h_call:'전화',b_shop:'매장 정보와 홈페이지',sd_name:'매장 이름',sd_phone:'전화번호',sd_intro:'매장 소개',sd_zalo:'Zalo (번호 또는 링크)',sd_fb:'페이스북 (페이지 링크)',sd_kakao:'카카오톡 (링크)',sd_addr:'주소, 영업시간',sd_logo:'매장 로고 선택',sd_best:'인기 상품 (홈에 표시)',sd_save:'홈페이지 저장',sd_saved:'홈페이지를 저장했습니다.',shop_intro:'사진 인화, 증명사진, 액자, 무드등 액자, 키링, 달력, 카드… 내 사진으로 만들어 드립니다.\n온라인으로 사진을 보내면 인화 후 연락드리거나 택배로 보내 드립니다.',
 cv_pick:'캔바 PDF 또는 PNG 파일 선택',cv_hint:'캔바에서 실제 인화 크기로 디자인하고, 고객 사진 자리에 초록색 #00FF00 사각형이나 원을 놓고, 문구는 예시로 평소처럼 입력하세요. PDF 인쇄로 다운로드하면 웹이 문구, 글꼴, 크기, 색, 사진 자리를 자동으로 읽습니다.',cv_reading:'PDF 읽는 중…',cv_pdfok:'PDF에서 사진 자리 {0}개와 문구 {1}줄을 찾았습니다. 아래에서 줄마다 글꼴을 확인하세요.',cv_pdffail:'PDF를 읽지 못했습니다: {0}',cv_wt:'굵기',cv_it:'기울임',cv_multi:'여러 색 (글자마다)',cv_stroke:'외곽선 색',cv_sw:'외곽선 (mm)',cv_shadow:'그림자',cv_curve:'곡선 (도)',cv_ls:'자간',cv_upfont:'글꼴 올리기',cv_fonthint:'캔바와 같은 글꼴 이름을 입력하거나 (구글 글꼴은 자동), 글꼴 올리기로 .ttf/.otf 파일을 선택하세요.',cv_fontok:'{0} 글꼴을 추가했습니다.',
 pk_photo:'상품 사진 (사진 1칸)',pk_design:'캔바 디자인 (여러 사진, 문구)',cv_w:'인화 너비 (mm)',cv_h:'인화 높이 (mm)',cv_found:'사진 자리 {0}개를 찾았습니다. 필요 없는 칸은 ×를 누르세요.',cv_none:'빈 자리를 찾지 못했습니다. 캔바에서 사진 자리를 투명하게(투명 배경 PNG) 하거나 초록색 #00FF00으로 칠하세요.',cv_slot:'{0}번 칸',cv_texts:'고객이 쓰는 문구',cv_addtx:'+ 문구 칸 추가',cv_photo:'고객에게 보여줄 실제 상품 사진 (선택)',cv_label:'칸 이름 (고객에게 보임)',cv_def:'예시 문구',cv_size:'글자 크기 (mm)',cv_color:'색',cv_font:'글꼴',cv_place:'위치 지정',cv_placing:'디자인을 눌러 위치 지정',f_round:'둥근',f_script:'손글씨',f_sans:'기본',f_serif:'명조',cv_need:'상품 이름, 캔바 파일, 사진 칸 1개 이상이 필요합니다.',cv_newtx:'새 문구',
 sc_tab1:'샘플',sc_tab2:'내 사진 넣기',sc_swipe:'오른쪽으로 넘겨 내 사진을 직접 넣어 보세요 →',sc_shop:'사진만 보내고 매장에서 디자인',dz_tap:'칸을 눌러 사진을 고르고, 끌어서 위치를, 스크롤이나 막대로 크기를 조절하세요.',dz_zoom:'확대',dz_change:'사진 바꾸기',dz_remove:'사진 빼기',dz_add:'사진 여러 장 추가',dz_theme:'색상',th_pink:'핑크',th_blue:'블루',dz_done:'완료, 이 디자인 사용',dz_ok:'{0} 디자인을 만들었습니다. 확인 후 주문을 보내 주세요.',dz_missing:'사진이 없는 칸이 {0}개 있습니다. 그대로 쓰려면 완료를 한 번 더 누르세요.',
@@ -968,6 +974,7 @@ function bill(){
   else if(spx&&all){const u=Math.ceil(all/Math.max(1,+spx.per||1)),pr=+spx.price||0;if(pr){tot+=u*pr;rows.push([t('line_prod',spx.name,u),money(u*pr)])}}
   else if(PRODS[S.prod]&&all){const per=PRODS[S.prod][1],u=per?Math.ceil(all/per):1,pr=pprice(S.prod);if(pr){tot+=u*pr;rows.push([t('line_prod',t('p_'+S.prod),u),money(u*pr)])}}
   if(S.lam&&all&&pprice('lam')){tot+=all*pprice('lam');rows.push([t('line_lam',all),money(all*pprice('lam'))])}
+  if(typeof CART!=='undefined')CART.forEach(c=>{tot+=c.total;rows.push([t('c_line',c.name),money(c.total)])});
   const sf=shipFee();if(sf){tot+=sf;rows.push([t(ship==='island'?'ship_island':'ship_main'),money(sf)])}
   $('#bill').innerHTML=(rows.length?rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join(''):`<tr><td>${esc(t('no_items'))}</td><td></td></tr>`)+`<tr class="tot"><td>${esc(t('total'))}</td><td>${esc(money(tot))}</td></tr>`;
   return tot;
@@ -1375,7 +1382,7 @@ function renderOrders(){
     <span>${esc(d.toLocaleString(loc(),{dateStyle:'short',timeStyle:'short'}))} · ${n} · ${esc(t('expires',left))}</span><span>${esc(o.phone||'')}</span>
     ${(()=>{const L0=o.cloud?o.layout||{}:o,sh=L0.ship&&L0.ship!=='pickup'?t(L0.ship==='island'?'ship_island':'ship_main'):'';return sh||L0.addr?`<span style="grid-column:1/-1">📦 ${esc([sh,L0.addr].filter(Boolean).join(': '))}</span>`:''})()}
     ${o.note?`<span style="grid-column:1/-1">${esc(o.note)}</span>`:''}
-    <div class="bt">${st}<button data-oa="open">${esc(t('b_open'))}</button><button data-oa="files">${esc(t('b_files'))}</button><button data-oa="del" class="del">${esc(t('b_delOrder'))}</button></div></div>`}).join(''):`<p class="note">${esc(t('no_orders'))}</p>`;
+    <div class="bt">${st}${o.cloud&&o.layout&&Array.isArray(o.layout.cart)&&o.layout.cart.length>1?o.layout.cart.map((c,i)=>`<button data-oa="open" data-part="${i}" title="${esc(c.name)}">${esc(t('c_part',i+1))}</button>`).join(''):`<button data-oa="open">${esc(t('b_open'))}</button>`}<button data-oa="files">${esc(t('b_files'))}</button><button data-oa="del" class="del">${esc(t('b_delOrder'))}</button></div></div>`}).join(''):`<p class="note">${esc(t('no_orders'))}</p>`;
 }
 const pick=it=>({gid:it.gid,name:it.name,qty:it.qty,fit:it.fit,zoom:it.zoom,ox:it.ox,oy:it.oy,rot:it.rot,adj:{...it.adj},bg:{on:it.bg.on,color:it.bg.color,soft:it.bg.soft}});
 const SETKEYS=['material','paper','pw','ph','orient','mode','margin','gap','border','cut','cutW','cutC','frame','fcolor','caption','prod','sp','sc','lam','calY','calM'];
@@ -1429,15 +1436,16 @@ $('#orders').addEventListener('click',async e=>{
       await loadOrders();return;
     }
     const tx=b.textContent;b.textContent=t('loading');
-    const list=await orderItems(o);b.textContent=tx;
+    const part=b.dataset.part!=null?+b.dataset.part:null,cartPart=o.cloud&&o.layout&&Array.isArray(o.layout.cart)&&a==='open'?o.layout.cart[part||0]:null;
+    const list=cartPart?await orderItems({cloud:true,layout:{items:cartPart.items}}):await orderItems(o);b.textContent=tx;
     if(a==='files'){for(const it of list){if(!await saveFile(it.name,it.file))break}return}
     if(a==='open'){
-      const L0=o.cloud?o.layout:o,map={};
+      const L0=cartPart||(o.cloud?o.layout:o),map={};
       groups=(L0.groups&&L0.groups.length?L0.groups:[{id:1,size:'35x45',qty:1}]).map(g=>{const n={...g,id:++uid};map[g.id]=n.id;return n});
       const fresh=[];
       for(const s of list){try{const src=await loadImg(s.file);const gid=map[s.gid]||groups[0].id;fresh.push({...newItem(s.name,src,s.file,gid,{}),...s,gid,src,img:src,file:s.file,adj:{...s.adj},bg:{...s.bg},dirty:true,id:++uid})}catch(err){}}
       items=fresh;sel=null;Object.assign(S,L0.set||{});saveS();
-      $('#oName').value=o.name||'';$('#oPhone').value=o.phone||'';$('#oNote').value=o.note||'';$('#oAddr').value=L0.addr||'';setShip(L0.ship||'pickup');buildSelects();
+      $('#oName').value=o.name||'';$('#oPhone').value=o.phone||'';$('#oNote').value=o.note||'';$('#oAddr').value=L0.addr||(o.layout||{}).addr||'';setShip(L0.ship||(o.layout||{}).ship||'pickup');buildSelects();
       syncForm();renderAll();toast(t('opened',o.name||t('no_name')));
       if(o.cloud&&o.status==='new'){await sb.from('orders').update({status:'printing'}).eq('id',o.id);o.status='printing';renderOrders();poll()}
     }
@@ -1446,18 +1454,21 @@ $('#orders').addEventListener('click',async e=>{
 
 // ---------- customer: send the order to the shop ----------
 $('#bSend').onclick=async e=>{
-  const btn=e.currentTarget,name=$('#kName').value.trim(),phone=$('#kPhone').value.trim(),note=$('#kNote').value.trim();
-  const real=items.filter(i=>i.file&&i.qty>0);
+  const btn=e.currentTarget,name=$('#kName').value.trim(),phone=$('#kPhone').value.trim();
   if(!name||!phone){toast(t('need_contact'));return}
   if(ship!=='pickup'&&!$('#kAddr').value.trim()){toast(t('need_addr'));$('#kAddr').focus();return}
-  if(!real.length){toast(t('need_photo'));return}
+  if(hasPhotos())addToCart();
+  if(!CART.length){toast(t('need_photo'));return}
+  const real=CART.flatMap(c=>c.items),note=CART.map((c,i)=>`${i+1}. ${c.name}${c.note?'\n'+c.note:''}`).join('\n\n');
   if(!sb||!online()){toast(t('send_fail',t('offline_b')));return}
   const tx=btn.textContent;btn.disabled=true;
   try{
     const id=crypto.randomUUID();
     const paths=await uploadAll(id,real,(i,n)=>btn.textContent=t('sending',i,n));
-    const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:name,phone,note,material:S.material,total:bill(),layout:layoutData(paths),files:paths});
-    if(error)throw error;
+    let pi=0;const cart=CART.map(c=>({name:c.name,total:c.total,note:c.note,set:c.set,groups:c.groups,items:c.items.map(it=>({...pick(it),path:paths[pi++]}))}));
+    const lay={v:5,ship,addr:$('#kAddr').value.trim(),cart,set:cart[0].set,groups:cart[0].groups,items:cart.flatMap(c=>c.items)};
+    const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:name,phone,note,material:cart[0].set.material,total:CART.reduce((a,c)=>a+c.total,0)+shipFee(),layout:lay,files:paths});
+    if(error)throw error;CART=[];renderCart();
     $('#sendForm').style.display='none';
     $('#sentBox').innerHTML=`<div class="done">${esc(t('sent'))}<span class="note">${esc(t('sent_code'))}</span><strong>${esc(id.slice(0,8).toUpperCase())}</strong></div><div class="go"><button data-new>${esc(t('b_new'))}</button></div>`;
   }catch(err){toast(t('send_fail',err.message||err))}
@@ -2091,6 +2102,31 @@ $('#bProds').onclick=()=>{$('#pEd').hidden=false;renderPList();peForm(null);$('#
 $('#peX').onclick=()=>{$('#pEd').hidden=true;$('#bProds').focus()};
 $('#pEd').addEventListener('click',e=>{if(e.target.id==='pEd')$('#pEd').hidden=true});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pEd').hidden)$('#pEd').hidden=true});
+
+// ---------- cart: several designs in one order ----------
+var CART=[];
+const hasPhotos=()=>items.some(i=>i.file&&i.qty>0&&!i.empty);
+function curName(){const sp=spById(S.sp),sc=scById(S.sc);if(sp)return sp.name;if(sc)return sc.n[S.lang]||sc.n.vi;
+  return(PRODS[S.prod]?t('p_'+S.prod):t('p_print'))+' · '+groups.filter(g=>gQty(g)).map(g=>`${gName(g)}×${gQty(g)}`).join(', ')}
+function curTotal(){const sh=ship,c=CART;ship='pickup';CART=[];let v=0;try{v=bill()}finally{ship=sh;CART=c}return v}
+function curThumb(){const v=views[0];if(!v)return'';const c=document.createElement('canvas'),k=120/Math.max(v.c.width,v.c.height);c.width=Math.round(v.c.width*k);c.height=Math.round(v.c.height*k);c.getContext('2d').drawImage(v.c,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+function addToCart(){
+  if(!hasPhotos()){toast(t('c_empty'));return false}
+  const set={};SETKEYS.forEach(k=>set[k]=S[k]);
+  CART.push({id:++uid,name:curName(),total:curTotal(),note:$('#kNote').value.trim(),thumb:curThumb(),set,groups:groups.map(g=>({...g})),items:items.filter(i=>i.file&&i.qty>0).map(it=>({...it,adj:{...it.adj},bg:{...it.bg}}))});
+  // start a fresh design
+  groups=[newGroup('100x150',0)];items=[];sel=null;Object.assign(S,{prod:'none',sp:'',sc:''});saveS();$('#kNote').value='';
+  buildSelects();syncForm();renderTpls();renderAll();renderCart();return true;
+}
+function renderCart(){
+  const box=$('#cartBox');if(!box)return;$('#cartN').textContent=CART.length;
+  box.innerHTML=CART.length?`<h4 style="margin-top:0">${esc(t('c_items',CART.length))}</h4>`+CART.map(c=>`<div class="ci" data-ci="${c.id}">${c.thumb?`<img src="${c.thumb}" alt="">`:'<span></span>'}<span>${esc(c.name)}</span><b>${esc(money(c.total))}</b><button class="del" data-cx aria-label="×">×</button></div>`).join(''):'';
+  schedule();
+}
+$('#cartBox').onclick=e=>{if(!e.target.matches('[data-cx]'))return;const id=+e.target.closest('[data-ci]').dataset.ci;CART=CART.filter(c=>c.id!==id);renderCart()};
+$('#bCart').onclick=()=>{if(addToCart()){toast(t('c_added'));if(KHACH)location.hash='#khach'}};
+$('#bBuy').onclick=()=>{if(hasPhotos())addToCart();else if(!CART.length){toast(t('c_empty'));return}$('#kName').scrollIntoView({block:'center'});$('#kName').focus()};
+$('#bGoCart').onclick=()=>{$('#cartBox').scrollIntoView({block:'start'})};
 
 // ---------- customer home page: shop intro, best sellers, every product type ----------
 let SHOP={name:'Tiệm in Việt tại Hàn',intro:'📸 Tiệm ảnh nhỏ xinh tại Hàn 🇰🇷\n✨ In ảnh, khung ảnh thiết kế, khung đèn LED, chibi lắc đầu để bàn và ô tô, móc khoá theo yêu cầu\n🌷 Ảnh nét, màu xinh · ⏰ 1–2 ngày nhận hàng · 💰 Nhận hàng mới thanh toán',phone:'',zalo:'',fb:'https://www.facebook.com/profile.php?id=61583116689170',msg:'https://m.me/61583116689170',kakao:'',tiktok:'https://www.tiktok.com/@tieminanhtaihan28',ig:'https://www.instagram.com/tieminanhtaihan28/',addr:'',logo:'mau/logo.jpg',best:['babyLamp']};

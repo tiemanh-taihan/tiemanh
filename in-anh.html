@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>In ảnh · Tiệm in Việt tại Hàn</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--pink:#e8799f;--pinkD:#c9507f;--pinkS:#fde8f0;--blue:#7fa6e6;--blueD:#4f78c4;--blueS:#e6efff;--ink:#33364a;--mut:#80859c;--line:#ece4f0;--bg:#fbf7fb;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:linear-gradient(120deg,var(--pinkS),var(--blueS));border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;flex:1;min-width:180px}
+header h1 small{display:block;font-size:12px;font-weight:500;color:var(--mut)}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 12px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;min-height:34px}
+.seg button.on{background:var(--pink);color:#fff}
+main{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:18px;padding:18px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(120,90,140,.06)}
+.card h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card h2 b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+select,input[type=number],input[type=text]{width:100%;font:inherit;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:40px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+button.b{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:9px 14px;cursor:pointer;min-height:42px}
+button.b:hover{border-color:var(--pink)}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+button.blu{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.drop{border:2px dashed #e3c6d6;border-radius:14px;padding:16px;text-align:center;color:var(--mut);background:#fffafd}
+.drop.over{border-color:var(--pink);background:var(--pinkS)}
+.ph{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.ph:last-child{border-bottom:0}
+.ph img{width:54px;height:54px;object-fit:cover;border-radius:10px;background:#f3eef5;cursor:pointer}
+.ph .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.ph .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.ph select{min-height:36px;padding:5px 8px}
+.qty{display:inline-flex;align-items:center;gap:2px}
+.qty button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px;font-weight:700;cursor:pointer;color:var(--ink)}
+.qty span{min-width:26px;text-align:center;font-weight:700}
+.ph .acts{display:flex;flex-direction:column;gap:4px}
+.ph .acts button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:15px}
+.cus{display:grid;grid-template-columns:1fr 1fr;gap:6px;grid-column:1/-1}
+.cus input{min-height:34px;padding:4px 8px}
+.ck{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin:10px 0 0}
+.ck input{width:20px;height:20px}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.sum{background:var(--blueS);border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:10px}
+#prev{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}@media(max-width:900px){#prev{position:static;max-height:none}}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-items:start}
+.pg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.pg canvas{width:100%;height:auto;display:block;box-shadow:0 2px 10px rgba(60,60,90,.15);cursor:pointer;background:#fff}
+.pg span{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+#ed{position:fixed;inset:0;background:rgba(40,40,70,.4);display:grid;place-items:center;z-index:30;padding:12px}
+#ed[hidden]{display:none}
+#ed .box{background:#fff;border-radius:20px;width:min(560px,100%);max-height:96vh;overflow:auto;padding:14px 16px}
+#ed .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}#ed .top strong{flex:1}
+#edCv{display:block;margin:0 auto;max-width:100%;touch-action:none;cursor:grab;background:repeating-conic-gradient(#f3eef5 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:6px}
+.sl{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+.sl input{width:100%}.sl output{text-align:right;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw.on{border-color:var(--pinkD)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3a3550;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}#printArea img{display:block;break-after:page;page-break-after:always}#printArea img:last-child{break-after:auto;page-break-after:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span data-i="title">In ảnh</span><small data-i="sub">Xếp ảnh lên giấy cho máy Epson L8050</small></h1>
+  <div class="seg" id="lang"><button data-v="vi">VI</button><button data-v="en">EN</button><button data-v="ko">한국어</button></div>
+</header>
+<main>
+<div>
+  <section class="card">
+    <h2><b>1</b><span data-i="s_paper">Giấy in</span></h2>
+    <div class="g2">
+      <div><label for="paper" data-i="paper">Khổ giấy</label><select id="paper"></select></div>
+      <div><label for="media" data-i="media">Loại giấy</label><select id="media"></select></div>
+    </div>
+    <label data-i="orient">Hướng giấy</label>
+    <div class="seg" id="orient"><button data-v="auto" data-i="o_auto">Tự chọn</button><button data-v="p" data-i="o_p">Dọc</button><button data-v="l" data-i="o_l">Ngang</button></div>
+  </section>
+
+  <section class="card">
+    <h2><b>2</b><span data-i="s_photos">Ảnh và cỡ in</span></h2>
+    <div class="drop" id="drop"><p style="margin:0 0 8px" data-i="drop">Kéo ảnh vào đây, hoặc</p><button class="b pri" id="bAdd" data-i="add">＋ Chọn ảnh</button><input type="file" id="file" accept="image/*" multiple hidden></div>
+    <div class="row" style="margin-top:10px"><div style="flex:1;min-width:150px"><label for="defSize" data-i="def_size">Cỡ cho ảnh mới</label><select id="defSize"></select></div><button class="b" id="bAll" style="margin-top:22px" data-i="all_size">Áp cỡ này cho tất cả</button></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="card">
+    <h2><b>3</b><span data-i="s_cut">Viền và đường cắt</span></h2>
+    <div class="seg" id="mode"><button data-v="margin" data-i="m_margin">Có lề</button><button data-v="full" data-i="m_full">Tràn viền</button></div>
+    <div class="g3" id="mNums">
+      <div><label for="margin" data-i="margin">Lề giấy (mm)</label><input type="number" id="margin" min="0" max="30" step="0.5"></div>
+      <div><label for="gap" data-i="gap">Khe giữa ảnh (mm)</label><input type="number" id="gap" min="0" max="20" step="0.5"></div>
+      <div><label for="border" data-i="border">Viền trắng (mm)</label><input type="number" id="border" min="0" max="20" step="0.5"></div>
+    </div>
+    <label class="ck"><input type="checkbox" id="marks"><span data-i="marks">Dấu cắt ở mép ngoài</span></label>
+    <p class="note" id="modeNote"></p>
+  </section>
+
+  <section class="card">
+    <h2><b>4</b><span data-i="s_print">In</span></h2>
+    <div class="sum" id="sum"></div>
+    <div class="g2"><button class="b pri" id="bPrint" data-i="print">🖨 In ngay</button><button class="b blu" id="bPdf" data-i="pdf">⬇ Tải PDF</button></div>
+    <p class="note" id="printNote"></p>
+  </section>
+</div>
+<div id="prev">
+  <div id="pages"></div>
+</div>
+</main>
+
+<div id="ed" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <div class="top"><strong id="edT"></strong><button class="b" id="edX" aria-label="×">✕</button></div>
+  <p class="note" style="margin:0 0 8px" data-i="ed_tip">Kéo ảnh để căn vị trí. Vùng trắng là viền.</p>
+  <canvas id="edCv" width="300" height="400"></canvas>
+  <div class="sl"><span data-i="zoom">Phóng to</span><input type="range" id="eZoom" min="1" max="3" step="0.01"><output id="oZoom"></output></div>
+  <div class="sl"><span data-i="bright">Độ sáng</span><input type="range" id="eBr" min="50" max="150" step="1"><output id="oBr"></output></div>
+  <div class="sl"><span data-i="contrast">Tương phản</span><input type="range" id="eCt" min="50" max="150" step="1"><output id="oCt"></output></div>
+  <div class="sl"><span data-i="sat">Độ đậm màu</span><input type="range" id="eSat" min="0" max="200" step="1"><output id="oSat"></output></div>
+  <div class="sl"><span data-i="warm">Ấm / lạnh</span><input type="range" id="eWarm" min="-50" max="50" step="1"><output id="oWarm"></output></div>
+  <label data-i="tone">Tông màu</label>
+  <div class="chips" id="eTone"></div>
+  <label class="ck"><input type="checkbox" id="eBg"><span data-i="bg">Tách nền (ảnh thẻ)</span></label>
+  <div class="chips" id="eBgC"></div>
+  <div class="row" style="margin-top:12px"><button class="b" id="eRot" data-i="rot">↻ Xoay khung</button><button class="b" id="eReset" data-i="reset">Đặt lại</button><button class="b pri" id="eDone" style="margin-left:auto" data-i="done">Xong</button></div>
+</div></div>
+<div id="toast" role="status"></div>
+<div id="printArea"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const T={
+vi:{title:'In ảnh',sub:'Xếp ảnh lên giấy cho máy Epson L8050',s_paper:'Giấy in',paper:'Khổ giấy',media:'Loại giấy',orient:'Hướng giấy',o_auto:'Tự chọn',o_p:'Dọc',o_l:'Ngang',
+ s_photos:'Ảnh và cỡ in',drop:'Kéo ảnh vào đây, hoặc',add:'＋ Chọn ảnh',def_size:'Cỡ cho ảnh mới',all_size:'Áp cỡ này cho tất cả',
+ s_cut:'Viền và đường cắt',m_margin:'Có lề',m_full:'Tràn viền',margin:'Lề giấy (mm)',gap:'Khe giữa ảnh (mm)',border:'Viền trắng (mm)',marks:'Dấu cắt ở mép ngoài',
+ n_margin:'Ảnh xếp sát nhau theo hàng để cắt thẳng một đường. Dấu cắt nằm ở lề giấy.',n_full:'Ảnh phủ kín tờ giấy, không lề, không khe. Trong cài đặt máy in chọn "Không viền" (Borderless).',
+ s_print:'In',print:'🖨 In ngay',pdf:'⬇ Tải PDF',
+ printNote:'Khi in: chọn đúng khổ giấy {0}, loại giấy {1}, chất lượng Cao, và tỉ lệ 100% (Kích thước thật, không "Vừa trang").',
+ sum:'{0} ảnh · {1} tờ {2}',none:'Chưa có ảnh. Thêm ảnh ở bước 2.',page:'Tờ {0}/{1} · {2}',
+ custom:'Tự nhập…',w:'Rộng (mm)',h:'Cao (mm)',edit:'Chỉnh ảnh',del:'Xoá',copies:'Số tấm',
+ ed_tip:'Kéo ảnh để căn vị trí. Vùng trắng là viền.',zoom:'Phóng to',bright:'Độ sáng',contrast:'Tương phản',sat:'Độ đậm màu',warm:'Ấm / lạnh',tone:'Tông màu',
+ t_none:'Gốc',t_bright:'Tươi sáng',t_soft:'Dịu nhẹ',t_vint:'Cổ điển',t_bw:'Đen trắng',bg:'Tách nền (ảnh thẻ)',rot:'↻ Xoay khung',reset:'Đặt lại',done:'Xong',
+ bg_load:'Đang tách nền, lần đầu mất vài giây…',bg_fail:'Không tách nền được ảnh này.',too_big:'Ảnh {0} lớn hơn khổ giấy, chọn giấy lớn hơn hoặc cỡ nhỏ hơn.',
+ making:'Đang chuẩn bị bản in…',pdf_ok:'Đã tải file PDF.',no_photo:'Chưa có ảnh để in.',
+ g_photo:'Ảnh thường',g_id:'Ảnh thẻ Hàn Quốc',glossy:'Bóng (Glossy)',matte:'Mờ / lụa (Matte)'},
+en:{title:'Photo printing',sub:'Lay photos out on paper for the Epson L8050',s_paper:'Paper',paper:'Paper size',media:'Paper type',orient:'Orientation',o_auto:'Auto',o_p:'Portrait',o_l:'Landscape',
+ s_photos:'Photos and sizes',drop:'Drop photos here, or',add:'＋ Choose photos',def_size:'Size for new photos',all_size:'Use this size for all',
+ s_cut:'Borders and cutting',m_margin:'With margins',m_full:'Borderless',margin:'Page margin (mm)',gap:'Gap between photos (mm)',border:'White border (mm)',marks:'Cut marks on the outer edge',
+ n_margin:'Photos are packed in rows so each cut is one straight line. Cut marks sit in the page margin.',n_full:'Photos cover the whole sheet with no margin or gap. In the printer settings, pick Borderless.',
+ s_print:'Print',print:'🖨 Print now',pdf:'⬇ Download PDF',
+ printNote:'When printing: pick paper size {0}, paper type {1}, High quality, and scale 100% (Actual size, not "Fit to page").',
+ sum:'{0} photos · {1} sheets of {2}',none:'No photos yet. Add some in step 2.',page:'Sheet {0}/{1} · {2}',
+ custom:'Custom…',w:'Width (mm)',h:'Height (mm)',edit:'Edit photo',del:'Delete',copies:'Copies',
+ ed_tip:'Drag the photo to position it. The white area is the border.',zoom:'Zoom',bright:'Brightness',contrast:'Contrast',sat:'Saturation',warm:'Warm / cool',tone:'Tone',
+ t_none:'Original',t_bright:'Bright',t_soft:'Soft',t_vint:'Vintage',t_bw:'Black & white',bg:'Remove background (ID photo)',rot:'↻ Rotate frame',reset:'Reset',done:'Done',
+ bg_load:'Removing the background; the first time takes a few seconds…',bg_fail:'Could not remove the background of this photo.',too_big:'Photo {0} is larger than the paper. Pick bigger paper or a smaller size.',
+ making:'Preparing the print…',pdf_ok:'PDF downloaded.',no_photo:'No photos to print yet.',
+ g_photo:'Photos',g_id:'Korean ID photos',glossy:'Glossy',matte:'Matte / lustre'},
+ko:{title:'사진 인화',sub:'Epson L8050용 사진 배치',s_paper:'용지',paper:'용지 크기',media:'용지 종류',orient:'방향',o_auto:'자동',o_p:'세로',o_l:'가로',
+ s_photos:'사진과 크기',drop:'여기에 사진을 끌어 놓거나',add:'＋ 사진 선택',def_size:'새 사진 크기',all_size:'모든 사진에 적용',
+ s_cut:'여백과 재단',m_margin:'여백 있음',m_full:'무테 (꽉 차게)',margin:'용지 여백 (mm)',gap:'사진 간격 (mm)',border:'흰 테두리 (mm)',marks:'바깥 여백에 재단 표시',
+ n_margin:'사진을 줄 단위로 배치해 한 번에 곧게 자를 수 있습니다. 재단 표시는 용지 여백에 있습니다.',n_full:'여백과 간격 없이 용지를 꽉 채웁니다. 프린터 설정에서 "테두리 없음"을 선택하세요.',
+ s_print:'인쇄',print:'🖨 바로 인쇄',pdf:'⬇ PDF 다운로드',
+ printNote:'인쇄할 때: 용지 크기 {0}, 용지 종류 {1}, 고품질, 배율 100%(실제 크기, "페이지에 맞춤" 아님)를 선택하세요.',
+ sum:'사진 {0}장 · {2} {1}장',none:'아직 사진이 없습니다. 2단계에서 추가하세요.',page:'{0}/{1}장 · {2}',
+ custom:'직접 입력…',w:'가로 (mm)',h:'세로 (mm)',edit:'사진 편집',del:'삭제',copies:'매수',
+ ed_tip:'사진을 끌어 위치를 맞추세요. 흰 부분은 테두리입니다.',zoom:'확대',bright:'밝기',contrast:'대비',sat:'채도',warm:'따뜻하게 / 차갑게',tone:'톤',
+ t_none:'원본',t_bright:'화사하게',t_soft:'부드럽게',t_vint:'빈티지',t_bw:'흑백',bg:'배경 제거 (증명사진)',rot:'↻ 틀 회전',reset:'초기화',done:'완료',
+ bg_load:'배경을 제거하는 중입니다. 처음에는 몇 초 걸립니다…',bg_fail:'이 사진의 배경을 제거하지 못했습니다.',too_big:'{0} 사진이 용지보다 큽니다. 더 큰 용지나 더 작은 크기를 고르세요.',
+ making:'인쇄 준비 중…',pdf_ok:'PDF를 다운로드했습니다.',no_photo:'인쇄할 사진이 없습니다.',
+ g_photo:'일반 사진',g_id:'한국 증명사진',glossy:'유광 (Glossy)',matte:'무광 / 반광 (Matte)'}};
+const PAPERS=[['A4',210,297],['A5',148,210],['A6',105,148],['4R',102,152,'10×15 (4R)'],['5R',127,178,'13×18 (5R)']];
+// [id, w, h, group, label]; sizes in mm, portrait
+const SIZES=[
+ ['30x40',30,40,'id','3×4 cm · 반명함'],['35x45',35,45,'id','3.5×4.5 cm · 여권/주민등록/증명'],['50x50',50.8,50.8,'id','5×5 cm · 미국 비자'],['25x30',25,30,'id','2.5×3 cm'],
+ ['60x90',60,90,'p','6×9 cm'],['76x102',76,102,'p','7.6×10.2 cm (3×4 inch)'],['89x127',89,127,'p','9×13 cm (3.5×5 inch)'],['102x152',102,152,'p','10×15 cm (4×6 inch)'],
+ ['127x178',127,178,'p','13×18 cm (5×7 inch)'],['152x203',152,203,'p','15×20 cm (6×8 inch)'],['105x148',105,148,'p','A6'],['148x210',148,210,'p','A5'],['203x254',203,254,'p','20×25 cm (8×10 inch)'],['210x297',210,297,'p','A4'],
+ ['custom',0,0,'c','']];
+const TONES=['none','bright','soft','vint','bw'],BGC=['#ffffff','#dce8f8','#eeeeee','#f6e4ea'];
+const DEF={lang:'vi',paper:'A4',media:'glossy',orient:'auto',mode:'margin',margin:4,gap:2,border:0,marks:true,defSize:'102x152'};
+let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('inAnhS')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('inAnhS',JSON.stringify(S))}catch(e){}};
+const t=(k,...a)=>{let s=(T[S.lang]||T.vi)[k];if(s==null)s=T.vi[k]||k;return s.replace(/\{(\d)\}/g,(_,i)=>a[i]??'')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let toastT=0;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3200)}
+const paper=()=>PAPERS.find(p=>p[0]===S.paper)||PAPERS[0];
+const sizeOf=id=>SIZES.find(s=>s[0]===id);
+const sizeLabel=s=>s[0]==='custom'?t('custom'):s[4];
+
+// ---------- photos ----------
+let photos=[],uid=0;
+function loadImage(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+function scaled(im,max){const k=Math.min(1,max/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.naturalWidth||im.width)*k));c.height=Math.max(1,Math.round((im.naturalHeight||im.height)*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c}
+async function addFiles(files){
+  for(const f of files){if(!/^image\//.test(f.type)&&!/\.(jpe?g|png|webp|heic|gif|bmp)$/i.test(f.name))continue;
+    try{const im=await loadImage(f),src=scaled(im,1600);URL.revokeObjectURL(im.src);
+      const s=sizeOf(S.defSize)||sizeOf('102x152'),land=src.width>src.height*1.02&&s[3]!=='id';
+      photos.push({id:++uid,file:f,name:f.name,src,thumb:scaled(src,160).toDataURL('image/jpeg',.8),size:s[0],cw:100,ch:150,land,qty:1,zoom:1,ox:0,oy:0,br:100,ct:100,sat:100,warm:0,tone:'none',bg:false,bgc:'#ffffff',mask:null,prev:null});
+    }catch(e){toast('✕ '+f.name)}}
+  renderList();layout();
+}
+function dims(p){const s=sizeOf(p.size);let w=s[0]==='custom'?+p.cw||50:s[1],h=s[0]==='custom'?+p.ch||50:s[2];if(w>h)[w,h]=[h,w];return p.land?[h,w]:[w,h]}
+
+// colour adjustments and background, applied to a canvas (pixels)
+function adjusted(p,src){
+  const plain=p.br===100&&p.ct===100&&p.sat===100&&!p.warm&&p.tone==='none'&&!(p.bg&&p.mask);
+  if(plain)return src;
+  const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const g=c.getContext('2d');g.drawImage(src,0,0);
+  const d=g.getImageData(0,0,c.width,c.height),px=d.data;
+  let br=p.br/100,ct=p.ct/100,sat=p.sat/100,warm=p.warm;
+  if(p.tone==='bright'){br*=1.06;ct*=1.05;sat*=1.18}else if(p.tone==='soft'){ct*=.9;sat*=.9;br*=1.04}else if(p.tone==='vint'){ct*=.94;sat*=.75;warm+=14}else if(p.tone==='bw'){sat=0}
+  const lut=new Uint8ClampedArray(256);for(let i=0;i<256;i++)lut[i]=(i*br-128)*ct+128;
+  let ma=null,bgr=0,bgg=0,bgb=0;
+  if(p.bg&&p.mask){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const mg=m.getContext('2d');mg.drawImage(p.mask,0,0,c.width,c.height);ma=mg.getImageData(0,0,c.width,c.height).data;
+    const h=p.bgc.replace('#','');bgr=parseInt(h.slice(0,2),16);bgg=parseInt(h.slice(2,4),16);bgb=parseInt(h.slice(4,6),16)}
+  for(let i=0;i<px.length;i+=4){
+    let r=lut[px[i]],gg=lut[px[i+1]],b=lut[px[i+2]];
+    if(sat!==1){const l=.299*r+.587*gg+.114*b;r=l+(r-l)*sat;gg=l+(gg-l)*sat;b=l+(b-l)*sat}
+    if(warm){r+=warm*.55;b-=warm*.55;gg+=warm*.1}
+    if(ma){const a=ma[i+3]/255;r=r*a+bgr*(1-a);gg=gg*a+bgg*(1-a);b=b*a+bgb*(1-a)}
+    px[i]=r;px[i+1]=gg;px[i+2]=b;
+  }
+  g.putImageData(d,0,0);return c;
+}
+function prevOf(p){if(!p.prev)p.prev=adjusted(p,p.src);return p.prev}
+const dirty=p=>{p.prev=null};
+
+// background removal: MediaPipe selfie segmentation, files in mp/
+let segP=null,segQ=Promise.resolve();
+function loadSeg(){
+  if(segP)return segP;
+  segP=new Promise((res,rej)=>{
+    const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.append(s)});
+    Promise.all([add('mp/model.js'),add('mp/selfie_segmentation.js')]).then(async()=>{
+      const urls={};for(const[k,v]of Object.entries(window.__mpFiles||{})){const bin=atob(v),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);urls[k]=URL.createObjectURL(new Blob([u]))}
+      try{const seg=new window.SelfieSegmentation({locateFile:f=>urls[f]||'mp/'+f});seg.setOptions({modelSelection:0,selfieMode:false});await seg.initialize();res(seg)}catch(e){rej(e)}
+    },rej)});
+  segP.catch(()=>{segP=null});return segP;
+}
+function getMask(p){
+  if(p.mask)return Promise.resolve();
+  toast(t('bg_load'));
+  return segQ=segQ.then(async()=>{
+    const seg=await Promise.race([loadSeg(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),45000))]);
+    const c=scaled(p.src,1024);
+    const m=await new Promise(res=>{seg.onResults(r=>{const m=document.createElement('canvas');m.width=c.width;m.height=c.height;m.getContext('2d').drawImage(r.segmentationMask,0,0,m.width,m.height);res(m)});seg.send({image:c})});
+    const mx=m.getContext('2d'),d=mx.getImageData(0,0,m.width,m.height),q=d.data;
+    for(let i=0;i<q.length;i+=4){let v=q[i]/255;v=Math.min(1,Math.max(0,(v-.35)/.3));v=v*v*(3-2*v);q[i]=q[i+1]=q[i+2]=255;q[i+3]=v*255}
+    mx.putImageData(d,0,0);p.mask=m;dirty(p);
+  }).catch(()=>{p.bg=false;toast(t('bg_fail'))});
+}
+
+// ---------- layout: rows across the sheet, so every cut is a straight line ----------
+function packOn(items,PW,PH,M,G){
+  // rows (shelves) across the sheet; inside a row, small photos can stack in columns. Every cut stays a straight line.
+  const W=PW-2*M,H=PH-2*M,pages=[],e=.01;
+  for(const it of items){
+    const ors=[0,1].map(r=>({r,w:r?it.h:it.w,h:r?it.w:it.h}));let best=null;
+    for(const pg of pages)for(const sh of pg.shelves){
+      for(const col of sh.cols)for(const o of ors){if(o.w<=col.w+e&&col.y+o.h<=sh.h+e){const waste=(col.w-o.w)*o.h;if(!best||waste<best.waste-e)best={pg,sh,col,o,waste}}}
+      for(const o of ors){if(o.h<=sh.h+e&&sh.x+o.w<=W+e){const waste=(sh.h-o.h)*o.w*.5+.001;if(!best||waste<best.waste-e)best={pg,sh,col:null,o,waste}}}
+    }
+    if(best){const{pg,sh,o}=best;let col=best.col;if(!col){col={x:sh.x,w:o.w,y:0};sh.cols.push(col);sh.x+=o.w+G}
+      pg.boxes.push({it,x:col.x,y:sh.y+col.y,w:o.w,h:o.h,r:o.r});col.y+=o.h+G;continue}
+    const opts=ors.map(o=>({...o,n:Math.floor((W+G+e)/(o.w+G))})).filter(o=>o.n>0&&o.h<=H+e);
+    if(!opts.length)return null;
+    opts.sort((a,b)=>(b.n*b.w)-(a.n*a.w)||a.h-b.h);
+    let pg=pages.find(p=>opts.some(o=>p.y+o.h<=H+e));if(!pg){pg={shelves:[],y:0,boxes:[]};pages.push(pg)}
+    const o=opts.find(o=>pg.y+o.h<=H+e)||opts[0];
+    const sh={y:pg.y,h:o.h,x:o.w+G,cols:[{x:0,w:o.w,y:o.h+G}]};pg.shelves.push(sh);pg.y+=o.h+G;pg.boxes.push({it,x:0,y:sh.y,w:o.w,h:o.h,r:o.r});
+  }
+  // centre the block on the sheet
+  pages.forEach(pg=>{let mx=0,my=0;pg.boxes.forEach(b=>{mx=Math.max(mx,b.x+b.w);my=Math.max(my,b.y+b.h)});const dx=M+(W-mx)/2,dy=M+(H-my)/2;pg.boxes.forEach(b=>{b.x+=dx;b.y+=dy})});
+  return pages;
+}
+let PAGES=[],PW=210,PH=297;
+function layout(){
+  const pp=paper(),full=S.mode==='full',M=full?0:+S.margin||0,G=full?0:+S.gap||0;
+  const items=[];photos.forEach(p=>{const[w,h]=dims(p);for(let i=0;i<p.qty;i++)items.push({p,w,h})});
+  items.sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h)||Math.min(b.w,b.h)-Math.min(a.w,a.h)||a.p.id-b.p.id);
+  const tries=(S.orient==='auto'?['p','l']:[S.orient]).map(o=>{const[w,h]=o==='l'?[pp[2],pp[1]]:[pp[1],pp[2]];return{w,h,pages:packOn(items,w,h,M,G)}}).filter(x=>x.pages);
+  if(items.length&&!tries.length){const big=items.find(i=>Math.min(i.w,i.h)>Math.min(pp[1],pp[2])-2*M||Math.max(i.w,i.h)>Math.max(pp[1],pp[2])-2*M);toast(t('too_big',big?big.p.name:''));PAGES=[];renderPages();return}
+  tries.sort((a,b)=>a.pages.length-b.pages.length||a.pages.reduce((s,p)=>s+p.shelves.length,0)-b.pages.reduce((s,p)=>s+p.shelves.length,0));
+  const best=tries[0]||{w:pp[1],h:pp[2],pages:[]};PW=best.w;PH=best.h;PAGES=best.pages;
+  renderPages();
+}
+
+// ---------- drawing ----------
+function drawPhoto(g,p,img,x,y,w,h,rot,k){
+  // x,y,w,h: the box on the sheet in px; rot: the photo is turned 90°
+  const[fw,fh]=rot?[h,w]:[w,h],bd=(S.mode==='full'?0:+S.border||0)*k;
+  g.save();g.translate(x+w/2,y+h/2);if(rot)g.rotate(Math.PI/2);
+  g.fillStyle='#fff';g.fillRect(-fw/2,-fh/2,fw,fh);
+  const iw=Math.max(1,fw-2*bd),ih=Math.max(1,fh-2*bd);
+  g.beginPath();g.rect(-iw/2,-ih/2,iw,ih);g.clip();
+  const sc=Math.max(iw/img.width,ih/img.height)*p.zoom,dw=img.width*sc,dh=img.height*sc;
+  g.drawImage(img,-dw/2-p.ox*(dw-iw)/2,-dh/2-p.oy*(dh-ih)/2,dw,dh);
+  g.restore();
+}
+function drawPage(g,pg,k,getImg){
+  g.fillStyle='#fff';g.fillRect(0,0,PW*k,PH*k);
+  pg.boxes.forEach(b=>drawPhoto(g,b.it.p,getImg(b.it.p),b.x*k,b.y*k,b.w*k,b.h*k,b.r,k));
+  if(S.mode!=='full'&&S.marks&&+S.margin>0){
+    const xs=new Set(),ys=new Set();pg.boxes.forEach(b=>{xs.add(+b.x.toFixed(2));xs.add(+(b.x+b.w).toFixed(2));ys.add(+b.y.toFixed(2));ys.add(+(b.y+b.h).toFixed(2))});
+    let x0=1e9,y0=1e9,x1=0,y1=0;pg.boxes.forEach(b=>{x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)});
+    const L=Math.min(5,Math.max(1.5,Math.min(y0,x0)-.8));g.strokeStyle='#8a8a8a';g.lineWidth=Math.max(1,.2*k);g.beginPath();
+    xs.forEach(x=>{g.moveTo(x*k,(y0-.6-L)*k);g.lineTo(x*k,(y0-.6)*k);g.moveTo(x*k,(y1+.6)*k);g.lineTo(x*k,(y1+.6+L)*k)});
+    ys.forEach(y=>{g.moveTo((x0-.6-L)*k,y*k);g.lineTo((x0-.6)*k,y*k);g.moveTo((x1+.6)*k,y*k);g.lineTo((x1+.6+L)*k,y*k)});
+    g.stroke();
+  }
+}
+let rT=0;
+function renderPages(){
+  clearTimeout(rT);rT=setTimeout(()=>{
+    const box=$('#pages');box.innerHTML='';const n=photos.reduce((a,p)=>a+p.qty,0),pp=paper();
+    $('#sum').textContent=n?t('sum',n,PAGES.length,pp[3]||pp[0]):t('none');
+    $('#bPrint').disabled=$('#bPdf').disabled=!PAGES.length;
+    if(!PAGES.length){box.innerHTML=`<p class="empty">${esc(t('none'))}</p>`;return}
+    PAGES.forEach((pg,i)=>{const d=document.createElement('div');d.className='pg';const c=document.createElement('canvas'),k=Math.min(3.2,(window.innerWidth<700?window.innerWidth-60:360)/PW)*(devicePixelRatio>1?1.5:1);
+      c.width=Math.round(PW*k);c.height=Math.round(PH*k);drawPage(c.getContext('2d'),pg,k,prevOf);
+      c.onclick=e=>{const r=c.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*PW,my=(e.clientY-r.top)/r.height*PH,b=pg.boxes.find(b=>mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h);if(b)openEd(b.it.p)};
+      const s=document.createElement('span');s.textContent=t('page',i+1,PAGES.length,`${pp[3]||pp[0]} ${PW>PH?t('o_l'):t('o_p')}`);d.append(c,s);box.append(d)});
+  },60);
+}
+
+// ---------- photo list ----------
+function sizeOptions(sel){const grp=(g,lab)=>`<optgroup label="${esc(lab)}">`+SIZES.filter(s=>s[3]===g).map(s=>`<option value="${s[0]}"${s[0]===sel?' selected':''}>${esc(sizeLabel(s))}</option>`).join('')+'</optgroup>';
+  return grp('p',t('g_photo'))+grp('id',t('g_id'))+`<option value="custom"${sel==='custom'?' selected':''}>${esc(t('custom'))}</option>`}
+function renderList(){
+  $('#list').innerHTML=photos.map(p=>`<div class="ph" data-id="${p.id}"><img src="${p.thumb}" alt="" data-a="edit" title="${esc(t('edit'))}">
+   <div><div class="nm">${esc(p.name)}</div><div class="ctl"><select data-k="size" aria-label="size">${sizeOptions(p.size)}</select><span class="qty"><button data-a="minus" aria-label="−">−</button><span>${p.qty}</span><button data-a="plus" aria-label="+">+</button></span>
+   ${p.size==='custom'?`<div class="cus"><input type="number" min="10" max="297" data-k="cw" value="${p.cw}" aria-label="${esc(t('w'))}" placeholder="${esc(t('w'))}"><input type="number" min="10" max="297" data-k="ch" value="${p.ch}" aria-label="${esc(t('h'))}" placeholder="${esc(t('h'))}"></div>`:''}</div></div>
+   <div class="acts"><button data-a="edit" title="${esc(t('edit'))}" aria-label="${esc(t('edit'))}">✏️</button><button data-a="del" title="${esc(t('del'))}" aria-label="${esc(t('del'))}">🗑</button></div></div>`).join('');
+}
+$('#list').addEventListener('click',e=>{const a=e.target.dataset.a,row=e.target.closest('.ph');if(!a||!row)return;const p=photos.find(x=>x.id===+row.dataset.id);if(!p)return;
+  if(a==='plus')p.qty=Math.min(200,p.qty+1);else if(a==='minus')p.qty=Math.max(1,p.qty-1);else if(a==='del')photos=photos.filter(x=>x!==p);else if(a==='edit'){openEd(p);return}
+  renderList();layout()});
+$('#list').addEventListener('change',e=>{const k=e.target.dataset.k,row=e.target.closest('.ph');if(!k||!row)return;const p=photos.find(x=>x.id===+row.dataset.id);if(!p)return;
+  if(k==='size'){p.size=e.target.value;const s=sizeOf(p.size);if(s[3]==='id')p.land=false;renderList()}else p[k]=Math.max(10,Math.min(297,+e.target.value||50));layout()});
+$('#bAdd').onclick=()=>$('#file').click();
+$('#file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
+const dr=$('#drop');['dragenter','dragover'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.add('over')}));['dragleave','drop'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.remove('over')}));
+dr.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();if(!dr.contains(e.target))addFiles([...e.dataTransfer.files])});
+$('#bAll').onclick=()=>{photos.forEach(p=>{p.size=S.defSize;if(sizeOf(p.size)[3]==='id')p.land=false;else p.land=p.src.width>p.src.height*1.02});renderList();layout()};
+
+// ---------- photo editor ----------
+let edP=null,drag=null;
+function openEd(p){edP=p;$('#edT').textContent=p.name;syncEd();$('#ed').hidden=false;drawEd()}
+function syncEd(){const p=edP;[['eZoom','zoom',v=>Math.round(v*100)+'%'],['eBr','br',v=>v],['eCt','ct',v=>v],['eSat','sat',v=>v],['eWarm','warm',v=>v>0?'+'+v:v]].forEach(([id,k,f])=>{$('#'+id).value=p[k];$('#o'+id.slice(1)).textContent=f(p[k])});
+  $('#eTone').innerHTML=TONES.map(x=>`<button data-tone="${x}" class="${p.tone===x?'on':''}">${esc(t('t_'+x))}</button>`).join('');
+  $('#eBg').checked=p.bg;$('#eBgC').innerHTML=p.bg?BGC.map(c=>`<button class="sw${p.bgc===c?' on':''}" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join(''):''}
+function drawEd(){if(!edP)return;const p=edP,[w,h]=dims(p),c=$('#edCv'),max=Math.min(460,(c.parentElement.clientWidth||480)-4),k=Math.min(max/w,380/h),dpr=devicePixelRatio||1;
+  c.width=Math.round(w*k*dpr);c.height=Math.round(h*k*dpr);c.style.width=Math.round(w*k)+'px';c.style.height=Math.round(h*k)+'px';
+  const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);drawPhoto(g,p,prevOf(p),0,0,c.width,c.height,false,k*dpr)}
+let edT=0;const edChanged=(heavy)=>{if(heavy)dirty(edP);clearTimeout(edT);edT=setTimeout(()=>{drawEd();renderPages()},heavy?120:16)};
+[['eZoom','zoom',0],['eBr','br',1],['eCt','ct',1],['eSat','sat',1],['eWarm','warm',1]].forEach(([id,k,h])=>$('#'+id).addEventListener('input',e=>{edP[k]=+e.target.value;syncEd();edChanged(h)}));
+$('#eTone').onclick=e=>{const x=e.target.dataset.tone;if(!x)return;edP.tone=x;syncEd();edChanged(1)};
+$('#eBg').onchange=async e=>{const p=edP;p.bg=e.target.checked;syncEd();if(p.bg){await getMask(p);syncEd()}dirty(p);drawEd();renderPages()};
+$('#eBgC').onclick=e=>{const c=e.target.dataset.c;if(!c)return;edP.bgc=c;syncEd();edChanged(1)};
+$('#eRot').onclick=()=>{edP.land=!edP.land;edP.ox=edP.oy=0;drawEd();layout()};
+$('#eReset').onclick=()=>{Object.assign(edP,{zoom:1,ox:0,oy:0,br:100,ct:100,sat:100,warm:0,tone:'none',bg:false});dirty(edP);syncEd();drawEd();renderPages()};
+const closeEd=()=>{$('#ed').hidden=true;edP=null;renderPages()};
+$('#eDone').onclick=closeEd;$('#edX').onclick=closeEd;$('#ed').addEventListener('click',e=>{if(e.target.id==='ed')closeEd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ed').hidden)closeEd()});
+const cv=$('#edCv');
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox:edP.ox,oy:edP.oy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag||!edP)return;const p=edP,img=prevOf(p),r=cv.getBoundingClientRect(),[w,h]=dims(p),k=r.width/w,bd=(S.mode==='full'?0:+S.border||0)*k,iw=r.width-2*bd,ih=r.height-2*bd,sc=Math.max(iw/img.width,ih/img.height)*p.zoom,rx=(img.width*sc-iw)/2,ry=(img.height*sc-ih)/2;
+  if(rx>0.5)p.ox=Math.max(-1,Math.min(1,drag.ox-(e.clientX-drag.x)/rx));if(ry>0.5)p.oy=Math.max(-1,Math.min(1,drag.oy-(e.clientY-drag.y)/ry));edChanged(0)});
+['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,()=>{drag=null;cv.style.cursor=''}));
+cv.addEventListener('wheel',e=>{if(!edP)return;e.preventDefault();edP.zoom=Math.max(1,Math.min(3,edP.zoom*(e.deltaY<0?1.06:1/1.06)));syncEd();edChanged(0)},{passive:false});
+
+// ---------- output at 300 dpi ----------
+async function hiRes(){
+  // each photo: decode the original again, as large as its biggest print needs
+  const need=new Map();PAGES.forEach(pg=>pg.boxes.forEach(b=>{const px=Math.max(b.w,b.h)/25.4*300*b.it.p.zoom*1.15;need.set(b.it.p,Math.max(need.get(b.it.p)||0,px))}));
+  const out=new Map();
+  for(const[p,px]of need){let src=p.src;try{if(Math.max(p.src.width,p.src.height)<px){const im=await loadImage(p.file);src=scaled(im,Math.min(px,4000));URL.revokeObjectURL(im.src)}}catch(e){}out.set(p,adjusted(p,src))}
+  return out;
+}
+async function renderAll(){
+  const imgs=await hiRes(),k=300/25.4,res=[];
+  for(const pg of PAGES){const c=document.createElement('canvas');c.width=Math.round(PW*k);c.height=Math.round(PH*k);drawPage(c.getContext('2d'),pg,k,p=>imgs.get(p)||prevOf(p));
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));res.push({blob,w:c.width,h:c.height});c.width=c.height=1}
+  return res;
+}
+function busy(btn,fn){return async()=>{if(!PAGES.length){toast(t('no_photo'));return}const tx=btn.textContent;btn.disabled=true;btn.textContent=t('making');try{await fn()}catch(e){toast('✕ '+(e.message||e))}finally{btn.disabled=false;btn.textContent=tx}}}
+$('#bPrint').onclick=busy($('#bPrint'),async()=>{
+  const pages=await renderAll(),pa=$('#printArea');pa.querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src));pa.innerHTML='';
+  let st=$('#pageStyle');if(!st){st=document.createElement('style');st.id='pageStyle';document.head.append(st)}
+  st.textContent=`@page{size:${PW}mm ${PH}mm;margin:0}@media print{html,body{margin:0;padding:0;background:#fff}#printArea img{width:${PW}mm;height:${PH}mm}}`;
+  await Promise.all(pages.map(p=>new Promise(ok=>{const im=new Image();im.onload=ok;im.onerror=ok;im.src=URL.createObjectURL(p.blob);pa.append(im)})));
+  setTimeout(()=>window.print(),100);
+});
+// a small PDF writer: one full-page JPEG per sheet, page size exactly the paper
+async function makePdf(pages){
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const W=(PW*72/25.4).toFixed(2),H=(PH*72/25.4).toFixed(2),n=pages.length;
+  push('%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n');
+  const obj=(i,body)=>{off[i]=len;push(`${i} 0 obj\n`);body();push('\nendobj\n')};
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>push(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`));
+  for(let i=0;i<n;i++){const P=3+i*3,C=P+1,I=P+2,jpg=new Uint8Array(await pages[i].blob.arrayBuffer()),cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(P,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${I} 0 R >> >> /Contents ${C} 0 R >>`));
+    obj(C,()=>push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(I,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${pages[i].w} /Height ${pages[i].h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);push('\nendstream')})}
+  const total=3+n*3,xref=len;push(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for(let i=1;i<total;i++)push(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  push(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+$('#bPdf').onclick=busy($('#bPdf'),async()=>{
+  const pdf=await makePdf(await renderAll()),a=document.createElement('a'),d=new Date();
+  a.href=URL.createObjectURL(pdf);a.download=`in-anh-${S.paper}-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.pdf`;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast(t('pdf_ok'));
+});
+
+// ---------- settings ----------
+function applyLang(){
+  document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));document.title=t('title')+' · Tiệm in Việt tại Hàn';
+  $('#paper').innerHTML=PAPERS.map(p=>`<option value="${p[0]}">${esc(p[3]||p[0])} · ${p[1]}×${p[2]} mm</option>`).join('');$('#paper').value=S.paper;
+  $('#media').innerHTML=['glossy','matte'].map(m=>`<option value="${m}">${esc(t(m))}</option>`).join('');$('#media').value=S.media;
+  $('#defSize').innerHTML=sizeOptions(S.defSize).replace(/<option value="custom"[^>]*>[^<]*<\/option>/,'');$('#defSize').value=S.defSize;
+  syncForm();renderList();if(edP)syncEd();renderPages();
+}
+function syncForm(){
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.lang));
+  document.querySelectorAll('#orient button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.orient));
+  document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));
+  $('#margin').value=S.margin;$('#gap').value=S.gap;$('#border').value=S.border;$('#marks').checked=S.marks;
+  const full=S.mode==='full';$('#mNums').style.display=full?'none':'';$('#marks').closest('label').style.display=full?'none':'';
+  $('#modeNote').textContent=t(full?'n_full':'n_margin');const pp=paper();$('#printNote').textContent=t('printNote',`${pp[3]||pp[0]} (${pp[1]}×${pp[2]} mm)`,t(S.media));
+}
+$('#lang').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.lang=v;save();applyLang()};
+$('#orient').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.orient=v;save();syncForm();layout()};
+$('#mode').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.mode=v;save();syncForm();photos.forEach(dirty);layout()};
+$('#paper').onchange=e=>{S.paper=e.target.value;save();syncForm();layout()};
+$('#media').onchange=e=>{S.media=e.target.value;save();syncForm()};
+$('#defSize').onchange=e=>{S.defSize=e.target.value;save()};
+[['margin',0,30],['gap',0,20],['border',0,20]].forEach(([k,lo,hi])=>$('#'+k).addEventListener('input',e=>{const v=+e.target.value;if(e.target.value===''||isNaN(v))return;S[k]=Math.max(lo,Math.min(hi,v));save();layout();if(edP)drawEd()}));
+$('#marks').onchange=e=>{S.marks=e.target.checked;save();renderPages()};
+window.addEventListener('resize',()=>{renderPages();if(edP)drawEd()});
+applyLang();layout();
+</script>
+</body>
+</html>

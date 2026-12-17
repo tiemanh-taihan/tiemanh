@@ -180,6 +180,11 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
 .swp{font-size:14px;color:var(--blue);margin:8px 0 0;font-weight:500}
 #dzCv{width:100%;max-width:420px;display:block;margin:8px auto 0;border-radius:6px;box-shadow:0 6px 20px rgba(60,70,120,.18);touch-action:none;cursor:pointer;background:#fff}
 #dzSel{display:none;margin-top:8px}#dzSel.on{display:block}
+#dzRealBox{margin:8px auto 0;max-width:420px;border-radius:10px;overflow:hidden;box-shadow:0 6px 20px rgba(60,70,120,.18)}#dzRv{display:block;width:100%}
+#shG{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:2px}#shG button{flex:0 0 auto;width:58px;height:58px;padding:0;border-radius:8px;overflow:hidden;border:2px solid transparent;position:relative;background:#fff}#shG button.on{border-color:var(--pink)}#shG img{width:100%;height:100%;object-fit:cover;display:block}
+#shG .gx{position:absolute;top:0;right:0;width:20px;height:20px;min-height:0;border-radius:0 0 0 8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:20px;text-align:center}
+#catVid{margin:10px 0 0}#catVid:empty{display:none}#catVid .vbox{position:relative;width:100%;max-width:420px;aspect-ratio:9/16;max-height:70vh;margin:6px auto 0;border-radius:12px;overflow:hidden;background:#000}#catVid .vbox.wide{aspect-ratio:16/9}#catVid iframe,#catVid video{position:absolute;inset:0;width:100%;height:100%;border:0}
+#catVid h4{margin:0}#catVid .r{margin-top:6px}
 .tpl img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
 #pEd{position:fixed;inset:0;background:rgba(40,45,75,.42);display:grid;place-items:center;z-index:21;padding:14px}#pEd[hidden]{display:none}
 .peWrap{margin-top:10px;background:var(--soft);border-radius:14px;padding:8px;display:grid;place-items:center}
@@ -211,6 +216,7 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
     <h2><b class="z">★</b><span data-i="s_tpl">Kho mẫu</span></h2>
     <p class="note" style="margin-top:0" data-i="n_tpl">Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.</p>
     <div class="tabs" id="tplTabs" style="margin-top:10px"></div>
+    <div id="catVid"></div>
     <div class="tpls" id="tpls"></div>
     <div class="go"><button class="sec" id="b3d" data-i="b_3d">Xem thử sản phẩm 3D</button><button class="staff" id="bProds" data-i="b_prods">Quản lý sản phẩm của tiệm</button><button class="staff" id="bShop" data-i="b_shop">Thông tin tiệm và trang chủ</button></div>
   </section>
@@ -416,6 +422,7 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
   <div class="pgs" id="shPgs">
    <div class="pgx">
     <img id="shI" alt="">
+    <div id="shG"></div><input type="file" id="shGF" accept="image/*" multiple hidden>
     <p class="swp" id="shSwp" data-i="sc_swipe">Vuốt sang phải để tự xếp ảnh của bạn vào mẫu →</p>
     <p id="shD" style="margin:10px 0 0"></p>
     <p style="margin:6px 0 0;font-size:18px;font-weight:700;color:var(--pink)" id="shP"></p>
@@ -424,7 +431,10 @@ h4{margin:14px 0 2px;font-size:14px;font-weight:600}
    <div class="pgx" id="dzPg">
     <p class="note" style="margin-top:4px" data-i="dz_tap">Bấm vào ô để chọn ảnh, kéo để căn ảnh, cuộn chuột hoặc kéo thanh để phóng to.</p>
     <canvas id="dzCv" width="400" height="500"></canvas>
+    <div id="dzRealBox" hidden><canvas id="dzRv"></canvas></div>
+    <div class="go" id="dzRealR" style="margin-top:8px"><button class="sec" id="dzRealB" data-i="dz_real">👀 Xem như thật</button></div>
     <div id="dzSel"><div class="sl"><span data-i="dz_zoom">Phóng to</span><input type="range" id="dzZ" min="1" max="3" step="0.01" value="1"><output id="dzZo"></output></div>
+      <div class="sl" id="dzRw"><span data-i="dz_rot">Xoay</span><input type="range" id="dzR" min="-45" max="45" step="1" value="0"><output id="dzRo"></output></div>
       <div class="r"><button id="dzCh" data-i="dz_change">Đổi ảnh</button><button id="dzRm" class="del" data-i="dz_remove">Bỏ ảnh</button></div></div>
     <div class="r"><button id="dzAdd" data-i="dz_add">Thêm nhiều ảnh</button><span class="note" style="margin:0" data-i="dz_theme">Tông màu</span><span class="tabs" id="dzTh"></span></div>
     <input type="file" id="dzF" accept="image/*" multiple hidden>
@@ -487,13 +497,13 @@ if(window.crypto&&!crypto.randomUUID)crypto.randomUUID=()=>'10000000-1000-4000-8
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T={
-vi:{msg_btn:'Nhắn tin tư vấn',msg_long:'Nhắn Facebook để được tư vấn',sd_msg:'Messenger (link m.me)',c_add:'🛒 Thêm vào giỏ hàng',c_buy:'Mua ngay',c_title:'Giỏ hàng',c_added:'Đã thêm vào giỏ hàng. Chọn thêm sản phẩm khác hoặc gửi đơn ở bước cuối.',c_empty:'Chưa có ảnh trong thiết kế này.',c_cur:'Đang thiết kế',c_line:'🛒 {0}',c_items:'Giỏ hàng ({0} món)',c_part:'Mở món {0}',h_start:'Bắt đầu thiết kế',h_best:'Sản phẩm bán chạy',h_all:'Tất cả sản phẩm',h_home:'← Trang chủ',h_call:'Gọi',b_shop:'Thông tin tiệm và trang chủ',sd_name:'Tên tiệm',sd_phone:'Số điện thoại',sd_intro:'Giới thiệu tiệm',sd_zalo:'Zalo (số hoặc link)',sd_fb:'Facebook (link trang)',sd_kakao:'KakaoTalk (link)',sd_addr:'Địa chỉ, giờ mở cửa',sd_logo:'Chọn logo tiệm',sd_best:'Sản phẩm bán chạy (hiện trên trang chủ)',sd_save:'Lưu trang chủ',sd_saved:'Đã lưu trang chủ.',shop_intro:'In ảnh, ảnh thẻ, khung ảnh, khung đèn, móc khoá, lịch, thiệp… làm từ ảnh của bạn.\nGửi ảnh online, tiệm in xong báo bạn hoặc gửi 택배 tận nơi.',
+vi:{cat_vid:'🎬 Video {0}',p_chibiH:'Chibi cầm tay',dz_rot:'Xoay',dz_face:'Đang tách nền, lấy khuôn mặt…',dz_faceFail:'Không tách được nền tự động. Tiệm sẽ cắt giúp khi in.',dz_faceTap:'Bấm vào ô mặt để chọn ảnh. Kéo để dời mặt, kéo thanh để phóng to và xoay.',dz_real:'👀 Xem như thật',dz_real2:'✏️ Quay lại sửa',cv_face:'Ô mặt',cv_faceH:'Bấm 🙂 để đổi ô thành ô mặt: khách tải ảnh, web tự tách nền lấy phần đầu đặt lên thân chibi.',g_add:'＋ Thêm ảnh mẫu',g_saved:'Đã lưu ảnh mẫu.',g_vidL:'Video của mục này (link YouTube, TikTok hoặc Facebook)',g_vidS:'Lưu video',g_vidX:'Bỏ video',g_open:'Xem video',msg_btn:'Nhắn tin tư vấn',msg_long:'Nhắn Facebook để được tư vấn',sd_msg:'Messenger (link m.me)',c_add:'🛒 Thêm vào giỏ hàng',c_buy:'Mua ngay',c_title:'Giỏ hàng',c_added:'Đã thêm vào giỏ hàng. Chọn thêm sản phẩm khác hoặc gửi đơn ở bước cuối.',c_empty:'Chưa có ảnh trong thiết kế này.',c_cur:'Đang thiết kế',c_line:'🛒 {0}',c_items:'Giỏ hàng ({0} món)',c_part:'Mở món {0}',h_start:'Bắt đầu thiết kế',h_best:'Sản phẩm bán chạy',h_all:'Tất cả sản phẩm',h_home:'← Trang chủ',h_call:'Gọi',b_shop:'Thông tin tiệm và trang chủ',sd_name:'Tên tiệm',sd_phone:'Số điện thoại',sd_intro:'Giới thiệu tiệm',sd_zalo:'Zalo (số hoặc link)',sd_fb:'Facebook (link trang)',sd_kakao:'KakaoTalk (link)',sd_addr:'Địa chỉ, giờ mở cửa',sd_logo:'Chọn logo tiệm',sd_best:'Sản phẩm bán chạy (hiện trên trang chủ)',sd_save:'Lưu trang chủ',sd_saved:'Đã lưu trang chủ.',shop_intro:'In ảnh, ảnh thẻ, khung ảnh, khung đèn, móc khoá, lịch, thiệp… làm từ ảnh của bạn.\nGửi ảnh online, tiệm in xong báo bạn hoặc gửi 택배 tận nơi.',
 cv_pick:'Chọn file PDF hoặc PNG từ Canva',cv_hint:'Trên Canva: thiết kế đúng cỡ in, đặt hình chữ nhật hoặc hình tròn màu xanh lá #00FF00 vào chỗ để ảnh khách, chữ cứ gõ chữ mẫu như bình thường. Tải xuống dạng PDF In (PDF Print). Web tự nhận chữ, phông, cỡ, màu và các ô ảnh.',cv_reading:'Đang đọc file PDF…',cv_pdfok:'Đã nhận {0} ô ảnh và {1} dòng chữ từ PDF. Kiểm tra lại phông chữ từng dòng bên dưới.',cv_pdffail:'Không đọc được file PDF: {0}',cv_wt:'Độ đậm',cv_it:'Nghiêng',cv_multi:'Nhiều màu (mỗi chữ cái)',cv_stroke:'Màu viền',cv_sw:'Viền dày (mm)',cv_shadow:'Đổ bóng',cv_curve:'Uốn cong (độ)',cv_ls:'Giãn chữ',cv_upfont:'Tải phông',cv_fonthint:'Gõ đúng tên phông như trên Canva (phông Google tự tải), hoặc bấm Tải phông để chọn file .ttf/.otf.',cv_fontok:'Đã thêm phông {0}.',
 pk_photo:'Ảnh sản phẩm (1 ô ảnh)',pk_design:'Mẫu thiết kế từ Canva (nhiều ô, có chữ)',cv_w:'Rộng bản in (mm)',cv_h:'Cao bản in (mm)',cv_found:'Tìm thấy {0} ô để ảnh. Bấm × để bỏ ô thừa.',cv_none:'Không thấy ô trống nào. Trên Canva hãy để chỗ ảnh trong suốt (Tải xuống PNG, tick Nền trong suốt) hoặc tô màu xanh lá #00FF00.',cv_slot:'Ô {0}',cv_texts:'Ô chữ cho khách điền',cv_addtx:'+ Thêm ô chữ',cv_photo:'Ảnh sản phẩm thật để khách xem (không bắt buộc)',cv_label:'Tên ô (khách thấy)',cv_def:'Chữ mẫu',cv_size:'Cỡ chữ (mm)',cv_color:'Màu',cv_font:'Kiểu chữ',cv_place:'Đặt chỗ',cv_placing:'Bấm lên mẫu để đặt',f_round:'Tròn mập',f_script:'Viết tay',f_sans:'Thường',f_serif:'Có chân',cv_need:'Cần tên sản phẩm, file Canva và ít nhất 1 ô ảnh.',cv_newtx:'Chữ mới',
 sc_tab1:'Ảnh mẫu',sc_tab2:'Tự xếp ảnh',sc_swipe:'Vuốt sang phải để tự xếp ảnh của bạn vào mẫu →',sc_shop:'Gửi ảnh, để tiệm thiết kế giúp',dz_tap:'Bấm vào ô để chọn ảnh, kéo để căn ảnh, cuộn chuột hoặc kéo thanh để phóng to.',dz_zoom:'Phóng to',dz_change:'Đổi ảnh',dz_remove:'Bỏ ảnh',dz_add:'Thêm nhiều ảnh',dz_theme:'Tông màu',th_pink:'Hồng',th_blue:'Xanh',dz_done:'Xong, dùng thiết kế này',dz_ok:'Đã tạo bản thiết kế {0}. Xem lại rồi gửi đơn nhé.',dz_missing:'Còn {0} ô chưa có ảnh. Bấm Xong lần nữa nếu vẫn muốn dùng.',
 sc_go:'Chọn mẫu này',sc_note:'Mẫu: {0}\nTên bé: \nNgày sinh: \nGiờ sinh: \nChiều dài (cm): \nCân nặng (kg): \nTên ở nhà: \nLời chúc: ',sc_done:'Đã chọn mẫu. Bạn thêm {0} ảnh ở bước 2 và điền thông tin của bé vào ô Ghi chú nhé.',sc_inc:'đã gồm in ảnh',
 cat_shop:'Sản phẩm của tiệm',b_prods:'Quản lý sản phẩm của tiệm',pe_title:'Sản phẩm của tiệm',pe_new:'Thêm sản phẩm mới',pe_editing:'Đang sửa: {0}',pe_cat:'Loại',pe_name:'Tên sản phẩm',pe_price:'Giá (mỗi cái)',pe_size:'Cỡ ảnh in',pe_per:'Số ảnh cho 1 cái',pe_img:'Chọn ảnh thật của sản phẩm',pe_hint:'Kéo chuột trên ảnh để khoanh ô chữ nhật đúng chỗ sẽ đặt ảnh của khách (ví dụ phần kính của khung).',pe_save:'Lưu sản phẩm',pe_edit:'Sửa',pe_del:'Xoá',pe_need:'Cần tên và ảnh sản phẩm.',pe_saved:'Đã lưu. Khách sẽ thấy sản phẩm này.',pe_local:'Đã lưu trên máy này. Đăng nhập tài khoản tiệm để khách cũng thấy.',pe_empty:'Chưa có sản phẩm nào. Thêm sản phẩm đầu tiên ở dưới.',v3_real:'Sản phẩm thật',sp_hint:'Ảnh của bạn đặt vào sản phẩm thật của tiệm',
-p_chibi:'Chibi',p_mirror:'Khung ảnh gương',p_lamp:'Khung đèn',p_frameN:'Khung thường',p_key:'Móc khoá',p_pend:'Con lắc chibi',p_book:'Sổ kỷ niệm',p_card:'Thiệp chúc mừng',p_cal:'Lịch ảnh',p_lam:'Ép plastic',p_print:'Ảnh in',
+p_chibi:'Chibi để bàn',p_mirror:'Khung ảnh gương',p_lamp:'Khung đèn',p_frameN:'Khung thường',p_key:'Móc khoá',p_pend:'Con lắc chibi',p_book:'Sổ kỷ niệm',p_card:'Thiệp chúc mừng',p_cal:'Lịch ảnh',p_lam:'Ép plastic',p_print:'Ảnh in',
 l_prod:'Sản phẩm',prod_none:'Chỉ in ảnh',l_lam:'Ép plastic cho ảnh (+{0} / ảnh)',line_lam:'Ép plastic × {0}',line_prod:'{0} × {1}',
 l_ship:'Cách nhận ảnh',sh_pickup:'Nhận tại tiệm',sh_main:'Gửi 택배 trong đất liền (+{0})',sh_island:'Gửi 택배 ra đảo (+{0})',ship_main:'Phí 택배',ship_island:'Phí 택배 ra đảo',l_addr:'Địa chỉ nhận hàng',need_addr:'Bạn nhập địa chỉ nhận hàng giúp tiệm nhé.',
 l_shipMain:'Phí 택배 đất liền',l_shipIsland:'Phụ thu ra đảo',price_prod:'Giá sản phẩm (mỗi cái)',price_size:'Giá in theo cỡ (mỗi tấm)',per_n:'{0} ảnh / cái',
@@ -519,13 +529,13 @@ s_export:'Xuất file in',l_dpi:'Độ phân giải',dpi300:'300 DPI (chuẩn)',
 tipMedia:'Trong driver chọn loại giấy: {0}.',tip1:'Khi in chọn Epson L8050, tỷ lệ 100% (kích thước thực), không chọn "Vừa trang".',tip2:'Khổ giấy trong driver phải giống khổ đã chọn ở bước 0.',tip3:'Chế độ không viền: tick Borderless trong driver.',tip4:'Nếu bản in bị lệch, đo số mm lệch rồi nhập vào ô Bù lệch máy ở bước 5.',
 working:'Đang xử lý…',saved_file:'Đã lưu {0}',save_fail:'Không lưu được: {0}',nothing:'Chưa có ảnh nào để in.',stats_empty:'Chưa có ảnh',stats:'{0} tờ {1} · {2} ảnh',page:'Trang {0} / {1} · {2} ảnh',sample:'Đang hiện ảnh mẫu. Xoá ảnh mẫu rồi thêm ảnh của khách.',empty:'Chọn cỡ ảnh và số lượng ở cột bên trái.',
 tag_kHalf:'반명함',tag_kPass:'hộ chiếu / thẻ Hàn',tag_us:'visa Mỹ',tag_kCard:'명함판',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Tự nhập…',s_tpl:'Kho mẫu',n_tpl:'Bấm một mẫu để thử ngay với ảnh đã thêm. Sau đó vẫn chỉnh được ở các bước bên dưới.',cat_id:'Ảnh thẻ',cat_photo:'Ảnh kỷ niệm',cat_frame:'Khung trang trí',tpl_applied:'Đã dùng mẫu: {0}',l_frame:'Khung trang trí',fr_none:'Không có',fr_polaroid:'Polaroid (có dòng chữ)',fr_color:'Viền màu',fr_round:'Bo góc',fr_film:'Dải phim',l_fcolor:'Màu viền',l_caption:'Dòng chữ dưới ảnh',tpl_n:'{0} tấm',offline_b:'Mất mạng',acct_title:'Tài khoản nhân viên',l_email:'Email',l_pass:'Mật khẩu',b_login:'Đăng nhập',b_signup:'Tạo tài khoản',b_logout:'Đăng xuất',logged:'Đang đăng nhập: {0}',not_staff:'Email này chưa có trong danh sách nhân viên. Nhờ chủ tiệm thêm vào.',add_staff:'Thêm email nhân viên',b_add:'Thêm',staff_added:'Đã thêm {0}',signup_sent:'Đã tạo tài khoản. Mở email để bấm xác nhận rồi đăng nhập.',login_fail:'Chưa đăng nhập được: {0}',offline:'Đang mất mạng: đơn sẽ lưu trên máy này.',no_cloud:'Chưa đăng nhập: đơn chỉ lưu trên máy này.',local_only:'chỉ trên máy này',src_customer:'Khách đặt',src_shop:'Tại tiệm',st_new:'Mới',st_printing:'Đang in',st_done:'Xong',st_cancelled:'Huỷ',new_orders:'Có {0} đơn mới của khách',cust_link:'Link cho khách tự đặt:',b_copy:'Sao chép link',copied:'Đã sao chép link',title_k:'Đặt in ảnh',sub_k:'Chọn mẫu, thêm ảnh của bạn rồi gửi đơn cho tiệm',s_send:'Gửi đơn cho tiệm',n_send:'Tiệm sẽ liên hệ bạn qua số điện thoại hoặc Zalo/FB khi in xong.',b_send:'Gửi đơn',need_contact:'Vui lòng nhập tên và số điện thoại / Zalo.',need_photo:'Hãy thêm ít nhất một ảnh của bạn.',sending:'Đang gửi ảnh {0}/{1}…',sent:'Tiệm đã nhận đơn của bạn.',sent_code:'Mã đơn',b_new:'Đặt đơn khác',send_fail:'Gửi chưa được: {0}',saved_cloud:'Đã lưu đơn, mọi máy đều thấy.',loading:'Đang tải…',orders_cloud:'Đơn chung cho mọi máy'},
-en:{msg_btn:'Chat with us',msg_long:'Message us on Facebook',sd_msg:'Messenger (m.me link)',c_add:'🛒 Add to cart',c_buy:'Buy now',c_title:'Cart',c_added:'Added to the cart. Choose another product, or send the order at the last step.',c_empty:'This design has no photos yet.',c_cur:'Designing now',c_line:'🛒 {0}',c_items:'Cart ({0} items)',c_part:'Open item {0}',h_start:'Start designing',h_best:'Best sellers',h_all:'All products',h_home:'← Home',h_call:'Call',b_shop:'Shop info and home page',sd_name:'Shop name',sd_phone:'Phone',sd_intro:'About the shop',sd_zalo:'Zalo (number or link)',sd_fb:'Facebook (page link)',sd_kakao:'KakaoTalk (link)',sd_addr:'Address, opening hours',sd_logo:'Choose the shop logo',sd_best:'Best sellers (shown on the home page)',sd_save:'Save home page',sd_saved:'Home page saved.',shop_intro:'Photo prints, ID photos, frames, light-up frames, keychains, calendars, cards… made from your photos.\nSend photos online: we print and let you know, or ship by courier.',
+en:{cat_vid:'🎬 Video: {0}',p_chibiH:'Handheld chibi',dz_rot:'Rotate',dz_face:'Removing the background, finding the face…',dz_faceFail:'Could not remove the background automatically. The shop will cut it when printing.',dz_faceTap:'Tap the face area to choose a photo. Drag to move the face, use the sliders to zoom and rotate.',dz_real:'👀 See it for real',dz_real2:'✏️ Back to editing',cv_face:'Face',cv_faceH:'Tap 🙂 to make a box a face box: the customer uploads a photo and the web cuts out the head onto the chibi body.',g_add:'＋ Add sample photos',g_saved:'Sample photos saved.',g_vidL:'Video for this category (YouTube, TikTok or Facebook link)',g_vidS:'Save video',g_vidX:'Remove video',g_open:'Watch video',msg_btn:'Chat with us',msg_long:'Message us on Facebook',sd_msg:'Messenger (m.me link)',c_add:'🛒 Add to cart',c_buy:'Buy now',c_title:'Cart',c_added:'Added to the cart. Choose another product, or send the order at the last step.',c_empty:'This design has no photos yet.',c_cur:'Designing now',c_line:'🛒 {0}',c_items:'Cart ({0} items)',c_part:'Open item {0}',h_start:'Start designing',h_best:'Best sellers',h_all:'All products',h_home:'← Home',h_call:'Call',b_shop:'Shop info and home page',sd_name:'Shop name',sd_phone:'Phone',sd_intro:'About the shop',sd_zalo:'Zalo (number or link)',sd_fb:'Facebook (page link)',sd_kakao:'KakaoTalk (link)',sd_addr:'Address, opening hours',sd_logo:'Choose the shop logo',sd_best:'Best sellers (shown on the home page)',sd_save:'Save home page',sd_saved:'Home page saved.',shop_intro:'Photo prints, ID photos, frames, light-up frames, keychains, calendars, cards… made from your photos.\nSend photos online: we print and let you know, or ship by courier.',
 cv_pick:'Choose the PDF or PNG from Canva',cv_hint:'In Canva: design at the real print size, put a green #00FF00 rectangle or circle where each customer photo goes, and type sample text as usual. Download as PDF Print. The web reads the text, font, size, colour and photo areas by itself.',cv_reading:'Reading the PDF…',cv_pdfok:'Found {0} photo areas and {1} text lines in the PDF. Check the font of each line below.',cv_pdffail:'Could not read the PDF: {0}',cv_wt:'Weight',cv_it:'Italic',cv_multi:'Several colours (per letter)',cv_stroke:'Outline colour',cv_sw:'Outline (mm)',cv_shadow:'Shadow',cv_curve:'Curve (degrees)',cv_ls:'Spacing',cv_upfont:'Upload font',cv_fonthint:'Type the font name as in Canva (Google fonts load by themselves), or tap Upload font to choose a .ttf/.otf file.',cv_fontok:'Font {0} added.',
 pk_photo:'Product photo (one photo area)',pk_design:'Canva design (several photos, with text)',cv_w:'Print width (mm)',cv_h:'Print height (mm)',cv_found:'Found {0} photo areas. Tap × to drop extra ones.',cv_none:'No empty areas found. In Canva leave the photo areas transparent (Download PNG with transparent background) or fill them with green #00FF00.',cv_slot:'Area {0}',cv_texts:'Text for the customer to fill in',cv_addtx:'+ Add a text box',cv_photo:'Real product photo for customers (optional)',cv_label:'Box name (customers see it)',cv_def:'Sample text',cv_size:'Text size (mm)',cv_color:'Colour',cv_font:'Font',cv_place:'Place',cv_placing:'Tap the design to place it',f_round:'Rounded',f_script:'Handwriting',f_sans:'Plain',f_serif:'Serif',cv_need:'A product name, the Canva file and at least one photo area are needed.',cv_newtx:'New text',
 sc_tab1:'Sample',sc_tab2:'Place my photos',sc_swipe:'Swipe right to place your own photos in this design →',sc_shop:'Send photos, the shop designs it',dz_tap:'Tap a box to choose a photo, drag to move it, scroll or use the slider to zoom.',dz_zoom:'Zoom',dz_change:'Change photo',dz_remove:'Remove photo',dz_add:'Add several photos',dz_theme:'Colours',th_pink:'Pink',th_blue:'Blue',dz_done:'Done, use this design',dz_ok:'Design made at {0}. Check it, then send the order.',dz_missing:'{0} boxes have no photo yet. Tap Done again to use it anyway.',
 sc_go:'Choose this design',sc_note:'Design: {0}\nBaby name: \nBirth date: \nBirth time: \nLength (cm): \nWeight (kg): \nNickname: \nWish: ',sc_done:'Design chosen. Add {0} photos in step 2 and write the baby details in Notes.',sc_inc:'printing included',
 cat_shop:'Our products',b_prods:'Manage shop products',pe_title:'Shop products',pe_new:'Add a new product',pe_editing:'Editing: {0}',pe_cat:'Type',pe_name:'Product name',pe_price:'Price (each)',pe_size:'Print size',pe_per:'Photos per piece',pe_img:'Choose a real photo of the product',pe_hint:'Drag on the picture to mark the rectangle where the customer photo goes (for example the glass of the frame).',pe_save:'Save product',pe_edit:'Edit',pe_del:'Delete',pe_need:'A name and a product photo are needed.',pe_saved:'Saved. Customers will see this product.',pe_local:'Saved on this computer. Sign in with the shop account so customers see it too.',pe_empty:'No products yet. Add the first one below.',v3_real:'Real product',sp_hint:'Your photo in the shop\'s real product',
-p_chibi:'Chibi',p_mirror:'Mirror photo frame',p_lamp:'Light-up frame',p_frameN:'Photo frame',p_key:'Keychain',p_pend:'Chibi wobble stand',p_book:'Memory book',p_card:'Greeting card',p_cal:'Photo calendar',p_lam:'Lamination',p_print:'Print',
+p_chibi:'Desk chibi standee',p_mirror:'Mirror photo frame',p_lamp:'Light-up frame',p_frameN:'Photo frame',p_key:'Keychain',p_pend:'Chibi wobble stand',p_book:'Memory book',p_card:'Greeting card',p_cal:'Photo calendar',p_lam:'Lamination',p_print:'Print',
 l_prod:'Product',prod_none:'Prints only',l_lam:'Laminate the photos (+{0} / photo)',line_lam:'Lamination × {0}',line_prod:'{0} × {1}',
 l_ship:'Delivery',sh_pickup:'Pick up at the shop',sh_main:'Courier, mainland (+{0})',sh_island:'Courier to an island (+{0})',ship_main:'Courier',ship_island:'Courier to island',l_addr:'Delivery address',need_addr:'Please enter the delivery address.',
 l_shipMain:'Courier fee, mainland',l_shipIsland:'Island extra',price_prod:'Product price (each)',price_size:'Print price by size (each)',per_n:'{0} photos each',
@@ -551,13 +561,13 @@ s_export:'Export for printing',l_dpi:'Resolution',dpi300:'300 DPI (standard)',dp
 tipMedia:'In the driver, set paper type: {0}.',tip1:'Print to the Epson L8050 at 100% (actual size), not "Fit to page".',tip2:'Set the same paper size in the driver as in step 0.',tip3:'Borderless mode: tick Borderless in the driver.',tip4:'If prints come out shifted, measure it in mm and enter it as printer offset in step 5.',
 working:'Working…',saved_file:'Saved {0}',save_fail:'Could not save: {0}',nothing:'No photos to print yet.',stats_empty:'No photos',stats:'{0} × {1} · {2} photos',page:'Page {0} / {1} · {2} photos',sample:'Showing sample photos. Delete them and add your customer\'s photos.',empty:'Choose sizes and quantities on the left.',
 tag_kHalf:'Korean half-ID',tag_kPass:'passport / Korean ID',tag_us:'US visa',tag_kCard:'business-card size',tag_a4:'A4',tag_a5:'A5',tag_a6:'A6',sizeCustom:'Custom…',s_tpl:'Templates',n_tpl:'Click a template to try it with the photos you added. You can still change everything in the steps below.',cat_id:'ID photos',cat_photo:'Keepsake prints',cat_frame:'Decorative frames',tpl_applied:'Template: {0}',l_frame:'Decorative frame',fr_none:'None',fr_polaroid:'Polaroid (with caption)',fr_color:'Colour border',fr_round:'Rounded corners',fr_film:'Film strip',l_fcolor:'Border colour',l_caption:'Caption under photo',tpl_n:'{0} prints',offline_b:'Offline',acct_title:'Staff account',l_email:'Email',l_pass:'Password',b_login:'Sign in',b_signup:'Create account',b_logout:'Sign out',logged:'Signed in: {0}',not_staff:'This email is not on the staff list yet. Ask the owner to add it.',add_staff:'Add staff email',b_add:'Add',staff_added:'Added {0}',signup_sent:'Account created. Open the email to confirm, then sign in.',login_fail:'Could not sign in: {0}',offline:'Offline: orders are saved on this computer.',no_cloud:'Not signed in: orders are saved on this computer only.',local_only:'this computer only',src_customer:'Customer',src_shop:'In shop',st_new:'New',st_printing:'Printing',st_done:'Done',st_cancelled:'Cancelled',new_orders:'{0} new customer order(s)',cust_link:'Customer order link:',b_copy:'Copy link',copied:'Link copied',title_k:'Order prints',sub_k:'Pick a template, add your photos and send the order to the shop',s_send:'Send the order',n_send:'The shop will contact you by phone or Zalo/Facebook when the prints are ready.',b_send:'Send order',need_contact:'Please enter your name and phone / Zalo.',need_photo:'Please add at least one of your photos.',sending:'Uploading photo {0}/{1}…',sent:'The shop has received your order.',sent_code:'Order code',b_new:'Place another order',send_fail:'Could not send: {0}',saved_cloud:'Order saved for all computers.',loading:'Loading…',orders_cloud:'Shared orders'},
-ko:{msg_btn:'상담 메시지',msg_long:'페이스북 메시지로 상담하기',sd_msg:'메신저 (m.me 링크)',c_add:'🛒 장바구니 담기',c_buy:'바로 구매',c_title:'장바구니',c_added:'장바구니에 담았습니다. 다른 상품을 고르거나 마지막 단계에서 주문을 보내세요.',c_empty:'이 디자인에 아직 사진이 없습니다.',c_cur:'디자인 중',c_line:'🛒 {0}',c_items:'장바구니 ({0}개)',c_part:'{0}번 상품 열기',h_start:'디자인 시작',h_best:'인기 상품',h_all:'전체 상품',h_home:'← 홈',h_call:'전화',b_shop:'매장 정보와 홈페이지',sd_name:'매장 이름',sd_phone:'전화번호',sd_intro:'매장 소개',sd_zalo:'Zalo (번호 또는 링크)',sd_fb:'페이스북 (페이지 링크)',sd_kakao:'카카오톡 (링크)',sd_addr:'주소, 영업시간',sd_logo:'매장 로고 선택',sd_best:'인기 상품 (홈에 표시)',sd_save:'홈페이지 저장',sd_saved:'홈페이지를 저장했습니다.',shop_intro:'사진 인화, 증명사진, 액자, 무드등 액자, 키링, 달력, 카드… 내 사진으로 만들어 드립니다.\n온라인으로 사진을 보내면 인화 후 연락드리거나 택배로 보내 드립니다.',
+ko:{cat_vid:'🎬 {0} 영상',p_chibiH:'손피켓 치비',dz_rot:'회전',dz_face:'배경을 지우고 얼굴을 찾는 중…',dz_faceFail:'배경을 자동으로 지우지 못했습니다. 인쇄할 때 매장에서 잘라 드립니다.',dz_faceTap:'얼굴 칸을 눌러 사진을 고르세요. 끌어서 얼굴을 옮기고, 막대로 크기와 회전을 조절하세요.',dz_real:'👀 실물처럼 보기',dz_real2:'✏️ 다시 편집',cv_face:'얼굴',cv_faceH:'🙂를 누르면 얼굴 칸이 됩니다: 고객이 사진을 올리면 머리만 오려서 치비 몸에 붙입니다.',g_add:'＋ 샘플 사진 추가',g_saved:'샘플 사진을 저장했습니다.',g_vidL:'이 카테고리 영상 (유튜브, 틱톡, 페이스북 링크)',g_vidS:'영상 저장',g_vidX:'영상 삭제',g_open:'영상 보기',msg_btn:'상담 메시지',msg_long:'페이스북 메시지로 상담하기',sd_msg:'메신저 (m.me 링크)',c_add:'🛒 장바구니 담기',c_buy:'바로 구매',c_title:'장바구니',c_added:'장바구니에 담았습니다. 다른 상품을 고르거나 마지막 단계에서 주문을 보내세요.',c_empty:'이 디자인에 아직 사진이 없습니다.',c_cur:'디자인 중',c_line:'🛒 {0}',c_items:'장바구니 ({0}개)',c_part:'{0}번 상품 열기',h_start:'디자인 시작',h_best:'인기 상품',h_all:'전체 상품',h_home:'← 홈',h_call:'전화',b_shop:'매장 정보와 홈페이지',sd_name:'매장 이름',sd_phone:'전화번호',sd_intro:'매장 소개',sd_zalo:'Zalo (번호 또는 링크)',sd_fb:'페이스북 (페이지 링크)',sd_kakao:'카카오톡 (링크)',sd_addr:'주소, 영업시간',sd_logo:'매장 로고 선택',sd_best:'인기 상품 (홈에 표시)',sd_save:'홈페이지 저장',sd_saved:'홈페이지를 저장했습니다.',shop_intro:'사진 인화, 증명사진, 액자, 무드등 액자, 키링, 달력, 카드… 내 사진으로 만들어 드립니다.\n온라인으로 사진을 보내면 인화 후 연락드리거나 택배로 보내 드립니다.',
 cv_pick:'캔바 PDF 또는 PNG 파일 선택',cv_hint:'캔바에서 실제 인화 크기로 디자인하고, 고객 사진 자리에 초록색 #00FF00 사각형이나 원을 놓고, 문구는 예시로 평소처럼 입력하세요. PDF 인쇄로 다운로드하면 웹이 문구, 글꼴, 크기, 색, 사진 자리를 자동으로 읽습니다.',cv_reading:'PDF 읽는 중…',cv_pdfok:'PDF에서 사진 자리 {0}개와 문구 {1}줄을 찾았습니다. 아래에서 줄마다 글꼴을 확인하세요.',cv_pdffail:'PDF를 읽지 못했습니다: {0}',cv_wt:'굵기',cv_it:'기울임',cv_multi:'여러 색 (글자마다)',cv_stroke:'외곽선 색',cv_sw:'외곽선 (mm)',cv_shadow:'그림자',cv_curve:'곡선 (도)',cv_ls:'자간',cv_upfont:'글꼴 올리기',cv_fonthint:'캔바와 같은 글꼴 이름을 입력하거나 (구글 글꼴은 자동), 글꼴 올리기로 .ttf/.otf 파일을 선택하세요.',cv_fontok:'{0} 글꼴을 추가했습니다.',
 pk_photo:'상품 사진 (사진 1칸)',pk_design:'캔바 디자인 (여러 사진, 문구)',cv_w:'인화 너비 (mm)',cv_h:'인화 높이 (mm)',cv_found:'사진 자리 {0}개를 찾았습니다. 필요 없는 칸은 ×를 누르세요.',cv_none:'빈 자리를 찾지 못했습니다. 캔바에서 사진 자리를 투명하게(투명 배경 PNG) 하거나 초록색 #00FF00으로 칠하세요.',cv_slot:'{0}번 칸',cv_texts:'고객이 쓰는 문구',cv_addtx:'+ 문구 칸 추가',cv_photo:'고객에게 보여줄 실제 상품 사진 (선택)',cv_label:'칸 이름 (고객에게 보임)',cv_def:'예시 문구',cv_size:'글자 크기 (mm)',cv_color:'색',cv_font:'글꼴',cv_place:'위치 지정',cv_placing:'디자인을 눌러 위치 지정',f_round:'둥근',f_script:'손글씨',f_sans:'기본',f_serif:'명조',cv_need:'상품 이름, 캔바 파일, 사진 칸 1개 이상이 필요합니다.',cv_newtx:'새 문구',
 sc_tab1:'샘플',sc_tab2:'내 사진 넣기',sc_swipe:'오른쪽으로 넘겨 내 사진을 직접 넣어 보세요 →',sc_shop:'사진만 보내고 매장에서 디자인',dz_tap:'칸을 눌러 사진을 고르고, 끌어서 위치를, 스크롤이나 막대로 크기를 조절하세요.',dz_zoom:'확대',dz_change:'사진 바꾸기',dz_remove:'사진 빼기',dz_add:'사진 여러 장 추가',dz_theme:'색상',th_pink:'핑크',th_blue:'블루',dz_done:'완료, 이 디자인 사용',dz_ok:'{0} 디자인을 만들었습니다. 확인 후 주문을 보내 주세요.',dz_missing:'사진이 없는 칸이 {0}개 있습니다. 그대로 쓰려면 완료를 한 번 더 누르세요.',
 sc_go:'이 디자인 선택',sc_note:'디자인: {0}\n아기 이름: \n생년월일: \n태어난 시간: \n키 (cm): \n몸무게 (kg): \n애칭: \n축하 문구: ',sc_done:'디자인을 선택했습니다. 2단계에서 사진 {0}장을 추가하고 메모에 아기 정보를 적어 주세요.',sc_inc:'인화 포함',
 cat_shop:'매장 상품',b_prods:'매장 상품 관리',pe_title:'매장 상품',pe_new:'새 상품 추가',pe_editing:'수정 중: {0}',pe_cat:'종류',pe_name:'상품 이름',pe_price:'가격 (개당)',pe_size:'인화 크기',pe_per:'개당 사진 수',pe_img:'실제 상품 사진 선택',pe_hint:'사진 위를 드래그해서 고객 사진이 들어갈 자리를 표시하세요 (예: 액자 유리 부분).',pe_save:'상품 저장',pe_edit:'수정',pe_del:'삭제',pe_need:'상품 이름과 사진이 필요합니다.',pe_saved:'저장했습니다. 고객에게 이 상품이 보입니다.',pe_local:'이 컴퓨터에 저장했습니다. 고객도 보려면 매장 계정으로 로그인하세요.',pe_empty:'아직 상품이 없습니다. 아래에서 첫 상품을 추가하세요.',v3_real:'실제 상품',sp_hint:'매장 실제 상품에 넣은 내 사진',
-p_chibi:'치비',p_mirror:'거울 액자',p_lamp:'무드등 액자',p_frameN:'일반 액자',p_key:'키링',p_pend:'흔들 치비',p_book:'추억 앨범',p_card:'축하 카드',p_cal:'사진 달력',p_lam:'코팅',p_print:'사진 인화',
+p_chibi:'탁상 치비',p_mirror:'거울 액자',p_lamp:'무드등 액자',p_frameN:'일반 액자',p_key:'키링',p_pend:'흔들 치비',p_book:'추억 앨범',p_card:'축하 카드',p_cal:'사진 달력',p_lam:'코팅',p_print:'사진 인화',
 l_prod:'상품',prod_none:'사진 인화만',l_lam:'사진 코팅 (장당 +{0})',line_lam:'코팅 × {0}',line_prod:'{0} × {1}',
 l_ship:'받는 방법',sh_pickup:'매장 수령',sh_main:'택배 (육지, +{0})',sh_island:'택배 (도서 지역, +{0})',ship_main:'택배비',ship_island:'택배비 (도서 지역)',l_addr:'받는 주소',need_addr:'받는 주소를 입력해 주세요.',
 l_shipMain:'택배비 (육지)',l_shipIsland:'도서 지역 추가',price_prod:'상품 가격 (개당)',price_size:'크기별 인화 가격 (장당)',per_n:'개당 사진 {0}장',
@@ -594,13 +604,23 @@ const GC=['#d9709b','#6a8bd0','#45a9b6','#9a84d6','#d9a04f','#58b083'];
 const TONES={none:[100,100,100,0],bright:[112,104,105,0],warm:[103,102,108,30],cool:[102,102,98,-30],vivid:[102,112,140,5],soft:[106,88,88,5],film:[100,92,82,18],sepia:[100,95,100,0],bw:[102,110,100,0]};
 const MODES={borderless:{margin:0,gap:0,border:0},margin:{margin:5,gap:0,border:0},border:{margin:5,gap:0,border:3}};
 // products: example price each, and how many photos make one piece (0 = one per order)
-const PRODS={chibi:[3000,1],mirror:[15000,1],lamp:[25000,1],frameN:[10000,1],key:[5000,2],pend:[8000,1],book:[30000,0],card:[3000,1],cal:[15000,12]};
+const PRODS={chibi:[25000,1],chibiH:[12000,1],mirror:[15000,1],lamp:[25000,1],frameN:[10000,1],key:[5000,2],pend:[8000,1],book:[30000,0],card:[3000,1],cal:[15000,12]};
 // sample products made by the shop, shown as photos; the shop designs them from the customer's photos and details
 const SHOWCASE=[{id:'babyLamp',c:'lamp',img:'mau/khung-den-be.jpg',price:35000,need:9,
   n:{vi:'Khung đèn kỷ niệm cho bé',en:'Baby keepsake light-up frame',ko:'아기 기념 무드등 액자'},
   d:{vi:'Khung đèn LED. 1 ảnh tròn lớn và 8 ảnh nhỏ, kèm tên bé, ngày giờ sinh, chiều dài, cân nặng, tên ở nhà và lời chúc. Bạn gửi ảnh và thông tin, tiệm thiết kế giúp.',en:'LED light-up frame. One big round photo and 8 small ones, with the baby\'s name, birth date and time, length, weight, nickname and a wish. Send the photos and details: the shop does the design.',ko:'LED 무드등 액자. 큰 원형 사진 1장과 작은 사진 8장, 아기 이름, 생년월일과 시간, 키, 몸무게, 애칭, 축하 문구가 들어갑니다. 사진과 정보를 보내 주시면 매장에서 디자인해 드립니다.'}}];
+SHOWCASE.push(
+ {id:'chibiTag',c:'chibiH',img:'mau/hashtag-1.jpg',media:[2,3,4,5,6].map(n=>`mau/hashtag-${n}.jpg`),price:12000,need:1,
+  n:{vi:'Hashtag chibi cầm tay',en:'Handheld chibi hashtag sign',ko:'치비 해시태그 손피켓'},
+  d:{vi:'Bảng cầm tay cắt theo viền, gắn que. Mặt bé được tách nền, gắn lên thân chibi, kèm câu chữ tuỳ chọn. Vuốt sang phải để tự ghép mặt và sửa chữ.',en:'Die-cut handheld sign on a stick. The face is cut out and put on a chibi body, with your own words. Swipe right to place the face and edit the words.',ko:'모양대로 자른 손피켓(손잡이 포함). 얼굴만 오려 치비 몸에 붙이고 원하는 문구를 넣습니다. 오른쪽으로 넘겨 직접 만들어 보세요.'}},
+ {id:'chibiMonth',c:'chibiH',img:'mau/chibi-day-thang.jpg',price:20000,need:1,
+  n:{vi:'Bảng chibi đầy tháng, thôi nôi',en:'Chibi baby celebration board',ko:'백일·돌 치비 보드'},
+  d:{vi:'Bảng chibi cắt viền cho tiệc đầy tháng, thôi nôi, sinh nhật. Mặt bé gắn lên thân chibi, kèm tên bé và câu chúc. Bạn gửi 1 ảnh rõ mặt và thông tin, tiệm thiết kế giúp.',en:'Die-cut chibi board for a baby\'s 100-day party, first birthday or birthday. The baby\'s face goes on a chibi body, with the name and a wish. Send one clear face photo and the details: the shop does the design.',ko:'백일, 돌, 생일 파티용 모양 커팅 치비 보드. 아기 얼굴을 치비 몸에 붙이고 이름과 축하 문구를 넣습니다. 얼굴이 잘 보이는 사진 1장과 정보를 보내 주세요.'}},
+ {id:'chibiCouple',c:'chibi',img:'mau/chibi-doi.jpg',price:25000,need:2,
+  n:{vi:'Chibi đôi để bàn',en:'Couple chibi desk standee',ko:'커플 치비 탁상 스탠드'},
+  d:{vi:'Chibi đứng để bàn, cắt theo viền, có đế. Mặt hai bạn được tách nền gắn lên thân chibi, kèm tên và ngày kỷ niệm. Vuốt sang phải để tự ghép mặt.',en:'Die-cut chibi standee with a base. Both faces are cut out and put on chibi bodies, with names and a date. Swipe right to place the faces yourself.',ko:'받침대가 있는 모양 커팅 치비 스탠드. 두 사람의 얼굴을 오려 치비 몸에 붙이고 이름과 기념일을 넣습니다. 오른쪽으로 넘겨 직접 만들어 보세요.'}});
 const scById=id=>SHOWCASE.find(x=>x.id===id);
-const CATS=['id','photo','frame','chibi','mirror','lamp','frameN','key','pend','book','card','cal'];
+const CATS=['id','photo','frame','chibi','chibiH','mirror','lamp','frameN','key','pend','book','card','cal'];
 const catName=c=>t(PRODS[c]?'p_'+c:'cat_'+c);
 const CAPS={bday:{vi:'Chúc mừng sinh nhật',en:'Happy Birthday',ko:'생일 축하해'},love:{vi:'Yêu thương',en:'With love',ko:'사랑해'},thx:{vi:'Cảm ơn bạn',en:'Thank you',ko:'감사합니다'}};
 const TPL=[
@@ -1288,14 +1308,14 @@ async function initCloud(){
   if(!sb){renderAcct();loadOrders();return}
   try{const{data}=await sb.auth.getSession();user=data.session?data.session.user:null}catch(e){}
   sb.auth.onAuthStateChange((_e,ses)=>{const u=ses?ses.user:null;if((u&&u.id)!==(user&&user.id)){user=u;setTimeout(afterAuth,0)}});
-  await afterAuth();loadPrices();loadProducts();loadShop();
+  await afterAuth();loadPrices();loadProducts();loadShop();loadGal();
 }
 async function afterAuth(){
   staff=false;owner=false;
   if(sb&&user&&online()){
     try{const{data}=await sb.from('staff').select('email').eq('email',(user.email||'').toLowerCase()).maybeSingle();staff=!!data;owner=staff&&(user.email||'').toLowerCase()==='buithien2810@gmail.com'}catch(e){}
   }
-  renderAcct();loadOrders();
+  renderAcct();loadOrders();try{renderCatVid()}catch(e){}
   if(staff){cleanup();poll()}
 }
 function renderAcct(){
@@ -1494,7 +1514,46 @@ function tplThumb(tp){
   finally{S=keep.S;groups=keep.groups;items=keep.items;sel=keep.sel}
   return c;
 }
+// ---------- sample photo galleries per product, one video per category ----------
+let GAL={p:{},v:{}};
+try{const g=JSON.parse(localStorage.getItem('ghepanhGal')||'null');if(g)GAL={p:g.p||{},v:g.v||{}}}catch(e){}
+async function loadGal(){if(!sb||!online())return;try{const{data}=await sb.from('settings').select('value').eq('key','gal').maybeSingle();if(data&&data.value){GAL={p:data.value.p||{},v:data.value.v||{}};try{localStorage.setItem('ghepanhGal',JSON.stringify(GAL))}catch(e){}renderCatVid()}}catch(e){}}
+async function saveGal(){try{localStorage.setItem('ghepanhGal',JSON.stringify(GAL))}catch(e){}
+  if(sb&&staff&&online()){const{error}=await sb.from('settings').upsert({key:'gal',value:GAL,updated_at:new Date().toISOString()});if(error){toast(t('save_fail',error.message));return false}return true}toast(t('pe_local'));return false}
+function vidEmbed(u){let m;
+  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/))return{src:`https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&playsinline=1`,wide:!/shorts\//.test(u)};
+  if(m=u.match(/tiktok\.com\/.*video\/(\d+)/))return{src:`https://www.tiktok.com/player/v1/${m[1]}?loop=1&rel=0`};
+  if(/\.(mp4|webm|mov)(\?|$)/i.test(u))return{video:u};
+  if(/facebook\.com|fb\.watch/.test(u))return{src:`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false`};
+  return{link:u}}
+function renderCatVid(){
+  const box=$('#catVid');if(!box)return;const c=tplCat,u=c!=='shop'&&GAL.v[c];let h='';
+  if(u){const e=vidEmbed(u);h=`<h4>${esc(t('cat_vid',catName(c)))}</h4>`+(e.link?`<div class="r"><a class="btn" href="${esc(e.link)}" target="_blank" rel="noopener">▶ ${esc(t('g_open'))}</a></div>`:
+    `<div class="vbox${e.wide?' wide':''}">${e.video?`<video src="${esc(e.video)}" controls playsinline preload="metadata"></video>`:`<iframe src="${esc(e.src)}" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="video"></iframe>`}</div>`)}
+  if(staff&&c!=='shop')h+=`<div class="f" style="margin-top:8px"><label><span>${esc(t('g_vidL'))}</span><input type="url" id="cvU" value="${esc(u||'')}" placeholder="https://"></label></div><div class="r"><button id="cvS">${esc(t('g_vidS'))}</button>${u?`<button class="del" id="cvX">${esc(t('g_vidX'))}</button>`:''}</div>`;
+  box.innerHTML=h;
+}
+$('#catVid').addEventListener('click',async e=>{
+  if(e.target.id==='cvS'){const u=$('#cvU').value.trim();if(u&&!/^https?:\/\//.test(u)){toast('https://…');return}if(u)GAL.v[tplCat]=u;else delete GAL.v[tplCat];if(await saveGal())toast(t('g_saved'));renderCatVid()}
+  if(e.target.id==='cvX'){delete GAL.v[tplCat];if(await saveGal())toast(t('g_saved'));renderCatVid()}
+});
+let shMedia=[],shId='';
+function renderShG(){
+  const own=GAL.p[shId]||[],base=shMedia.length-own.length,cur=$('#shI').getAttribute('src');
+  $('#shG').innerHTML=(shMedia.length>1||staff?shMedia.map((m,i)=>`<button data-gi="${i}" class="${m===cur?'on':''}"><img src="${esc(m)}" alt="" loading="lazy">${staff&&i>=base?`<span class="gx" data-gd="${i-base}" role="button" aria-label="×">×</span>`:''}</button>`).join(''):'')+(staff?`<button data-gadd="1" title="${esc(t('g_add'))}" style="font-size:24px;color:var(--pink)">＋</button>`:'');
+}
+$('#shG').onclick=async e=>{
+  const d=e.target.closest('[data-gd]');if(d){const own=GAL.p[shId]||[];own.splice(+d.dataset.gd,1);if(own.length)GAL.p[shId]=own;else delete GAL.p[shId];shMedia=shMedia.slice(0,shMedia.length-own.length-1).concat(own);await saveGal();renderShG();return}
+  if(e.target.closest('[data-gadd]')){$('#shGF').click();return}
+  const b=e.target.closest('[data-gi]');if(!b)return;$('#shI').src=shMedia[+b.dataset.gi];renderShG();
+};
+$('#shGF').onchange=async e=>{
+  const fs=[...e.target.files];e.target.value='';if(!fs.length||!shId)return;const own=GAL.p[shId]=GAL.p[shId]||[];
+  for(const f of fs){try{const im=await loadImg(f),k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.8);own.push(u);shMedia.push(u)}catch(err){}}
+  if(await saveGal())toast(t('g_saved'));renderShG();
+};
 function renderTpls(){
+  renderCatVid();
   const cats=['shop',...CATS];
   $('#tplTabs').innerHTML=cats.map(c=>`<button data-c="${c}" class="${c===tplCat?'on':''}">${esc(catName(c))}</button>`).join('');
   const box=$('#tpls');box.innerHTML='';
@@ -1647,6 +1706,7 @@ function viewOf(x){
 function openSC(x){
   if(!x)return;const v=viewOf(x);scOpen=v;
   $('#shT').textContent=v.name;$('#shI').src=v.img;$('#shI').alt=v.name;
+  shId=x.id;shMedia=[v.img,...(x.media||[]),...(GAL.p[x.id]||[])].filter(Boolean);renderShG();
   $('#shD').textContent=v.desc;$('#shD').style.display=v.desc?'':'none';$('#shP').textContent=money(v.price)+' · '+t('sc_inc');
   const has=!!DZ[x.id];$('#dzPg').style.display=has?'':'none';$('#shTabs').style.display=has?'':'none';$('#shSwp').style.display=has?'':'none';$('#shDz').style.display=has?'':'none';
   $('#shw').hidden=false;$('#shPgs').scrollLeft=0;$('#shX').focus();
@@ -1673,6 +1733,151 @@ const DZ={babyLamp:{w:200,h:250,
   slots:[{x:105,y:20,w:82,h:82,round:1},...[0,1].flatMap(r=>[0,1,2,3].map(c=>({x:14+c*44,y:136+r*52,w:40,h:48})))]}};
 const THEMES={pink:{a:'#ef86b0',b:'#b08ae6',c:'#83b2ef',t:'#3a3550'},blue:{a:'#6fa8ec',b:'#7fcbc0',c:'#b59cec',t:'#2f3d58'}};
 let dz=null,dzSelI=-1,dzP=null,dzConfirm=0;
+// ---------- chibi: face cut-out on a chibi body, die-cut outline ----------
+function chibiBody(g,cx,top,w,col,col2){
+  g.save();g.lineJoin='round';g.strokeStyle='#4a4560';g.lineWidth=w*.022;
+  g.fillStyle='#f8d6bf';g.beginPath();g.roundRect(cx-w*.1,top-w*.08,w*.2,w*.18,w*.06);g.fill();g.stroke();
+  g.fillStyle=col;g.beginPath();g.moveTo(cx-w*.46,top+w*.78);g.bezierCurveTo(cx-w*.5,top+w*.3,cx-w*.42,top+w*.06,cx-w*.16,top+w*.04);g.lineTo(cx+w*.16,top+w*.04);g.bezierCurveTo(cx+w*.42,top+w*.06,cx+w*.5,top+w*.3,cx+w*.46,top+w*.78);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.moveTo(cx-w*.17,top+w*.04);g.lineTo(cx,top+w*.2);g.lineTo(cx+w*.17,top+w*.04);g.lineTo(cx+w*.07,top+w*.04);g.lineTo(cx,top+w*.11);g.lineTo(cx-w*.07,top+w*.04);g.closePath();g.fill();g.stroke();
+  g.fillStyle=col2;g.beginPath();g.arc(cx+w*.2,top+w*.42,w*.07,0,7);g.fill();g.stroke();
+  g.fillStyle='#fff';[-1,1].forEach(d=>{g.beginPath();g.arc(cx+d*w*.03,top+w*.34+(d+1)*w*.1,w*.022,0,7);g.fill()});
+  g.restore();
+}
+function ovCanvas(w,h,fn){const k=5,c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.scale(k,k);fn(g);return c}
+const LBL=(vi,en,ko)=>({vi,en,ko});
+DZ.chibiTag={w:280,h:185,cut:3,kind:'stick',
+  ovFn:()=>ovCanvas(280,185,g=>{
+    g.save();g.beginPath();g.roundRect(34,44,236,122,44);[[70,46,22],[115,38,24],[165,40,22],[212,44,22],[250,72,20],[252,130,22],[215,160,20],[160,166,20],[105,162,18]].forEach(([x,y,r])=>{g.moveTo(x+r,y);g.arc(x,y,r,0,7)});
+    const gr=g.createLinearGradient(0,30,0,180);gr.addColorStop(0,'#d3eaff');gr.addColorStop(1,'#f3f9ff');g.fillStyle=gr;g.fill('nonzero');g.restore();
+    g.save();g.globalAlpha=.9;dzStar(g,128,30,5,'#f3c64a');dzStar(g,256,96,4,'#6fa8ec');dzHeart(g,236,52,4,'#ef86b0');dzHeart(g,120,168,3,'#6fa8ec');dzStar(g,250,150,3.5,'#f3c64a');g.restore();
+    chibiBody(g,62,104,84,'#8ec3f7','#ffd36e');
+  }),
+  slots:[{x:20,y:14,w:84,h:94,face:1}],
+  texts:[{k:'t1',size:34,font:'round',wt:800,colors:'#2d7be0 #4fa3f7',sw:2,stroke:'#fff',sh:1,x:185,y:84,mw:150},
+    {k:'t2',size:28,font:'round',wt:800,colors:'#ef6f9f',sw:1.8,stroke:'#fff',sh:1,x:185,y:120,mw:150},
+    {k:'t3',size:12,font:'script',wt:700,color:'#2d7be0',x:188,y:150,mw:130}],
+  fields:[['t1',LBL('Dòng chữ lớn','Big words','큰 글씨'),'ĐẸP TRAI'],['t2',LBL('Dòng thứ hai','Second line','둘째 줄'),'giống ba'],['t3',LBL('Dòng nhỏ','Small line','작은 글씨'),'Happy birthday Bé Bin']]};
+DZ.chibiCouple={w:260,h:175,cut:3,kind:'stand',
+  ovFn:()=>ovCanvas(260,175,g=>{
+    chibiBody(g,72,90,82,'#f7a8c4','#fff1a8');chibiBody(g,188,90,82,'#8fc0f5','#fff1a8');
+    g.save();g.beginPath();g.roundRect(14,110,232,58,26);const gr=g.createLinearGradient(14,0,246,0);gr.addColorStop(0,'#ffe0ec');gr.addColorStop(1,'#dcebff');g.fillStyle=gr;g.fill();g.strokeStyle='#ef86b0';g.lineWidth=2.2;g.stroke();g.restore();
+    dzHeart(g,130,74,11,'#ef86b0');dzHeart(g,22,104,3,'#ef86b0');dzStar(g,240,102,4,'#f3c64a');dzStar(g,130,46,3.5,'#f3c64a');
+  }),
+  slots:[{x:30,y:6,w:84,h:86,face:1},{x:146,y:6,w:84,h:86,face:1}],
+  texts:[{k:'t1',size:21,font:'round',wt:800,colors:'#e5679a #5b8fd6',cmode:'word',sw:1.4,stroke:'#fff',x:130,y:131,mw:215},
+    {k:'t2',size:11,font:'round',wt:700,color:'#5b8fd6',x:130,y:153,mw:200}],
+  fields:[['t1',LBL('Tên hai bạn','Your names','두 사람 이름'),'Minh ♥ Lan'],['t2',LBL('Ngày kỷ niệm','Anniversary date','기념일'),'14.02.2027']]};
+function faceBox(D,i){const sl=D.slots[i],ph=dz.ph[i],z=ph?ph.z:1,hc=ph&&ph.head,w=sl.w*z,h=w*(hc?hc.height/hc.width:sl.h/sl.w);
+  return{cx:sl.x+sl.w/2+(ph?ph.ox*sl.w:0),cy:sl.y+sl.h-h/2+(ph?ph.oy*sl.h:0),w,h,r:ph?(ph.r||0)*Math.PI/180:0}}
+function dzFace(x,D,i,edit){
+  const sl=D.slots[i],ph=dz.ph[i];
+  if(!ph){if(!edit)return;x.save();x.fillStyle='rgba(255,255,255,.75)';x.strokeStyle='#c9507f';x.lineWidth=.8;x.setLineDash([2.5,1.5]);x.beginPath();x.ellipse(sl.x+sl.w/2,sl.y+sl.h/2,sl.w*.42,sl.h*.46,0,0,7);x.fill();x.stroke();
+    x.fillStyle='#c9507f';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${sl.w*.28}px ${DF}`;x.fillText('+',sl.x+sl.w/2,sl.y+sl.h/2-sl.h*.06);x.font=`600 ${sl.w*.08}px ${DF}`;x.fillText(t('cv_face')+' '+(i+1),sl.x+sl.w/2,sl.y+sl.h/2+sl.h*.18);x.restore();return}
+  const b=faceBox(D,i);x.save();x.translate(b.cx,b.cy);x.rotate(b.r);
+  if(ph.head)x.drawImage(ph.head,-b.w/2,-b.h/2,b.w,b.h);
+  else{const im=ph.img,rw=b.w*.42,rh=b.h*.46;x.beginPath();x.ellipse(0,0,rw,rh,0,0,7);x.fillStyle='#fff';x.fill();x.save();x.clip();const sc=Math.max(rw*2/im.width,rh*2/im.height);x.globalAlpha=.85;x.drawImage(im,-im.width*sc/2,-im.height*sc/2,im.width*sc,im.height*sc);x.restore();x.lineWidth=2;x.strokeStyle='#fff';x.stroke()}
+  x.restore();
+}
+function dzLayer(x,D,edit){
+  const v=dz.txt;
+  D.slots.forEach((sl,i)=>{if(!sl.face)dzPhoto(x,sl,dz.ph[i],edit,i,true)});
+  x.drawImage(D.ov,0,0,D.w,D.h);
+  D.slots.forEach((sl,i)=>{if(sl.face)dzFace(x,D,i,edit)});
+  D.texts.forEach(tx=>drawTx(x,tx,v[tx.k]||'',tx.x,tx.y,tx.mw||D.w*.9));
+}
+function dzSelDraw(x,D){if(dzSelI<0||!D.slots[dzSelI])return;const sl=D.slots[dzSelI];x.save();x.strokeStyle='#c9507f';x.lineWidth=1;x.setLineDash([2.5,1.5]);
+  if(sl.face){if(dz.ph[dzSelI]){const b=faceBox(D,dzSelI);x.translate(b.cx,b.cy);x.rotate(b.r);x.strokeRect(-b.w/2-1,-b.h/2-1,b.w+2,b.h+2)}}else x.strokeRect(sl.x-.6,sl.y-.6,sl.w+1.2,sl.h+1.2);x.restore()}
+function dilate(x,c,r){for(const f of[1,.5])for(let a=0;a<24;a++){const q=a/24*Math.PI*2;x.drawImage(c,Math.cos(q)*r*f,Math.sin(q)*r*f)}x.drawImage(c,0,0)}
+function dzCut(x,k,edit,mock){
+  const D=DZ[dz.id],W=x.canvas.width,H=x.canvas.height;
+  const L=document.createElement('canvas');L.width=W;L.height=H;const lx=L.getContext('2d');lx.setTransform(k,0,0,k,0,0);dzLayer(lx,D,edit);
+  const sil=col=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(L,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,W,H);return c};
+  x.setTransform(1,0,0,1,0,0);
+  if(mock)x.clearRect(0,0,W,H);else{x.fillStyle=edit?'#eaf0fb':'#fff';x.fillRect(0,0,W,H)}
+  const r=(D.cut||3)*k;
+  if(!mock)dilate(x,sil(edit?'#c9507f':'#9aa0b4'),r+Math.max(1,.25*k));
+  dilate(x,sil('#fff'),r);x.drawImage(L,0,0);
+  x.setTransform(k,0,0,k,0,0);if(edit)dzSelDraw(x,D);
+}
+// cut the head out of a photo: person mask, then keep the part above the neck
+function headCut(src){
+  const p=segQ.then(async()=>{
+    const seg=await Promise.race([loadSeg(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),45000))]);
+    const k=Math.min(1,1400/Math.max(src.width,src.height)),W=Math.round(src.width*k),H=Math.round(src.height*k);
+    const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(src,0,0,W,H);
+    const m=await new Promise(res=>{seg.onResults(r=>{const m=document.createElement('canvas');m.width=W;m.height=H;m.getContext('2d').drawImage(r.segmentationMask,0,0,W,H);res(m)});seg.send({image:c})});
+    let fb=null;try{const fd=await Promise.race([loadFD(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),30000))]);
+      fb=await new Promise(res=>{fd.onResults(r=>{const ds=(r.detections||[]).map(d=>d.boundingBox).filter(Boolean).sort((a,b)=>b.width*b.height-a.width*a.height);res(ds[0]||null)});fd.send({image:c})})}catch(e){}
+    return headFromMask(c,m,fb);
+  });
+  segQ=p.catch(()=>{});return p;
+}
+let fdP=null;
+function loadFD(){
+  if(fdP)return fdP;
+  fdP=loadSeg().then(()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='mp/fd/face_detection.js';sc.onerror=()=>rej(new Error('load'));
+    sc.onload=async()=>{try{const fd=new window.FaceDetection({locateFile:f=>'mp/fd/'+f});fd.setOptions({model:'short',minDetectionConfidence:.5});await fd.initialize();res(fd)}catch(e){rej(e)}};document.head.append(sc)}));
+  fdP.catch(()=>{fdP=null});return fdP;
+}
+function headFromMask(c,m,fb){
+  const W=c.width,H=c.height,mx=m.getContext('2d'),md=mx.getImageData(0,0,W,H),d=md.data,wd=new Float32Array(H),mid=new Float32Array(H);
+  if(fb){
+    // face found: keep hair above the face, round the cut just under the chin
+    const xc=fb.xCenter*W,yc=fb.yCenter*H,fw=fb.width*W,fh=fb.height*H,rx=fw*.56,ry=fh*.64,yt=yc-fh*1.6,side=fw*.88;let x0=W,y0=H,x1=0,y1=0;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;let v=d[i]/255;v=Math.min(1,Math.max(0,(v-.35)/.3));v=v*v*(3-2*v);
+      if(y<yt||Math.abs(x-xc)>side)v=0;else if(y>yc){const e=((x-xc)/rx)**2+((y-yc)/ry)**2;if(e>1)v=0;else if(e>.9)v*=(1-e)/.1}
+      d[i]=d[i+1]=d[i+2]=255;d[i+3]=v*255;if(v>.5){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+    if(x1>x0&&y1>y0){mx.putImageData(md,0,0);const bw=x1-x0+1,bh=y1-y0+1,pad=Math.round(Math.max(bw,bh)*.06)+2;
+      const cut=document.createElement('canvas');cut.width=bw;cut.height=bh;const cg=cut.getContext('2d');cg.drawImage(c,-x0,-y0);cg.globalCompositeOperation='destination-in';cg.drawImage(m,-x0,-y0);return stickerOf(cut,pad)}
+    const md2=m.getContext('2d').getImageData(0,0,W,H);d.set(md2.data);
+  }
+  for(let y=0;y<H;y++){let n=0,l=-1,h=-1;for(let x=0;x<W;x++)if(d[(y*W+x)*4]>127){n++;if(l<0)l=x;h=x}wd[y]=n;mid[y]=(l+h)/2}
+  let top=0;while(top<H&&wd[top]<W*.012)top++;if(top>=H-20)throw new Error('empty');
+  let hw=0,ys=-1;
+  for(let y=top;y<H;y++){const dy=y-top;if(dy<Math.max(10,hw*.95)){hw=Math.max(hw,wd[y]);continue}if(wd[y]>hw*1.25){ys=y;break}if(dy>hw*1.8)break}
+  const y0=Math.round(top+hw*.8),y1=Math.min(H-1,ys>0?ys:Math.round(top+hw*1.4));let neck=y1,mn=1e9;
+  for(let y=y0;y<=y1;y++)if(wd[y]<mn){mn=wd[y];neck=y}
+  let cx=0,cn=0;for(let y=top;y<Math.min(H,top+hw*.8);y++)if(wd[y]>0){cx+=mid[y];cn++}cx=cn?cx/cn:W/2;
+  const xl=cx-hw*.8,xr=cx+hw*.8,fade=Math.max(3,hw*.03);let x0=W,y0b=H,x1=0,y1b=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;let v=d[i]/255;v=Math.min(1,Math.max(0,(v-.35)/.3));v=v*v*(3-2*v);
+    if(y>neck||x<xl||x>xr)v=0;else if(y>neck-fade)v*=(neck-y)/fade;
+    d[i]=d[i+1]=d[i+2]=255;d[i+3]=v*255;if(v>.5){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0b)y0b=y;if(y>y1b)y1b=y}}
+  if(x1<=x0||y1b<=y0b)throw new Error('empty');
+  mx.putImageData(md,0,0);
+  const bw=x1-x0+1,bh=y1b-y0b+1,pad=Math.round(Math.max(bw,bh)*.06)+2;
+  const cut=document.createElement('canvas');cut.width=bw;cut.height=bh;const cg=cut.getContext('2d');cg.drawImage(c,-x0,-y0b);cg.globalCompositeOperation='destination-in';cg.drawImage(m,-x0,-y0b);
+  return stickerOf(cut,pad);
+}
+function stickerOf(cut,pad){
+  const o=document.createElement('canvas');o.width=cut.width+pad*2;o.height=cut.height+pad*2;const og=o.getContext('2d');
+  const sv=document.createElement('canvas');sv.width=o.width;sv.height=o.height;const sg=sv.getContext('2d');sg.drawImage(cut,pad,pad);sg.globalCompositeOperation='source-in';sg.fillStyle='#fff';sg.fillRect(0,0,o.width,o.height);
+  dilate(og,sv,pad*.8);og.drawImage(cut,pad,pad);return o;
+}
+function ovalCut(src){const s=Math.min(src.width,src.height)*.8,w=s*.8,h=s,c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);const g=c.getContext('2d');
+  g.beginPath();g.ellipse(w/2,h/2,w/2,h/2,0,0,7);g.clip();g.drawImage(src,(src.width-w)/2,(src.height-h)/2,w,h,0,0,w,h);return stickerOf(c,Math.round(s*.05))}
+function dzFaceStart(i){
+  const D=DZ[dz.id],ph=dz.ph[i];if(!D||!D.slots[i]||!D.slots[i].face||!ph)return;
+  ph.head=null;ph.r=ph.r||0;toast(t('dz_face'));
+  ph.hp=headCut(ph.img).then(c=>{ph.head=c}).catch(()=>{ph.head=ovalCut(ph.img);toast(t('dz_faceFail'))}).finally(()=>{if(dz&&dz.ph[i]===ph){dzDraw();if(dzRealOn)dzRealDraw()}});
+}
+let dzRealOn=false;
+function dzRealDraw(){
+  const D=DZ[dz.id],cv=$('#dzRv'),dpr=devicePixelRatio||1,Wc=Math.min(420,$('#dzRealBox').clientWidth||$('#dzPg').clientWidth||360),stick=D.kind==='stick',Hc=Wc*(stick?1.25:1);
+  cv.width=Math.round(Wc*dpr);cv.height=Math.round(Hc*dpr);const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const gr=g.createLinearGradient(0,0,0,Hc);gr.addColorStop(0,'#fbf3f7');gr.addColorStop(1,'#e8eef9');g.fillStyle=gr;g.fillRect(0,0,Wc,Hc);
+  const pw=Wc*(stick?.8:.84),k=pw/D.w,ph=D.h*k,pc=document.createElement('canvas');pc.width=Math.ceil(pw*dpr);pc.height=Math.ceil(ph*dpr);
+  dzRender(pc.getContext('2d'),k*dpr,false,true);const px=(Wc-pw)/2;
+  if(stick){const py=Hc*.06,sw=pw*.12,sy=py+ph*.55;
+    g.save();g.shadowColor='rgba(40,50,90,.2)';g.shadowBlur=10;g.shadowOffsetY=4;g.fillStyle='#fff';g.beginPath();g.roundRect(Wc/2-sw/2,sy,sw,Hc-sy+12,5);g.fill();g.restore();
+    g.save();g.shadowColor='rgba(40,50,90,.28)';g.shadowBlur=18;g.shadowOffsetY=8;g.drawImage(pc,px,py,pw,ph);g.restore();
+  }else{const ty=Hc*.74,bh=Hc*.05,py=ty-bh*.6-ph;
+    const tg=g.createLinearGradient(0,ty,0,Hc);tg.addColorStop(0,'#e3cdb6');tg.addColorStop(1,'#cdb196');g.fillStyle=tg;g.fillRect(0,ty,Wc,Hc-ty);
+    g.save();g.fillStyle='rgba(60,40,30,.22)';g.filter='blur(6px)';g.beginPath();g.ellipse(Wc/2,ty+bh*.6,pw*.42,bh*.9,0,0,7);g.fill();g.restore();
+    g.save();g.shadowColor='rgba(40,50,90,.22)';g.shadowBlur=12;g.shadowOffsetY=4;g.drawImage(pc,px,py,pw,ph);g.restore();
+    g.save();g.fillStyle='rgba(255,255,255,.55)';g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.5;g.beginPath();g.roundRect(Wc/2-pw*.3,ty-bh*1.2,pw*.6,bh*1.6,4);g.fill();g.stroke();g.restore();
+  }
+}
+$('#dzRealB').onclick=()=>{dzRealOn=!dzRealOn;$('#dzRealBox').hidden=!dzRealOn;$('#dzCv').style.display=dzRealOn?'none':'';$('#dzRealB').textContent=t(dzRealOn?'dz_real2':'dz_real');if(dzRealOn)dzRealDraw()};
 const DF='"Baloo 2","Be Vietnam Pro",sans-serif',SF='"Dancing Script",cursive';
 function dzStar(x,cx,cy,r,col){x.save();x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.strokeStyle=col;x.lineWidth=r*.22;x.lineJoin='round';x.stroke();x.restore()}
 function dzHeart(x,cx,cy,r,col){x.save();x.fillStyle=col;x.beginPath();x.moveTo(cx,cy+r*.9);x.bezierCurveTo(cx-r*1.6,cy-r*.2,cx-r*.6,cy-r*1.3,cx,cy-r*.35);x.bezierCurveTo(cx+r*.6,cy-r*1.3,cx+r*1.6,cy-r*.2,cx,cy+r*.9);x.fill();x.restore()}
@@ -1711,16 +1916,12 @@ function dzPhoto(x,sl,ph,edit,i,flat){
   if(edit&&i===dzSelI){x.save();x.strokeStyle='#c9507f';x.lineWidth=1;x.setLineDash([2.5,1.5]);if(sl.round){x.beginPath();x.arc(sl.x+sl.w/2,sl.y+sl.h/2,sl.w/2+.8,0,7);x.stroke()}else x.strokeRect(sl.x-.6,sl.y-.6,sl.w+1.2,sl.h+1.2);x.restore()}
 }
 const FONTS={round:DF,script:SF,sans:'"Be Vietnam Pro","Noto Sans KR",sans-serif',serif:'Georgia,"Times New Roman",serif'};
-function dzRender(x,k,edit){
+function dzRender(x,k,edit,mock){
   const D=DZ[dz.id],T=THEMES[dz.theme]||THEMES.pink,v=dz.txt;
-  x.setTransform(k,0,0,k,0,0);x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);
-  if(D.ov){
-    D.slots.forEach((sl,i)=>dzPhoto(x,sl,dz.ph[i],edit,i,true));
-    x.drawImage(D.ov,0,0,D.w,D.h);
-    D.texts.forEach(tx=>drawTx(x,tx,v[tx.k]||'',tx.x,tx.y,D.w*.9));
-    if(edit&&dzSelI>=0){const sl=D.slots[dzSelI];x.save();x.strokeStyle='#c9507f';x.lineWidth=1;x.setLineDash([2.5,1.5]);x.strokeRect(sl.x-.6,sl.y-.6,sl.w+1.2,sl.h+1.2);x.restore()}
-    return;
-  }
+  x.setTransform(k,0,0,k,0,0);
+  if(D.ov&&D.cut){dzCut(x,k,edit,mock);return}
+  x.fillStyle='#fff';x.fillRect(0,0,D.w,D.h);
+  if(D.ov){dzLayer(x,D,edit);if(edit)dzSelDraw(x,D);return}
   x.save();x.globalAlpha=.55;dzFoot(x,46,44,24,-.35,T.a);dzFoot(x,68,48,24,.25,T.b);x.restore();
   dzStar(x,18,16,4,'#f3c64a');dzStar(x,92,22,3.2,'#f3c64a');dzStar(x,86,66,2.6,T.b);dzHeart(x,22,64,2.2,T.a);dzHeart(x,96,48,1.8,T.c);
   dzName(x,v.name||'',57,42,88,T);
@@ -1732,11 +1933,14 @@ function dzRender(x,k,edit){
   const ww=dzText(x,v.wish||'',100,243,5.2,`600|${DF}`,T.t,165);if(v.wish)dzHeart(x,100+ww/2+3.5,243,1.4,T.a);
 }
 function dzDraw(){const c=$('#dzCv'),D=DZ[dz.id],k=c.width/D.w;dzRender(c.getContext('2d'),k,true);
-  const ph=dz.ph[dzSelI];$('#dzSel').classList.toggle('on',!!ph);if(ph){$('#dzZ').value=ph.z;$('#dzZo').textContent=Math.round(ph.z*100)+'%'}}
+  const ph=dz.ph[dzSelI],fc=!!(ph&&D.slots[dzSelI]&&D.slots[dzSelI].face);$('#dzSel').classList.toggle('on',!!ph);$('#dzRw').style.display=fc?'':'none';
+  if(ph){$('#dzZ').min=fc?.4:1;$('#dzZ').max=fc?2.5:3;$('#dzZ').value=ph.z;$('#dzZo').textContent=Math.round(ph.z*100)+'%';$('#dzR').value=ph.r||0;$('#dzRo').textContent=(ph.r||0)+'°'}}
 function dzOpen(x){
-  const D=DZ[x.id];if(!D)return;
+  const D=DZ[x.id];if(!D)return;if(D.ovFn&&!D.ov)D.ov=D.ovFn();
   if(!dz||dz.id!==x.id){dz={id:x.id,theme:'pink',txt:Object.fromEntries(D.fields.map(f=>[f[0],f[2]])),ph:D.slots.map(()=>null)};
-    items.filter(i=>!i.empty&&!i.sample).slice(0,D.slots.length).forEach((it,i)=>dz.ph[i]={img:it.img,file:it.file,name:it.name,ox:0,oy:0,z:1})}
+    items.filter(i=>!i.empty&&!i.sample).slice(0,D.slots.length).forEach((it,i)=>{dz.ph[i]={img:it.img,file:it.file,name:it.name,ox:0,oy:0,z:1,r:0};dzFaceStart(i)})}
+  const hasFace=D.slots.some(s=>s.face);$('#dzPg>.note').textContent=t(hasFace?'dz_faceTap':'dz_tap');$('#dzRealR').style.display=D.cut?'':'none';
+  dzRealOn=false;$('#dzRealBox').hidden=true;$('#dzCv').style.display='';$('#dzRealB').textContent=t('dz_real');
   const c=$('#dzCv'),w=Math.min(420,c.clientWidth||420),dpr=devicePixelRatio||1;c.width=Math.round(w*dpr);c.height=Math.round(w*D.h/D.w*dpr);
   $('#dzFields').innerHTML=D.fields.map(([k,l])=>`<label${k==='name'||k==='wish'||D.ov?' style="grid-column:1/-1"':''}><span>${esc(l[S.lang]||l.vi)}</span><input type="text" data-dz="${k}" maxlength="${k==='wish'?70:40}" value="${esc(dz.txt[k]||'')}"></label>`).join('');
   $('#dzTh').style.display=$('#dzTh').previousElementSibling.style.display=D.ov?'none':'';
@@ -1744,24 +1948,28 @@ function dzOpen(x){
   dzConfirm=0;document.fonts.load(`800 10px "Baloo 2"`).then(()=>document.fonts.load(`700 10px "Dancing Script"`)).finally(dzDraw);dzDraw();
 }
 function dzHit(e){const c=$('#dzCv'),r=c.getBoundingClientRect(),D=DZ[dz.id],mx=(e.clientX-r.left)/r.width*D.w,my=(e.clientY-r.top)/r.height*D.h;
+  for(let i=D.slots.length-1;i>=0;i--){if(!D.slots[i].face||!dz.ph[i])continue;const b=faceBox(D,i),dx=mx-b.cx,dy=my-b.cy,cs=Math.cos(-b.r),sn=Math.sin(-b.r);if(Math.abs(dx*cs-dy*sn)<=b.w/2&&Math.abs(dx*sn+dy*cs)<=b.h/2)return{mx,my,i}}
   return{mx,my,i:D.slots.findIndex(sl=>sl.round?Math.hypot(mx-sl.x-sl.w/2,my-sl.y-sl.h/2)<=sl.w/2:mx>=sl.x&&mx<=sl.x+sl.w&&my>=sl.y&&my<=sl.y+sl.h)}}
 let dzPick=-1;
 $('#dzCv').addEventListener('pointerdown',e=>{if(!dz)return;const h=dzHit(e);if(h.i<0)return;dzP={...h,x:e.clientX,y:e.clientY,moved:false,ox:dz.ph[h.i]?dz.ph[h.i].ox:0,oy:dz.ph[h.i]?dz.ph[h.i].oy:0};e.currentTarget.setPointerCapture(e.pointerId)});
 $('#dzCv').addEventListener('pointermove',e=>{if(!dzP)return;const ph=dz.ph[dzP.i];if(Math.hypot(e.clientX-dzP.x,e.clientY-dzP.y)>4)dzP.moved=true;if(!ph||!dzP.moved)return;
-  const h=dzHit(e),D=DZ[dz.id],sl=D.slots[dzP.i],iw=ph.img.width,ih=ph.img.height,sc=Math.max(sl.w/iw,sl.h/ih)*ph.z,ovx=Math.max(.001,iw*sc-sl.w)/2,ovy=Math.max(.001,ih*sc-sl.h)/2;
+  const h=dzHit(e),D=DZ[dz.id],sl=D.slots[dzP.i];
+  if(sl.face){ph.ox=Math.max(-2,Math.min(2,dzP.ox+(h.mx-dzP.mx)/sl.w));ph.oy=Math.max(-2,Math.min(2,dzP.oy+(h.my-dzP.my)/sl.h));dzSelI=dzP.i;dzDraw();return}
+  const iw=ph.img.width,ih=ph.img.height,sc=Math.max(sl.w/iw,sl.h/ih)*ph.z,ovx=Math.max(.001,iw*sc-sl.w)/2,ovy=Math.max(.001,ih*sc-sl.h)/2;
   ph.ox=Math.max(-1,Math.min(1,dzP.ox-(h.mx-dzP.mx)/ovx));ph.oy=Math.max(-1,Math.min(1,dzP.oy-(h.my-dzP.my)/ovy));dzSelI=dzP.i;dzDraw()});
 let dzTap=-1;
 $('#dzCv').addEventListener('pointerup',()=>{if(!dzP)return;const i=dzP.i;dzTap=-1;if(!dzP.moved){dzTap=i;dzSelI=i;dzDraw()}dzP=null});
 $('#dzCv').addEventListener('click',()=>{const i=dzTap;dzTap=-1;if(i<0||!dz||dz.ph[i])return;dzPick=i;$('#dzF').multiple=false;$('#dzF').click()});
-$('#dzCv').addEventListener('wheel',e=>{if(!dz)return;const h=dzHit(e);if(h.i<0||!dz.ph[h.i])return;e.preventDefault();const ph=dz.ph[h.i];ph.z=Math.max(1,Math.min(3,ph.z*(e.deltaY<0?1.06:1/1.06)));dzSelI=h.i;dzDraw()},{passive:false});
+$('#dzCv').addEventListener('wheel',e=>{if(!dz)return;const h=dzHit(e);if(h.i<0||!dz.ph[h.i])return;e.preventDefault();const ph=dz.ph[h.i],fc=DZ[dz.id].slots[h.i].face;ph.z=Math.max(fc?.4:1,Math.min(fc?2.5:3,ph.z*(e.deltaY<0?1.06:1/1.06)));dzSelI=h.i;dzDraw()},{passive:false});
 $('#dzZ').oninput=e=>{const ph=dz&&dz.ph[dzSelI];if(!ph)return;ph.z=+e.target.value;dzDraw()};
+$('#dzR').oninput=e=>{const ph=dz&&dz.ph[dzSelI];if(!ph)return;ph.r=+e.target.value;dzDraw()};
 $('#dzCh').onclick=()=>{if(dzSelI<0)return;dzPick=dzSelI;$('#dzF').multiple=false;$('#dzF').click()};
 $('#dzRm').onclick=()=>{if(dzSelI<0)return;dz.ph[dzSelI]=null;dzDraw()};
 $('#dzAdd').onclick=()=>{dzPick=-1;$('#dzF').multiple=true;$('#dzF').click()};
 $('#dzF').onchange=async e=>{
   const fs=[...e.target.files];e.target.value='';if(!fs.length||!dz)return;
   for(const f of fs){let i=dzPick;if(i<0)i=dz.ph.findIndex(p=>!p);if(i<0)break;
-    try{const img=await loadImg(f);dz.ph[i]={img,file:f,name:f.name,ox:0,oy:0,z:1};dzSelI=i}catch(err){}
+    try{const img=await loadImg(f);dz.ph[i]={img,file:f,name:f.name,ox:0,oy:0,z:1,r:0};dzSelI=i;dzFaceStart(i)}catch(err){}
     if(dzPick>=0)break}
   dzPick=-1;dzDraw();
 };
@@ -1770,7 +1978,7 @@ $('#dzTh').onclick=e=>{const th=e.target.dataset.th;if(!th)return;dz.theme=th;do
 $('#dzDone').onclick=e=>busy(e.currentTarget,async()=>{
   const D=DZ[dz.id],x=scOpen,miss=dz.ph.filter(p=>!p).length;
   if(miss&&!dzConfirm){dzConfirm=1;toast(t('dz_missing',miss));return}
-  await document.fonts.ready;
+  await document.fonts.ready;await Promise.all(dz.ph.map(p=>p&&p.hp));
   const k=300/25.4,c=document.createElement('canvas');c.width=Math.round(D.w*k);c.height=Math.round(D.h*k);
   const sv=dzSelI;dzSelI=-1;dzRender(c.getContext('2d'),k,false);dzSelI=sv;
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93)),file=new File([blob],`thiet-ke-${dz.id}.jpg`,{type:'image/jpeg'});
@@ -1841,7 +2049,9 @@ async function loadDesign(x){
   const od=await ovData(x.id);if(!od)return false;
   const ov=await imgFrom(od.img),d=x.design,w=+d.w||200,h=+d.h||250;
   await Promise.all(d.texts.flatMap(tx=>[ensureFont(tx.font,od.fonts,tx.wt),ensureFont(tx.fb,od.fonts)]));
-  DZ[x.id]={w,h,ov,slots:d.slots.map(s=>({x:s.x*w,y:s.y*h,w:s.w*w,h:s.h*h,round:s.round})),texts:d.texts.map(tx=>({...tx,x:tx.x*w,y:tx.y*h})),fields:d.texts.map(tx=>[tx.k,{vi:tx.label,en:tx.label,ko:tx.label},tx.def||''])};
+  const cc=document.createElement('canvas');cc.width=ov.width;cc.height=ov.height;const cg=cc.getContext('2d');cg.drawImage(ov,0,0);
+  const al=[[1,1],[ov.width-2,1],[1,ov.height-2],[ov.width-2,ov.height-2]].map(([a,b])=>cg.getImageData(a,b,1,1).data[3]),cut=al.every(a=>a<10)?3:0;
+  DZ[x.id]={w,h,ov,cut,kind:x.c==='chibiH'?'stick':'stand',slots:d.slots.map(s=>({x:s.x*w,y:s.y*h,w:s.w*w,h:s.h*h,round:s.round,face:s.face})),texts:d.texts.map(tx=>({...tx,x:tx.x*w,y:tx.y*h})),fields:d.texts.map(tx=>[tx.k,{vi:tx.label,en:tx.label,ko:tx.label},tx.def||''])};
   return true;
 }
 async function openDesign(x){
@@ -1889,7 +2099,7 @@ function peDzDraw(){
       if(i===pePlace){g.strokeStyle='#c9507f';g.setLineDash([6,4]);g.strokeRect(tx.x*c.width-60,tx.y*c.height-20,120,40);g.setLineDash([])}});
   });
   $('#peDzMsg').textContent=pe.dz.slots.length?t('cv_found',pe.dz.slots.length):t('cv_none');
-  $('#peSl').innerHTML=pe.dz.slots.map((_,i)=>`<span class="chip">${esc(t('cv_slot',i+1))}<button data-sl="${i}" aria-label="×">×</button></span>`).join('');
+  $('#peSl').innerHTML=pe.dz.slots.map((s2,i)=>`<span class="chip">${esc(t(s2.face?'cv_face':'cv_slot',i+1))}${s2.face?' '+(i+1):''}<button data-fc="${i}" aria-pressed="${s2.face?'true':'false'}" title="${esc(t('cv_faceH'))}" style="${s2.face?'background:var(--pink);color:#fff':''}">🙂</button><button data-sl="${i}" aria-label="×">×</button></span>`).join('')+(pe.dz.slots.length?`<p class="note">${esc(t('cv_faceH'))}</p>`:'');
   renderPeTx();
 }
 let renderPeTx=function(){
@@ -1965,7 +2175,7 @@ async function importPdf(f){
   }
   greenToClear(bg);
   let u=bg.toDataURL('image/webp',.9);if(!u.startsWith('data:image/webp'))u=bg.toDataURL('image/png');
-  pe.ov=u;pe.dz.slots=findHoles(bg);pe.dz.texts=texts;
+  pe.ov=u;pe.dz.slots=findHoles(bg);pe.dz.texts=texts;if(/^chibi/.test($('#peC').value))pe.dz.slots.forEach(s2=>s2.face=1);
   $('#peDw').value=wmm;$('#peDh').value=hmm;
   const th=document.createElement('canvas'),tk=300/full.width;th.width=300;th.height=Math.round(full.height*tk);th.getContext('2d').drawImage(full,0,0,th.width,th.height);pe.thumb=th.toDataURL('image/jpeg',.8);
   await Promise.all(loads);peDzDraw();toast(t('cv_pdfok',pe.dz.slots.length,texts.length));
@@ -1977,14 +2187,14 @@ $('#peCvF').onchange=async e=>{
     const im=await loadImg(f),k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);greenToClear(c);
     let u=c.toDataURL('image/webp',.9);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');
-    pe.ov=u;pe.dz.slots=findHoles(c);
+    pe.ov=u;pe.dz.slots=findHoles(c);if(/^chibi/.test($('#peC').value))pe.dz.slots.forEach(s2=>s2.face=1);
     if(!+$('#peDw').value)$('#peDw').value=200;$('#peDh').value=Math.round((+$('#peDw').value)*c.height/c.width);
     const th=document.createElement('canvas'),tk=300/c.width;th.width=300;th.height=Math.round(c.height*tk);const tg=th.getContext('2d');tg.fillStyle='#f4eef6';tg.fillRect(0,0,th.width,th.height);tg.drawImage(c,0,0,th.width,th.height);pe.thumb=th.toDataURL('image/jpeg',.8);
     peDzDraw();
   }catch(err){toast(t('save_fail',err.message||err))}
 };
 $('#peDw').oninput=()=>{const c=$('#peDzCv');if(pe.ov&&c.width>10)$('#peDh').value=Math.round((+$('#peDw').value||0)*c.height/c.width);peDzDraw()};
-$('#peSl').onclick=e=>{const i=e.target.dataset.sl;if(i==null)return;pe.dz.slots.splice(+i,1);peDzDraw()};
+$('#peSl').onclick=e=>{const f=e.target.dataset.fc;if(f!=null){const s2=pe.dz.slots[+f];if(s2.face)delete s2.face;else s2.face=1;peDzDraw();return}const i=e.target.dataset.sl;if(i==null)return;pe.dz.slots.splice(+i,1);peDzDraw()};
 $('#peTxAdd').onclick=()=>{pe.dz.texts.push({k:'t'+Date.now().toString(36),label:t('cv_newtx'),def:'',size:8,color:'#3a3550',font:'Baloo 2',wt:700,x:.5,y:.1+.08*pe.dz.texts.length});pePlace=pe.dz.texts.length-1;peDzDraw()};
 let peFontFor=-1,peFontT=0;
 $('#peTx').addEventListener('input',e=>{const k=e.target.dataset.tk;if(!k)return;const tx=pe.dz.texts[+e.target.closest('[data-tx]').dataset.tx];

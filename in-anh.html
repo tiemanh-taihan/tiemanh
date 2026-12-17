@@ -66,6 +66,10 @@ button:disabled{opacity:.5;cursor:default}
 .chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
 .sw.on{border-color:var(--pinkD)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 18px 0;max-width:1500px;margin:0 auto}.tabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer}.tabs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.tlib{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}.tlib .ti{position:relative;border:2px solid var(--line);border-radius:12px;background:#f6f1f7;padding:4px;cursor:pointer;text-align:center;font-size:12px;color:var(--mut)}.tlib .ti.on{border-color:var(--pink)}.tlib .ti img{width:100%;height:96px;object-fit:contain;display:block;background:repeating-conic-gradient(#efe9f2 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:8px}.tlib .ti span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.tlib .ti button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);cursor:pointer}
+#dzCv{display:block;margin:6px auto 0;max-width:100%;touch-action:none;border-radius:6px;box-shadow:0 2px 10px rgba(60,60,90,.15);background:#fff}
+.warn{color:#b4532a}.warn:empty{display:none}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#3a3550;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
 #printArea{display:none}
@@ -77,8 +81,27 @@ button:disabled{opacity:.5;cursor:default}
   <h1><span data-i="title">In ảnh</span><small data-i="sub">Xếp ảnh lên giấy cho máy Epson L8050</small></h1>
   <div class="seg" id="lang"><button data-v="vi">VI</button><button data-v="en">EN</button><button data-v="ko">한국어</button></div>
 </header>
+<nav class="tabs" id="tabs"><button data-v="print" data-i="tab1">📸 In ảnh thường</button><button data-v="dz" data-i="tab2">🖼 Mẫu thiết kế</button><button data-v="key" data-i="tab3">🔑 Móc khoá</button><button data-v="chibi" data-i="tab4">🧸 Chibi</button><button data-v="bob" data-i="tab5">🎎 Chibi lắc</button></nav>
 <main>
 <div>
+  <section class="card" id="cSoon" hidden><h2 data-i="soon_t">Phần này đang làm</h2><p class="note" data-i="soon">Tôi đang làm phần này, xong sẽ báo bạn. Trong lúc chờ, bạn dùng phần In ảnh thường và Mẫu thiết kế.</p></section>
+  <section class="card" id="cDz" hidden>
+    <h2><b>★</b><span data-i="dz_t">Mẫu thiết kế</span></h2>
+    <div class="row"><button class="b pri" id="tAdd" data-i="t_add">＋ Thêm mẫu (chọn nhiều file)</button><input type="file" id="tFile" accept="image/png,image/webp,image/*" multiple hidden></div>
+    <p class="note" data-i="t_hint">Mẫu là file PNG từ Canva: chỗ để ảnh là vùng trong suốt hoặc tô màu xanh lá. Mẫu được lưu trên máy này.</p>
+    <div id="tLib" class="tlib"></div>
+    <div id="tWork" hidden>
+      <label data-i="fsize">Cỡ khung</label>
+      <div class="chips" id="fSize"></div>
+      <p class="note warn" id="fWarn"></p>
+      <p class="note" data-i="dz_tip">Bấm vào ô để chọn ảnh, kéo để căn ảnh.</p>
+      <canvas id="dzCv" width="300" height="400"></canvas>
+      <div class="sl" id="dzZr"><span data-i="zoom">Phóng to</span><input type="range" id="dzZ" min="1" max="3" step="0.01" value="1"><output id="dzZo"></output></div>
+      <div class="row" style="margin-top:8px"><button class="b" id="dzMany" data-i="dz_many">Thêm nhiều ảnh</button><button class="b" id="dzChg" data-i="dz_chg">Đổi ảnh ô này</button><button class="b" id="dzRm" data-i="dz_rm">Bỏ ảnh ô này</button></div>
+      <input type="file" id="dzF" accept="image/*" multiple hidden>
+      <div class="row" style="margin-top:12px"><span data-i="copies">Số tấm</span><span class="qty"><button id="dzQm" aria-label="−">−</button><span id="dzQ">1</span><button id="dzQp" aria-label="+">+</button></span><button class="b pri" id="dzAddP" style="margin-left:auto" data-i="dz_addp">➕ Thêm vào bản in</button></div>
+    </div>
+  </section>
   <section class="card">
     <h2><b>1</b><span data-i="s_paper">Giấy in</span></h2>
     <div class="g2">
@@ -91,8 +114,8 @@ button:disabled{opacity:.5;cursor:default}
 
   <section class="card">
     <h2><b>2</b><span data-i="s_photos">Ảnh và cỡ in</span></h2>
-    <div class="drop" id="drop"><p style="margin:0 0 8px" data-i="drop">Kéo ảnh vào đây, hoặc</p><button class="b pri" id="bAdd" data-i="add">＋ Chọn ảnh</button><input type="file" id="file" accept="image/*" multiple hidden></div>
-    <div class="row" style="margin-top:10px"><div style="flex:1;min-width:150px"><label for="defSize" data-i="def_size">Cỡ cho ảnh mới</label><select id="defSize"></select></div><button class="b" id="bAll" style="margin-top:22px" data-i="all_size">Áp cỡ này cho tất cả</button></div>
+    <div class="onlyPrint"><div class="drop" id="drop"><p style="margin:0 0 8px" data-i="drop">Kéo ảnh vào đây, hoặc</p><button class="b pri" id="bAdd" data-i="add">＋ Chọn ảnh</button><input type="file" id="file" accept="image/*" multiple hidden></div>
+    <div class="row" style="margin-top:10px"><div style="flex:1;min-width:150px"><label for="defSize" data-i="def_size">Cỡ cho ảnh mới</label><select id="defSize"></select></div><button class="b" id="bAll" style="margin-top:22px" data-i="all_size">Áp cỡ này cho tất cả</button></div></div>
     <div id="list"></div>
   </section>
 
@@ -142,7 +165,7 @@ button:disabled{opacity:.5;cursor:default}
 'use strict';
 const $=s=>document.querySelector(s);
 const T={
-vi:{title:'In ảnh',sub:'Xếp ảnh lên giấy cho máy Epson L8050',s_paper:'Giấy in',paper:'Khổ giấy',media:'Loại giấy',orient:'Hướng giấy',o_auto:'Tự chọn',o_p:'Dọc',o_l:'Ngang',
+vi:{tab1:'📸 In ảnh thường',tab2:'🖼 Mẫu thiết kế',tab3:'🔑 Móc khoá',tab4:'🧸 Chibi',tab5:'🎎 Chibi lắc',soon_t:'Phần này đang làm',soon:'Tôi đang làm phần này, xong sẽ báo bạn. Trong lúc chờ, bạn dùng phần In ảnh thường và Mẫu thiết kế.',dz_t:'Mẫu thiết kế',t_add:'＋ Thêm mẫu (chọn nhiều file)',t_hint:'Mẫu là file PNG từ Canva: chỗ để ảnh là vùng trong suốt hoặc tô màu xanh lá. Mẫu được lưu trên máy này.',t_none:'Chưa có mẫu nào. Bấm Thêm mẫu.',t_noh:'{0}: không thấy ô ảnh (vùng trong suốt hoặc xanh lá), mẫu sẽ được in nguyên ảnh.',t_del:'Xoá mẫu {0}?',fsize:'Cỡ khung',f_warn:'Mẫu này vừa nhất với cỡ {0} (⭐). Cỡ đang chọn sẽ có viền trắng.',dz_tip:'Bấm vào ô để chọn ảnh, kéo để căn ảnh.',dz_many:'Thêm nhiều ảnh',dz_chg:'Đổi ảnh ô này',dz_rm:'Bỏ ảnh ô này',dz_addp:'➕ Thêm vào bản in',dz_added:'Đã thêm vào bản in: {0}',dz_miss:'Còn {0} ô chưa có ảnh. Bấm lại để vẫn thêm.',g_frame:'Cỡ khung',title:'In ảnh',sub:'Xếp ảnh lên giấy cho máy Epson L8050',s_paper:'Giấy in',paper:'Khổ giấy',media:'Loại giấy',orient:'Hướng giấy',o_auto:'Tự chọn',o_p:'Dọc',o_l:'Ngang',
  s_photos:'Ảnh và cỡ in',drop:'Kéo ảnh vào đây, hoặc',add:'＋ Chọn ảnh',def_size:'Cỡ cho ảnh mới',all_size:'Áp cỡ này cho tất cả',
  s_cut:'Viền và đường cắt',m_margin:'Có lề',m_full:'Tràn viền',margin:'Lề giấy (mm)',gap:'Khe giữa ảnh (mm)',border:'Viền trắng (mm)',marks:'Dấu cắt ở mép ngoài',
  n_margin:'Ảnh xếp sát nhau theo hàng để cắt thẳng một đường. Dấu cắt nằm ở lề giấy.',n_full:'Ảnh phủ kín tờ giấy, không lề, không khe. Trong cài đặt máy in chọn "Không viền" (Borderless).',
@@ -155,7 +178,7 @@ vi:{title:'In ảnh',sub:'Xếp ảnh lên giấy cho máy Epson L8050',s_paper:
  bg_load:'Đang tách nền, lần đầu mất vài giây…',bg_fail:'Không tách nền được ảnh này.',too_big:'Ảnh {0} lớn hơn khổ giấy, chọn giấy lớn hơn hoặc cỡ nhỏ hơn.',
  making:'Đang chuẩn bị bản in…',pdf_ok:'Đã tải file PDF.',no_photo:'Chưa có ảnh để in.',
  g_photo:'Ảnh thường',g_id:'Ảnh thẻ Hàn Quốc',glossy:'Bóng (Glossy)',matte:'Mờ / lụa (Matte)'},
-en:{title:'Photo printing',sub:'Lay photos out on paper for the Epson L8050',s_paper:'Paper',paper:'Paper size',media:'Paper type',orient:'Orientation',o_auto:'Auto',o_p:'Portrait',o_l:'Landscape',
+en:{tab1:'📸 Photo printing',tab2:'🖼 Design templates',tab3:'🔑 Keychains',tab4:'🧸 Chibi',tab5:'🎎 Chibi bobblehead',soon_t:'Coming soon',soon:'This part is being built. Meanwhile, use Photo printing and Design templates.',dz_t:'Design templates',t_add:'＋ Add templates (pick many files)',t_hint:'A template is a PNG from Canva: photo spots are transparent or filled green. Templates are kept on this device.',t_none:'No templates yet. Tap Add templates.',t_noh:'{0}: no photo spots found (transparent or green); it will print as is.',t_del:'Delete template {0}?',fsize:'Frame size',f_warn:'This template fits {0} best (⭐). The size you picked will have a white border.',dz_tip:'Tap a spot to pick a photo, drag to position it.',dz_many:'Add many photos',dz_chg:'Change this photo',dz_rm:'Remove this photo',dz_addp:'➕ Add to print',dz_added:'Added to print: {0}',dz_miss:'{0} spots have no photo. Tap again to add anyway.',g_frame:'Frame sizes',title:'Photo printing',sub:'Lay photos out on paper for the Epson L8050',s_paper:'Paper',paper:'Paper size',media:'Paper type',orient:'Orientation',o_auto:'Auto',o_p:'Portrait',o_l:'Landscape',
  s_photos:'Photos and sizes',drop:'Drop photos here, or',add:'＋ Choose photos',def_size:'Size for new photos',all_size:'Use this size for all',
  s_cut:'Borders and cutting',m_margin:'With margins',m_full:'Borderless',margin:'Page margin (mm)',gap:'Gap between photos (mm)',border:'White border (mm)',marks:'Cut marks on the outer edge',
  n_margin:'Photos are packed in rows so each cut is one straight line. Cut marks sit in the page margin.',n_full:'Photos cover the whole sheet with no margin or gap. In the printer settings, pick Borderless.',
@@ -168,7 +191,7 @@ en:{title:'Photo printing',sub:'Lay photos out on paper for the Epson L8050',s_p
  bg_load:'Removing the background; the first time takes a few seconds…',bg_fail:'Could not remove the background of this photo.',too_big:'Photo {0} is larger than the paper. Pick bigger paper or a smaller size.',
  making:'Preparing the print…',pdf_ok:'PDF downloaded.',no_photo:'No photos to print yet.',
  g_photo:'Photos',g_id:'Korean ID photos',glossy:'Glossy',matte:'Matte / lustre'},
-ko:{title:'사진 인화',sub:'Epson L8050용 사진 배치',s_paper:'용지',paper:'용지 크기',media:'용지 종류',orient:'방향',o_auto:'자동',o_p:'세로',o_l:'가로',
+ko:{tab1:'📸 사진 인화',tab2:'🖼 디자인 템플릿',tab3:'🔑 키링',tab4:'🧸 치비',tab5:'🎎 흔들 치비',soon_t:'준비 중',soon:'이 기능은 만드는 중입니다. 그동안 사진 인화와 디자인 템플릿을 사용하세요.',dz_t:'디자인 템플릿',t_add:'＋ 템플릿 추가 (여러 파일 선택)',t_hint:'템플릿은 Canva PNG 파일입니다. 사진 자리는 투명하거나 초록색으로 칠한 부분입니다. 템플릿은 이 기기에 저장됩니다.',t_none:'템플릿이 없습니다. 템플릿 추가를 누르세요.',t_noh:'{0}: 사진 자리(투명 또는 초록)를 찾지 못해 그대로 인쇄합니다.',t_del:'템플릿 {0}을(를) 삭제할까요?',fsize:'액자 크기',f_warn:'이 템플릿은 {0}에 가장 잘 맞습니다(⭐). 고른 크기에서는 흰 여백이 생깁니다.',dz_tip:'칸을 눌러 사진을 고르고, 끌어서 위치를 맞추세요.',dz_many:'사진 여러 장 추가',dz_chg:'이 칸 사진 변경',dz_rm:'이 칸 사진 빼기',dz_addp:'➕ 인쇄에 추가',dz_added:'인쇄에 추가했습니다: {0}',dz_miss:'사진이 없는 칸이 {0}개 있습니다. 그래도 추가하려면 다시 누르세요.',g_frame:'액자 크기',title:'사진 인화',sub:'Epson L8050용 사진 배치',s_paper:'용지',paper:'용지 크기',media:'용지 종류',orient:'방향',o_auto:'자동',o_p:'세로',o_l:'가로',
  s_photos:'사진과 크기',drop:'여기에 사진을 끌어 놓거나',add:'＋ 사진 선택',def_size:'새 사진 크기',all_size:'모든 사진에 적용',
  s_cut:'여백과 재단',m_margin:'여백 있음',m_full:'무테 (꽉 차게)',margin:'용지 여백 (mm)',gap:'사진 간격 (mm)',border:'흰 테두리 (mm)',marks:'바깥 여백에 재단 표시',
  n_margin:'사진을 줄 단위로 배치해 한 번에 곧게 자를 수 있습니다. 재단 표시는 용지 여백에 있습니다.',n_full:'여백과 간격 없이 용지를 꽉 채웁니다. 프린터 설정에서 "테두리 없음"을 선택하세요.',
@@ -187,9 +210,10 @@ const SIZES=[
  ['30x40',30,40,'id','3×4 cm · 반명함'],['35x45',35,45,'id','3.5×4.5 cm · 여권/주민등록/증명'],['50x50',50.8,50.8,'id','5×5 cm · 미국 비자'],['25x30',25,30,'id','2.5×3 cm'],
  ['60x90',60,90,'p','6×9 cm'],['76x102',76,102,'p','7.6×10.2 cm (3×4 inch)'],['89x127',89,127,'p','9×13 cm (3.5×5 inch)'],['102x152',102,152,'p','10×15 cm (4×6 inch)'],
  ['127x178',127,178,'p','13×18 cm (5×7 inch)'],['152x203',152,203,'p','15×20 cm (6×8 inch)'],['105x148',105,148,'p','A6'],['148x210',148,210,'p','A5'],['203x254',203,254,'p','20×25 cm (8×10 inch)'],['210x297',210,297,'p','A4'],
+ ['f4x6',101.6,152.4,'f','4×6 inch'],['f5x7',127,177.8,'f','5×7 inch'],['f6x8',152.4,203.2,'f','6×8 inch'],['f8x10',203.2,254,'f','8×10 inch'],['fA4',210,297,'f','A4'],
  ['custom',0,0,'c','']];
 const TONES=['none','bright','soft','vint','bw'],BGC=['#ffffff','#dce8f8','#eeeeee','#f6e4ea'];
-const DEF={lang:'vi',paper:'A4',media:'glossy',orient:'auto',mode:'margin',margin:4,gap:2,border:0,marks:true,defSize:'102x152'};
+const DEF={tab:'print',lang:'vi',paper:'A4',media:'glossy',orient:'auto',mode:'margin',margin:4,gap:2,border:0,marks:true,defSize:'102x152'};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('inAnhS')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('inAnhS',JSON.stringify(S))}catch(e){}};
 const t=(k,...a)=>{let s=(T[S.lang]||T.vi)[k];if(s==null)s=T.vi[k]||k;return s.replace(/\{(\d)\}/g,(_,i)=>a[i]??'')};
@@ -337,7 +361,7 @@ function renderPages(){
 
 // ---------- photo list ----------
 function sizeOptions(sel){const grp=(g,lab)=>`<optgroup label="${esc(lab)}">`+SIZES.filter(s=>s[3]===g).map(s=>`<option value="${s[0]}"${s[0]===sel?' selected':''}>${esc(sizeLabel(s))}</option>`).join('')+'</optgroup>';
-  return grp('p',t('g_photo'))+grp('id',t('g_id'))+`<option value="custom"${sel==='custom'?' selected':''}>${esc(t('custom'))}</option>`}
+  return grp('p',t('g_photo'))+grp('id',t('g_id'))+grp('f',t('g_frame'))+`<option value="custom"${sel==='custom'?' selected':''}>${esc(t('custom'))}</option>`}
 function renderList(){
   $('#list').innerHTML=photos.map(p=>`<div class="ph" data-id="${p.id}"><img src="${p.thumb}" alt="" data-a="edit" title="${esc(t('edit'))}">
    <div><div class="nm">${esc(p.name)}</div><div class="ctl"><select data-k="size" aria-label="size">${sizeOptions(p.size)}</select><span class="qty"><button data-a="minus" aria-label="−">−</button><span>${p.qty}</span><button data-a="plus" aria-label="+">+</button></span>
@@ -387,7 +411,7 @@ async function hiRes(){
   // each photo: decode the original again, as large as its biggest print needs
   const need=new Map();PAGES.forEach(pg=>pg.boxes.forEach(b=>{const px=Math.max(b.w,b.h)/25.4*300*b.it.p.zoom*1.15;need.set(b.it.p,Math.max(need.get(b.it.p)||0,px))}));
   const out=new Map();
-  for(const[p,px]of need){let src=p.src;try{if(Math.max(p.src.width,p.src.height)<px){const im=await loadImage(p.file);src=scaled(im,Math.min(px,4000));URL.revokeObjectURL(im.src)}}catch(e){}out.set(p,adjusted(p,src))}
+  for(const[p,px]of need){let src=p.src;try{if(p.file&&Math.max(p.src.width,p.src.height)<px){const im=await loadImage(p.file);src=scaled(im,Math.min(px,4000));URL.revokeObjectURL(im.src)}}catch(e){}out.set(p,adjusted(p,src))}
   return out;
 }
 async function renderAll(){
@@ -428,13 +452,96 @@ $('#bPdf').onclick=busy($('#bPdf'),async()=>{
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast(t('pdf_ok'));
 });
 
+// ---------- design templates (kept in this browser with IndexedDB) ----------
+const FR=['f4x6','f5x7','f6x8','f8x10','fA4'];
+let TPL=[],tSel=null,dz=null,dzSel=-1,dzQty=1,dzMissOk=0;
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('inAnhTpl',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idbAll(){const db=await idb();return new Promise(ok=>{const q=db.transaction('t').objectStore('t').getAll();q.onsuccess=()=>{ok(q.result||[]);db.close()};q.onerror=()=>{ok([]);db.close()}})}
+async function idbPut(v){const db=await idb();return new Promise(ok=>{const tx=db.transaction('t','readwrite');tx.objectStore('t').put(v);tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>{db.close();ok()}})}
+async function idbDel(id){const db=await idb();return new Promise(ok=>{const tx=db.transaction('t','readwrite');tx.objectStore('t').delete(id);tx.oncomplete=()=>{db.close();ok()};tx.onerror=()=>{db.close();ok()}})}
+function greenToClear(c){const g=c.getContext('2d'),im=g.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2];if(gg>150&&gg-Math.max(r,b)>90)d[i+3]=0}g.putImageData(im,0,0)}
+function findHoles(c){
+  const s=Math.min(1,400/Math.max(c.width,c.height)),w=Math.max(1,Math.round(c.width*s)),h=Math.max(1,Math.round(c.height*s));
+  const t2=document.createElement('canvas');t2.width=w;t2.height=h;const g=t2.getContext('2d');g.drawImage(c,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=d[i*4+3]<128?1:0;
+  const seen=new Uint8Array(w*h),out=[],st=[];
+  for(let i0=0;i0<w*h;i0++){if(!m[i0]||seen[i0])continue;let n=0,x0=w,y0=h,x1=0,y1=0;st.push(i0);seen[i0]=1;
+    while(st.length){const i=st.pop(),x=i%w,y=(i/w)|0;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(const j of[x>0?i-1:-1,x<w-1?i+1:-1,y>0?i-w:-1,y<h-1?i+w:-1])if(j>=0&&m[j]&&!seen[j]){seen[j]=1;st.push(j)}}
+    const bw=x1-x0+1,bh=y1-y0+1;if(n<w*h*.003||bw*bh>w*h*.9)continue;const fill=n/(bw*bh),ar=bw/bh;
+    out.push({x:x0/w,y:y0/h,w:bw/w,h:bh/h,round:fill>.68&&fill<.86&&ar>.85&&ar<1.18?1:0})}
+  const big=Math.max(0,...out.map(o=>o.w*o.h));
+  return out.sort((a,b)=>((b.w*b.h>big*.6)-(a.w*a.h>big*.6))||(Math.round(a.y*40)-Math.round(b.y*40))||(a.x-b.x));
+}
+async function loadTpls(){try{TPL=await idbAll();TPL.sort((a,b)=>a.at-b.at);for(const x of TPL){x.url=URL.createObjectURL(x.blob)}}catch(e){TPL=[]}renderLib()}
+function renderLib(){
+  $('#tLib').innerHTML=TPL.length?TPL.map(x=>`<div class="ti${tSel&&tSel.id===x.id?' on':''}" data-id="${x.id}"><img src="${x.url}" alt=""><span>${esc(x.name)}</span><button data-del="${x.id}" aria-label="×">✕</button></div>`).join(''):`<p class="note">${esc(t('t_none'))}</p>`;
+}
+$('#tAdd').onclick=()=>$('#tFile').click();
+$('#tFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';const miss=[];
+  for(const f of fs){try{const im=await loadImage(f),c=scaled(im,2400);URL.revokeObjectURL(im.src);greenToClear(c);const holes=findHoles(c);if(!holes.length)miss.push(f.name);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png')),x={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),name:f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').slice(0,60),blob,w:c.width,h:c.height,holes};
+    await idbPut(x);x.url=URL.createObjectURL(blob);TPL.push(x)}catch(err){miss.push(f.name)}}
+  renderLib();if(miss.length)toast(t('t_noh',miss.join(', ')));if(!tSel&&TPL.length)pickTpl(TPL[TPL.length-1]);
+};
+$('#tLib').onclick=async e=>{const d=e.target.dataset.del;if(d){const x=TPL.find(o=>o.id===d);if(x&&confirm(t('t_del',x.name))){await idbDel(d);URL.revokeObjectURL(x.url);TPL=TPL.filter(o=>o!==x);if(tSel===x){tSel=null;dz=null;$('#tWork').hidden=true}renderLib()}return}
+  const ti=e.target.closest('.ti');if(ti)pickTpl(TPL.find(o=>o.id===ti.dataset.id))};
+function frDims(id,tp){const s=sizeOf(id);let w=s[1],h=s[2];if(tp&&tp.w>tp.h)[w,h]=[h,w];return[w,h]}
+const frDiff=(id,tp)=>{const[w,h]=frDims(id,tp);return Math.abs((w/h)/(tp.w/tp.h)-1)};
+async function pickTpl(x){if(!x)return;tSel=x;const im=new Image();im.src=x.url;await im.decode().catch(()=>{});
+  const best=FR.reduce((a,b)=>frDiff(b,x)<frDiff(a,x)?b:a,FR[0]);
+  dz={tp:x,img:im,size:best,best,ph:x.holes.map(()=>null)};dzSel=-1;dzQty=1;dzMissOk=0;$('#dzQ').textContent=1;$('#tWork').hidden=false;renderLib();syncDz();drawDz()}
+function syncDz(){if(!dz)return;$('#fSize').innerHTML=FR.map(id=>`<button data-f="${id}" class="${dz.size===id?'on':''}">${esc(sizeOf(id)[4])}${id===dz.best?' ⭐':''}</button>`).join('');
+  $('#fWarn').textContent=frDiff(dz.size,dz.tp)>.08?t('f_warn',sizeOf(dz.best)[4]):'';
+  const p=dzSel>=0&&dz.ph[dzSel];$('#dzZr').style.display=p?'':'none';$('#dzChg').disabled=$('#dzRm').disabled=!p;if(p){$('#dzZ').value=p.z;$('#dzZo').textContent=Math.round(p.z*100)+'%'}}
+$('#fSize').onclick=e=>{const f=e.target.closest('[data-f]');if(!f)return;dz.size=f.dataset.f;syncDz();drawDz()};
+// where the template sits on the frame: stretched a little if close, otherwise fitted inside with white around
+function tplRect(W,H){const tp=dz.tp;if(frDiff(dz.size,tp)<=.08)return{x:0,y:0,w:W,h:H};const k=Math.min(W/tp.w,H/tp.h),w=tp.w*k,h=tp.h*k;return{x:(W-w)/2,y:(H-h)/2,w,h}}
+function holeRect(R,hl){return{x:R.x+hl.x*R.w,y:R.y+hl.y*R.h,w:hl.w*R.w,h:hl.h*R.h}}
+function composeDz(g,W,H,edit){
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);const R=tplRect(W,H);
+  dz.tp.holes.forEach((hl,i)=>{const r=holeRect(R,hl),p=dz.ph[i];g.save();g.beginPath();if(hl.round)g.ellipse(r.x+r.w/2,r.y+r.h/2,r.w/2+1,r.h/2+1,0,0,7);else g.rect(r.x-1,r.y-1,r.w+2,r.h+2);g.clip();
+    if(p){const sc=Math.max(r.w/p.img.width,r.h/p.img.height)*p.z,dw=p.img.width*sc,dh=p.img.height*sc;g.drawImage(p.img,r.x+r.w/2-dw/2-p.ox*(dw-r.w)/2,r.y+r.h/2-dh/2-p.oy*(dh-r.h)/2,dw,dh)}
+    else if(edit){g.fillStyle='#eef3fc';g.fillRect(r.x,r.y,r.w,r.h);g.fillStyle='#7fa6e6';g.font=`600 ${Math.max(12,Math.min(r.w,r.h)*.28)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('+',r.x+r.w/2,r.y+r.h/2)}
+    g.restore()});
+  g.drawImage(dz.img,R.x,R.y,R.w,R.h);
+  if(edit&&dzSel>=0){const r=holeRect(R,dz.tp.holes[dzSel]);g.save();g.strokeStyle='#c9507f';g.lineWidth=3;g.setLineDash([8,5]);g.strokeRect(r.x,r.y,r.w,r.h);g.restore()}
+}
+function drawDz(){if(!dz)return;const c=$('#dzCv'),[w,h]=frDims(dz.size,dz.tp),max=Math.min(440,(c.parentElement.clientWidth||460)-4),k=Math.min(max/w,460/h),dpr=devicePixelRatio||1;
+  c.width=Math.round(w*k*dpr);c.height=Math.round(h*k*dpr);c.style.width=Math.round(w*k)+'px';c.style.height=Math.round(h*k)+'px';composeDz(c.getContext('2d'),c.width,c.height,true)}
+function hitHole(e){const c=$('#dzCv'),r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*c.width,y=(e.clientY-r.top)/r.height*c.height,R=tplRect(c.width,c.height);
+  let best=-1,ba=1e18;dz.tp.holes.forEach((hl,i)=>{const q=holeRect(R,hl);if(x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h&&q.w*q.h<ba){best=i;ba=q.w*q.h}});return best}
+let dzPick=-1,dzDrag=null;
+$('#dzCv').addEventListener('pointerdown',e=>{if(!dz)return;const i=hitHole(e);if(i<0)return;dzSel=i;syncDz();drawDz();
+  if(!dz.ph[i]){dzPick=i;$('#dzF').multiple=false;$('#dzF').click();return}
+  dzDrag={x:e.clientX,y:e.clientY,ox:dz.ph[i].ox,oy:dz.ph[i].oy};$('#dzCv').setPointerCapture(e.pointerId)});
+$('#dzCv').addEventListener('pointermove',e=>{if(!dzDrag||dzSel<0)return;const p=dz.ph[dzSel],c=$('#dzCv'),rc=c.getBoundingClientRect(),k=rc.width/c.width,R=tplRect(c.width,c.height),r=holeRect(R,dz.tp.holes[dzSel]),sc=Math.max(r.w/p.img.width,r.h/p.img.height)*p.z,rx=(p.img.width*sc-r.w)/2*k,ry=(p.img.height*sc-r.h)/2*k;
+  if(rx>.5)p.ox=Math.max(-1,Math.min(1,dzDrag.ox-(e.clientX-dzDrag.x)/rx));if(ry>.5)p.oy=Math.max(-1,Math.min(1,dzDrag.oy-(e.clientY-dzDrag.y)/ry));drawDz()});
+['pointerup','pointercancel'].forEach(v=>$('#dzCv').addEventListener(v,()=>{dzDrag=null}));
+$('#dzZ').oninput=e=>{const p=dz&&dz.ph[dzSel];if(!p)return;p.z=+e.target.value;$('#dzZo').textContent=Math.round(p.z*100)+'%';drawDz()};
+$('#dzMany').onclick=()=>{dzPick=-1;$('#dzF').multiple=true;$('#dzF').click()};
+$('#dzChg').onclick=()=>{if(dzSel<0)return;dzPick=dzSel;$('#dzF').multiple=false;$('#dzF').click()};
+$('#dzRm').onclick=()=>{if(dzSel<0)return;dz.ph[dzSel]=null;syncDz();drawDz()};
+$('#dzF').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!dz)return;
+  for(const f of fs){let i=dzPick;if(i<0)i=dz.ph.findIndex(p=>!p);if(i<0)break;try{const im=await loadImage(f),c=scaled(im,2200);URL.revokeObjectURL(im.src);dz.ph[i]={img:c,z:1,ox:0,oy:0};dzSel=i}catch(err){}if(dzPick>=0)break}
+  dzPick=-1;dzMissOk=0;syncDz();drawDz()};
+$('#dzQm').onclick=()=>{dzQty=Math.max(1,dzQty-1);$('#dzQ').textContent=dzQty};$('#dzQp').onclick=()=>{dzQty=Math.min(99,dzQty+1);$('#dzQ').textContent=dzQty};
+$('#dzAddP').onclick=()=>{if(!dz)return;const miss=dz.ph.filter(p=>!p).length;if(miss&&!dzMissOk){dzMissOk=1;toast(t('dz_miss',miss));return}
+  const[w,h]=frDims(dz.size,dz.tp),k=300/25.4,c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);composeDz(c.getContext('2d'),c.width,c.height,false);
+  const name=`${dz.tp.name} · ${sizeOf(dz.size)[4]}`;
+  photos.push({id:++uid,file:null,name,src:c,thumb:scaled(c,160).toDataURL('image/jpeg',.8),size:dz.size,cw:100,ch:150,land:w>h,qty:dzQty,zoom:1,ox:0,oy:0,br:100,ct:100,sat:100,warm:0,tone:'none',bg:false,bgc:'#ffffff',mask:null,prev:null});
+  renderList();layout();toast(t('dz_added',name));dzMissOk=0};
+function setTab(v){S.tab=v;save();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#cDz').hidden=v!=='dz';$('#cSoon').hidden=v==='print'||v==='dz';document.querySelectorAll('.onlyPrint').forEach(e=>e.style.display=v==='print'?'':'none');if(v==='dz')drawDz()}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setTab(b.dataset.v)};
+
 // ---------- settings ----------
 function applyLang(){
   document.documentElement.lang=S.lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));document.title=t('title')+' · Tiệm in Việt tại Hàn';
   $('#paper').innerHTML=PAPERS.map(p=>`<option value="${p[0]}">${esc(p[3]||p[0])} · ${p[1]}×${p[2]} mm</option>`).join('');$('#paper').value=S.paper;
   $('#media').innerHTML=['glossy','matte'].map(m=>`<option value="${m}">${esc(t(m))}</option>`).join('');$('#media').value=S.media;
   $('#defSize').innerHTML=sizeOptions(S.defSize).replace(/<option value="custom"[^>]*>[^<]*<\/option>/,'');$('#defSize').value=S.defSize;
-  syncForm();renderList();if(edP)syncEd();renderPages();
+  syncForm();renderList();if(edP)syncEd();renderPages();try{if(dz)syncDz();renderLib()}catch(e){}
 }
 function syncForm(){
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.lang));
@@ -452,8 +559,8 @@ $('#media').onchange=e=>{S.media=e.target.value;save();syncForm()};
 $('#defSize').onchange=e=>{S.defSize=e.target.value;save()};
 [['margin',0,30],['gap',0,20],['border',0,20]].forEach(([k,lo,hi])=>$('#'+k).addEventListener('input',e=>{const v=+e.target.value;if(e.target.value===''||isNaN(v))return;S[k]=Math.max(lo,Math.min(hi,v));save();layout();if(edP)drawEd()}));
 $('#marks').onchange=e=>{S.marks=e.target.checked;save();renderPages()};
-window.addEventListener('resize',()=>{renderPages();if(edP)drawEd()});
-applyLang();layout();
+window.addEventListener('resize',()=>{renderPages();if(edP)drawEd();if(S.tab==='dz')drawDz()});
+applyLang();layout();setTab(S.tab||'print');loadTpls();
 </script>
 </body>
 </html>

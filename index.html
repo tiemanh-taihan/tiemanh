@@ -2110,7 +2110,7 @@ function renderHome(){
     SHOP.fb&&/^https?:/.test(SHOP.fb)&&`<a href="${esc(SHOP.fb)}" target="_blank" rel="noopener">📘 Facebook</a>`,SHOP.kakao&&/^https?:/.test(SHOP.kakao)&&`<a href="${esc(SHOP.kakao)}" target="_blank" rel="noopener">💛 KakaoTalk</a>`,
     SHOP.tiktok&&/^https?:/.test(SHOP.tiktok)&&`<a href="${esc(SHOP.tiktok)}" target="_blank" rel="noopener">🎵 TikTok</a>`,SHOP.ig&&/^https?:/.test(SHOP.ig)&&`<a href="${esc(SHOP.ig)}" target="_blank" rel="noopener">📷 Instagram</a>`].filter(Boolean).join('');
   box.innerHTML=`<div class="hero"><img id="hLogo" alt="" src="${esc(SHOP.logo||'icon-512.png')}"><div><h2>${esc(SHOP.name||t('title_k'))}</h2><p>${esc(SHOP.intro||t('shop_intro'))}</p>
-    <div class="go"><button class="pri" data-hs="1">${esc(t('h_start'))}</button>${SHOP.msg?`<a class="sec" style="display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:12px;text-decoration:none;font-weight:600" href="${esc(SHOP.msg)}" target="_blank" rel="noopener">💬 ${esc(t('msg_long'))}</a>`:''}</div>${cts?`<div class="cts">${cts}</div>`:''}</div></div>
+    <div class="go"><button class="pri" data-hs="1">${esc(t('h_start'))}</button></div>${cts?`<div class="cts">${cts}</div>`:''}</div></div>
     <div class="hsec"><h3>${esc(t('h_best'))}</h3><div class="hgrid" id="hBest"></div></div>
     <div class="hsec"><h3>${esc(t('h_all'))}</h3><div class="hgrid" id="hCats"></div></div>
     ${SHOP.addr?`<div class="hfoot">${esc(SHOP.addr)}</div>`:''}`;

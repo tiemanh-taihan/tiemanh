@@ -45,7 +45,7 @@ const STORE0={
       opts:[{id:'o1',name:'Kích thước',choices:[{id:'c1',label:'6 × 9 cm',add:1000},{id:'c2',label:'9 × 13 cm',add:2000},{id:'c3',label:'10 × 15 cm',add:3000},{id:'c4',label:'13 × 18 cm',add:4000},{id:'c5',label:'15 × 20 cm',add:5000},{id:'c6',label:'A4',add:8000}]},
             {id:'o2',name:'Ép plastic',choices:[{id:'c1',label:'Không ép',add:0},{id:'c2',label:'Có ép plastic',add:1000}]}],qtyLabel:'Số tấm'},
     {id:'p-mockhoa',cat:'mockhoa',name:'Móc khoá 2 mặt',price:5000,on:true,hot:true,imgs:[],
-      desc:'Móc khoá mica in 2 mặt, mỗi mặt một ảnh. Chọn hình dạng bạn thích.',photos:{min:1,max:2},note:'Mặt trước, mặt sau dùng ảnh nào, có in chữ không',
+      desc:'Móc khoá mica in 2 mặt, mỗi mặt một ảnh. Chọn hình dạng bạn thích.',photos:{min:1,max:2},slots:[{name:'Mặt trước',req:true},{name:'Mặt sau',req:false}],note:'Mặt trước, mặt sau dùng ảnh nào, có in chữ không',
       opts:[{id:'o1',name:'Hình dạng',choices:[{id:'c1',label:'Tròn',add:0,stock:'s06'},{id:'c2',label:'Trái tim',add:0,stock:'s06'},{id:'c3',label:'Vuông bo góc',add:0,stock:'s06'},{id:'c4',label:'Ngôi sao',add:0,stock:'s06'},{id:'c5',label:'Cắt theo dáng người',add:1000,stock:'s06'}]}]},
     {id:'p-khung',cat:'khung',name:'Khung ảnh',price:10000,on:true,hot:false,imgs:[],
       desc:'Khung ảnh để bàn hoặc treo tường, đã kèm in ảnh.',photos:{min:1,max:1},note:'Ghi chữ muốn in thêm (tên, ngày)',

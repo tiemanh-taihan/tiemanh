@@ -120,7 +120,7 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;borde
 .imgs .it img{width:100%;height:100%;object-fit:cover}
 .imgs .it button{position:absolute;top:3px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(74,63,75,.7);color:#fff;cursor:pointer;font-size:12px}
 .imgs .it .rm{right:3px}.imgs .it .mv{left:3px}
-.imgs .add{width:86px;height:86px;border-radius:12px;border:2px dashed #f0c3d3;display:grid;place-items:center;cursor:pointer;color:var(--pinkD);font-weight:700;text-align:center;font-size:13px}
+.imgs .add,.dzs .add{width:86px;height:86px;border-radius:12px;border:2px dashed #f0c3d3;display:grid;place-items:center;cursor:pointer;color:var(--pinkD);font-weight:700;text-align:center;font-size:13px}
 .opt{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:#fffcfd}
 .ch{display:grid;grid-template-columns:44px 1fr 110px 1fr 34px;gap:6px;margin-top:6px;align-items:center}
 .chi{position:relative;width:44px;height:44px;border-radius:10px;border:2px dashed #f0c3d3;display:grid;place-items:center;cursor:pointer;overflow:hidden;font-size:16px;color:var(--pinkD)}.chi img{width:100%;height:100%;object-fit:cover}.chi b{position:absolute;top:0;right:0;background:rgba(74,63,75,.75);color:#fff;font-size:10px;width:16px;height:16px;display:grid;place-items:center;border-bottom-left-radius:6px}
@@ -400,6 +400,10 @@ function editProduct(i){
     <div><label class="f">Trừ kho mỗi cái</label><select class="inp" data-k="stock">${stockOpts(E.stock)}</select></div></div>
     <label class="f">Ảnh thật của sản phẩm (ảnh đầu là ảnh bìa, thêm nhiều ảnh để khách dễ hình dung)</label><div class="imgs">${E.imgs.map((u,k)=>`<div class="it"><img src="${esc(imgUrl(u))}" alt="">${k?`<button class="mv" data-mv="${k}" title="Làm ảnh bìa" aria-label="Làm ảnh bìa">★</button>`:''}<button class="rm" data-rmi="${k}" aria-label="Xoá ảnh">✕</button></div>`).join('')}<label class="add"><input type="file" accept="image/*" multiple hidden id="pimg">＋ Thêm ảnh</label></div>
     <label class="f">Mô tả ngắn</label><textarea class="inp" data-k="desc" maxlength="1500">${esc(E.desc)}</textarea>
+    <h3 style="margin-top:18px;font-size:16px">📝 Ô thông tin khách điền</h3><p class="small muted" style="margin:2px 0 6px">Thêm ô nào thì khách thấy ô đó khi đặt hàng, ví dụ: Tên bé, Ngày sinh, Lời chúc, Màu chữ muốn in. Nội dung khách điền hiện trong đơn hàng.</p>
+    ${(E.fields||[]).map((f,k)=>`<div class="opt" style="margin-top:6px"><div class="row"><input class="inp sp" data-fn="${k}" value="${esc(f.name)}" placeholder="Tên ô, vd: Tên bé" style="min-width:160px"><select class="inp" data-ft="${k}" style="width:auto">${[['text','Chữ ngắn'],['long','Chữ dài (nhiều dòng)'],['date','Ngày'],['select','Chọn từ danh sách']].map(([v,l])=>`<option value="${v}" ${f.type===v?'selected':''}>${l}</option>`).join('')}</select><label class="tog"><input type="checkbox" data-fr="${k}" ${f.req?'checked':''}>Bắt buộc</label><button class="ib" data-fu="${k}" aria-label="Lên trên">↑</button><button class="ib" data-fd="${k}" aria-label="Xoá ô">✕</button></div>
+      ${f.type==='select'?`<input class="inp" data-fo="${k}" value="${esc((f.options||[]).join(', '))}" placeholder="Các lựa chọn, cách nhau bằng dấu phẩy: Hồng, Xanh, Vàng" style="margin-top:6px">`:f.type==='date'?'':`<input class="inp" data-fp="${k}" value="${esc(f.ph||'')}" placeholder="Gợi ý cho khách (không bắt buộc)" style="margin-top:6px">`}</div>`).join('')}
+    <button class="btn sm" id="addF" style="margin-top:8px">＋ Thêm ô thông tin</button>
     <h3 style="margin-top:18px;font-size:16px">🎨 Mẫu thiết kế</h3><p class="small muted" style="margin:2px 0 6px">Tải ảnh mẫu lên, rồi đặt vị trí các ô khách tải ảnh và ô chữ khách tự điền (tên, ngày, lời chúc). Khách chọn mẫu, điền vào và xem trước. Có mẫu thì phần tải ảnh bên dưới không dùng nữa.</p>
     <div class="dzs">${(E.designs||[]).map((z,k)=>`<div class="it">${imgUrl(z.img)?`<img src="${esc(imgUrl(z.img))}" alt="">`:'<div class="im">🎨</div>'}<div class="small" style="font-weight:700;margin-top:4px">${esc(z.name||'Mẫu '+(k+1))}</div><div class="small muted">${z.boxes.filter(b=>b.type==='photo').length} ô ảnh · ${z.boxes.filter(b=>b.type==='text').length} ô chữ${+z.add?' · +'+money(z.add):''}</div><div class="row" style="gap:4px;margin-top:4px"><button class="btn sm" data-dze="${k}">✏️ Sửa</button><button class="ib" data-dzu="${k}" aria-label="Lên trước">←</button><button class="ib" data-dzd="${k}" aria-label="Xoá mẫu">🗑</button></div></div>`).join('')}<label class="add" style="width:120px;height:120px"><input type="file" accept="image/*" hidden id="dzNew">＋ Thêm mẫu<br><span class="small muted" style="font-weight:500">chọn ảnh mẫu</span></label></div>
     ${(E.designs||[]).length?'':`<h3 style="margin-top:18px;font-size:16px">Phần khách tải ảnh lên</h3>`}
@@ -420,6 +424,14 @@ function editProduct(i){
     $$('[data-x]',d).forEach(b=>b.onclick=()=>d.close());
     $$('[data-k]',d).forEach(el=>el.oninput=el.onchange=()=>{if(el.value==='__keep')return;E[el.dataset.k]=el.type==='number'?+el.value:el.value});
     $$('[data-ph]',d).forEach(el=>el.oninput=()=>E.photos[el.dataset.ph]=Math.max(0,+el.value||0));
+    $$('[data-fn]',d).forEach(el=>el.oninput=()=>E.fields[+el.dataset.fn].name=el.value);
+    $$('[data-ft]',d).forEach(el=>el.onchange=()=>{E.fields[+el.dataset.ft].type=el.value;draw()});
+    $$('[data-fr]',d).forEach(el=>el.onchange=()=>E.fields[+el.dataset.fr].req=el.checked);
+    $$('[data-fo]',d).forEach(el=>el.oninput=()=>E.fields[+el.dataset.fo].options=el.value.split(',').map(x=>x.trim()).filter(Boolean));
+    $$('[data-fp]',d).forEach(el=>el.oninput=()=>E.fields[+el.dataset.fp].ph=el.value);
+    $$('[data-fu]',d).forEach(el=>el.onclick=()=>{const k=+el.dataset.fu;if(k>0){[E.fields[k-1],E.fields[k]]=[E.fields[k],E.fields[k-1]];draw()}});
+    $$('[data-fd]',d).forEach(el=>el.onclick=()=>{E.fields.splice(+el.dataset.fd,1);draw()});
+    $('#addF',d).onclick=()=>{E.fields=E.fields||[];E.fields.push({id:uid('f'),name:'',type:'text',req:false});draw()};
     $$('[data-dze]',d).forEach(el=>el.onclick=()=>editDesign(E.designs[+el.dataset.dze],z=>{E.designs[+el.dataset.dze]=z;draw()}));
     $$('[data-dzu]',d).forEach(el=>el.onclick=()=>{const k=+el.dataset.dzu;if(k>0){[E.designs[k-1],E.designs[k]]=[E.designs[k],E.designs[k-1]];draw()}});
     $$('[data-dzd]',d).forEach(el=>el.onclick=()=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Xoá?';return}E.designs.splice(+el.dataset.dzd,1);draw()});
@@ -451,7 +463,7 @@ function editProduct(i){
     $('#psave',d).onclick=async()=>{E.name=E.name.trim();if(!E.name){toast('Nhập tên sản phẩm');return}
       E.opts=E.opts.filter(o=>o.name.trim()).map(o=>({...o,choices:o.choices.filter(c=>c.label.trim())}));
       if(E.photos.min>E.photos.max)E.photos.min=E.photos.max;
-      E.designs=(E.designs||[]).filter(z=>z.boxes&&z.boxes.length);E.slots=(E.slots||[]).map((s,k)=>({name:(s.name||'').trim()||'Ảnh '+(k+1),req:!!s.req}));if(E.slots.length)E.photos={min:E.slots.filter(s=>s.req).length,max:E.slots.length};
+      E.fields=(E.fields||[]).filter(f=>f.name.trim()).map(f=>({...f,name:f.name.trim()}));E.designs=(E.designs||[]).filter(z=>z.boxes&&z.boxes.length);E.slots=(E.slots||[]).map((s,k)=>({name:(s.name||'').trim()||'Ảnh '+(k+1),req:!!s.req}));if(E.slots.length)E.photos={min:E.slots.filter(s=>s.req).length,max:E.slots.length};
       if(i>=0)STORE.products[i]=E;else STORE.products.push(E);if(await saveStore('Đã lưu sản phẩm ✓')){d.close();vSp()}};
     const del=$('#pdel',d);if(del)del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Bấm lần nữa để xoá';return}STORE.products.splice(i,1);if(await saveStore('Đã xoá sản phẩm')){d.close();vSp()}};
   };

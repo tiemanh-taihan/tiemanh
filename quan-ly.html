@@ -245,10 +245,10 @@ function short(v){return v>=1e6?(v/1e6).toLocaleString('vi-VN',{maximumFractionD
 let OF='new',OQ='',OPEN={};
 function vDon(){
   const cnt=s=>ORDERS.filter(o=>!s||o.status===s).length;
-  $('#m').innerHTML=`<div class="ph"><h1>Đơn hàng</h1><div class="row"><input class="inp" id="oq" placeholder="Tìm tên, số điện thoại, mã đơn" value="${esc(OQ)}" style="width:260px"><button class="btn sm" id="rf">↻</button></div></div>
+  $('#m').innerHTML=`<div class="ph"><h1>Đơn hàng</h1><div class="row"><input class="inp" id="oq" placeholder="Tìm tên, số điện thoại, mã đơn" value="${esc(OQ)}" style="width:260px"><button class="btn sm" id="rf">↻</button><button class="btn pri" id="addO">＋ Tạo đơn</button></div></div>
   <div class="chips">${[['','Tất cả'],...Object.entries(STATUS)].map(([k,v])=>`<button class="chip${OF===k?' on':''}" data-f="${k}">${v}<b>${cnt(k)}</b></button>`).join('')}</div><div id="ol"></div>`;
   $$('[data-f]').forEach(b=>b.onclick=()=>{OF=b.dataset.f;vDon()});
-  $('#oq').oninput=e=>{OQ=e.target.value;drawOrders()};$('#rf').onclick=async()=>{await loadOrders();badges();vDon()};
+  $('#oq').oninput=e=>{OQ=e.target.value;drawOrders()};$('#addO').onclick=()=>editOrder(null);$('#rf').onclick=async()=>{await loadOrders();badges();vDon()};
   drawOrders();
 }
 function drawOrders(){
@@ -259,6 +259,7 @@ function drawOrders(){
   $$('.stsel').forEach(s=>s.onchange=()=>setStatus(s.dataset.id,s.value,s));
   $$('[data-zip]').forEach(b=>b.onclick=()=>zipOrder(b.dataset.zip,b));
   $$('[data-del]').forEach(b=>b.onclick=()=>delOrder(b.dataset.del,b));
+  $$('[data-edo]').forEach(b=>b.onclick=()=>editOrder(b.dataset.edo));
   Object.keys(OPEN).forEach(id=>OPEN[id]&&loadThumbs(id));
 }
 function oCard(o){
@@ -269,8 +270,58 @@ function oCard(o){
    ${lines.length?lines.map((l,i)=>`<div class="ln"><div class="row"><b class="sp">${i+1}. ${esc(l.name)}</b><span>${money(l.unit)} × ${l.qty} = <b>${money(l.sum)}</b></span></div>${(l.opts||[]).length?`<div class="small muted">${l.opts.map(x=>esc(x.n+': '+x.v)).join(' · ')}</div>`:''}${l.note?`<div class="small">📝 ${esc(l.note)}</div>`:''}<div class="thumbs" data-paths="${esc(JSON.stringify(l.files||[]))}">${(l.files||[]).length?'<span class="small muted">Đang tải ảnh…</span>':''}</div></div>`).join('')
    :`<div class="ln"><div class="small" style="white-space:pre-line">${esc(o.note)}</div><div class="thumbs" data-paths="${esc(JSON.stringify(o.files||[]))}"></div><p class="small muted">Đơn này làm bằng công cụ ghép ảnh, mở <a href="thiet-ke.html" target="_blank">công cụ ghép ảnh in</a> để xem bản dàn trang.</p></div>`}
    <div class="ln small">${L.ship?`🚚 ${esc(SHIP[L.ship]||L.ship)}${L.shipFee?' (+'+money(L.shipFee)+')':''}`:''}${L.addr&&L.ship!=='pickup'?`<br>📍 ${esc(L.addr)}`:''}${L.pay?`<br>💳 ${esc(PAY[L.pay]||L.pay)}`:''}${L.note?`<br>📝 ${esc(L.note)}`:''}</div>
-   <div class="row" style="margin-top:10px">${n?`<button class="btn sm mint" data-zip="${esc(o.id)}">⬇️ Tải ${n} ảnh (.zip)</button>`:''}${digits(o.phone)?`<a class="btn sm" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 Gọi khách</a>`:''}<span class="sp"></span><button class="btn sm del" data-del="${esc(o.id)}">Xoá đơn</button></div>
+   <div class="row" style="margin-top:10px">${n?`<button class="btn sm mint" data-zip="${esc(o.id)}">⬇️ Tải ${n} ảnh (.zip)</button>`:''}${digits(o.phone)?`<a class="btn sm" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 Gọi khách</a>`:''}<button class="btn sm" data-edo="${esc(o.id)}">✏️ Sửa đơn</button><span class="sp"></span><button class="btn sm del" data-del="${esc(o.id)}">Xoá đơn</button></div>
   </div></div>`;
+}
+// Tạo đơn tại tiệm hoặc sửa đơn
+function editOrder(id){
+  const src=id?ORDERS.find(x=>x.id===id):null,old=src&&!(src.layout&&src.layout.lines);
+  const O=src?JSON.parse(JSON.stringify(src)):{customer_name:'',phone:'',note:'',total:0,files:[],layout:{v:2,lines:[],ship:'pickup',pay:'cod',addr:'',note:'',adjust:0}};
+  const L=O.layout=O.layout||{};if(!old){L.lines=L.lines||[];L.adjust=+L.adjust||0;L.ship=L.ship||'pickup';L.pay=L.pay||'cod'}
+  const d=$('#dlg');
+  const fee=()=>L.ship==='main'?+STORE.ship.main||0:L.ship==='island'?+STORE.ship.island||0:0;
+  const total=()=>old?+O.total||0:L.lines.reduce((a,l)=>a+(+l.unit||0)*(+l.qty||0),0)+fee()+(+L.adjust||0);
+  const prodOpts=sel=>`<option value="">— Món khác (tự ghi) —</option>`+STORE.products.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?'selected':''}>${esc(p.name)}</option>`).join('');
+  const reprice=l=>{const p=STORE.products.find(x=>x.id===l.pid);if(!p)return;let u=+p.price||0;const st=[p.stock];(l.opts||[]).forEach(o=>{const op=p.opts.find(x=>x.name===o.n);const c=op&&op.choices.find(c=>c.label===o.v);if(c){u+=+c.add||0;st.push(c.stock)}});l.unit=u;l.stock=st.filter(Boolean)};
+  const draw=()=>{d.innerHTML=`<div class="dh"><h2>${id?'Sửa đơn #'+orderCode(id):'Tạo đơn tại tiệm'}</h2><button class="x" data-x aria-label="Đóng">✕</button></div><div class="db">
+    <div class="g2"><div><label class="f">Tên khách</label><input class="inp" data-o="customer_name" value="${esc(O.customer_name)}"></div><div><label class="f">Số điện thoại</label><input class="inp" type="tel" data-o="phone" value="${esc(O.phone)}"></div></div>
+    ${old?`<label class="f">Ghi chú đơn</label><textarea class="inp" data-o="note">${esc(O.note)}</textarea><label class="f">Tổng tiền</label><input class="inp" type="number" data-o="total" value="${+O.total||0}">`:`
+    <h3 style="font-size:15px;margin-top:14px">Các món</h3>
+    ${L.lines.map((l,i)=>{const p=STORE.products.find(x=>x.id===l.pid);return `<div class="opt"><div class="row"><select class="inp sp" data-lp="${i}" style="max-width:300px">${prodOpts(l.pid)}</select><button class="ib" data-ldel="${i}" aria-label="Xoá món">🗑</button></div>
+      ${p?p.opts.map(op=>{const cur=((l.opts||[]).find(o=>o.n===op.name)||{}).v;return `<label class="f">${esc(op.name)}</label><select class="inp" data-lo="${i}" data-n="${esc(op.name)}"><option value="">—</option>${op.choices.map(c=>`<option ${c.label===cur?'selected':''}>${esc(c.label)}</option>`).join('')}</select>`}).join(''):`<label class="f">Tên món</label><input class="inp" data-ln="${i}" value="${esc(l.name)}">`}
+      <div class="g3"><div><label class="f">Số lượng</label><input class="inp" type="number" min="1" data-lq="${i}" value="${+l.qty||1}"></div><div><label class="f">Đơn giá</label><input class="inp" type="number" step="500" data-lu="${i}" value="${+l.unit||0}"></div><div><label class="f">Ghi chú món</label><input class="inp" data-lnote="${i}" value="${esc(l.note||'')}"></div></div></div>`}).join('')}
+    <button class="btn sm" id="addL" style="margin-top:10px">＋ Thêm món</button>
+    <div class="g3"><div><label class="f">Cách nhận</label><select class="inp" data-l="ship">${Object.entries(SHIP).map(([k,v])=>`<option value="${k}" ${L.ship===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div><label class="f">Thanh toán</label><select class="inp" data-l="pay">${Object.entries(PAY).map(([k,v])=>`<option value="${k}" ${L.pay===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div><label class="f">Giảm giá (−) / phụ thu (+)</label><input class="inp" type="number" step="500" data-l="adjust" value="${+L.adjust||0}"></div></div>
+    ${L.ship!=='pickup'?`<label class="f">Địa chỉ</label><input class="inp" data-l="addr" value="${esc(L.addr||'')}">`:''}
+    <label class="f">Ghi chú</label><textarea class="inp" data-l="note">${esc(L.note||'')}</textarea>
+    ${id?'<p class="small muted">Sửa món ở đây không tự đổi số kho. Cần thì chỉnh ở mục Kho hàng.</p>':''}`}
+    <p style="text-align:right;font-size:18px"><b>Tổng: <span id="otot">${money(total())}</span></b></p></div>
+    <div class="df"><button class="btn" data-x>Huỷ</button><button class="btn pri" id="osave">${id?'Lưu đơn':'Tạo đơn'}</button></div>`;
+    const tt=()=>{$('#otot',d).textContent=money(total())};
+    $$('[data-x]',d).forEach(b=>b.onclick=()=>d.close());
+    $$('[data-o]',d).forEach(el=>el.oninput=()=>{O[el.dataset.o]=el.type==='number'?+el.value||0:el.value;tt()});
+    $$('[data-l]',d).forEach(el=>{el.oninput=el.onchange=()=>{const k=el.dataset.l;L[k]=k==='adjust'?+el.value||0:el.value;if(k==='ship'&&el.tagName==='SELECT')draw();else tt()}});
+    $$('[data-lp]',d).forEach(el=>el.onchange=()=>{const l=L.lines[+el.dataset.lp],p=STORE.products.find(x=>x.id===el.value);l.pid=el.value;l.name=p?p.name:'';l.opts=p?p.opts.filter(o=>o.choices[0]).map(o=>({n:o.name,v:o.choices[0].label})):[];if(p)reprice(l);else l.stock=[];draw()});
+    $$('[data-lo]',d).forEach(el=>el.onchange=()=>{const l=L.lines[+el.dataset.lo];l.opts=(l.opts||[]).filter(o=>o.n!==el.dataset.n);if(el.value)l.opts.push({n:el.dataset.n,v:el.value});reprice(l);draw()});
+    $$('[data-ln]',d).forEach(el=>el.oninput=()=>L.lines[+el.dataset.ln].name=el.value);
+    $$('[data-lq]',d).forEach(el=>el.oninput=()=>{L.lines[+el.dataset.lq].qty=Math.max(1,+el.value||1);tt()});
+    $$('[data-lu]',d).forEach(el=>el.oninput=()=>{L.lines[+el.dataset.lu].unit=+el.value||0;tt()});
+    $$('[data-lnote]',d).forEach(el=>el.oninput=()=>L.lines[+el.dataset.lnote].note=el.value);
+    $$('[data-ldel]',d).forEach(el=>el.onclick=()=>{L.lines.splice(+el.dataset.ldel,1);draw()});
+    const al=$('#addL',d);if(al)al.onclick=()=>{L.lines.push({pid:'',name:'',opts:[],qty:1,unit:0,stock:[],files:[],note:''});draw()};
+    $('#osave',d).onclick=async()=>{
+      if(!O.customer_name.trim()){toast('Nhập tên khách');return}
+      if(!old){L.lines=L.lines.filter(l=>l.name.trim());if(!L.lines.length){toast('Thêm ít nhất một món');return}
+        L.lines.forEach(l=>{l.qty=+l.qty||1;l.unit=+l.unit||0;l.sum=l.qty*l.unit;l.files=l.files||[]});L.shipFee=fee();L.sub=L.lines.reduce((a,l)=>a+l.sum,0);
+        O.note=[L.note,L.ship!=='pickup'&&L.addr?'Địa chỉ: '+L.addr:'',SHIP[L.ship],PAY[L.pay]].filter(Boolean).join('\n')}
+      O.total=total();const row={customer_name:O.customer_name.trim(),phone:O.phone.trim(),note:(O.note||'').slice(0,2000),total:O.total,layout:O.layout};
+      const b=$('#osave',d);b.disabled=true;
+      const r=id?await sb.from('orders').update(row).eq('id',id):await sb.from('orders').insert({...row,id:crypto.randomUUID(),source:'shop',status:'new',files:[],staff_email:user.email});
+      if(r.error){toast('Lưu chưa được: '+r.error.message,4000);b.disabled=false;return}
+      d.close();toast(id?'Đã lưu đơn ✓':'Đã tạo đơn ✓');await loadOrders();await loadStockR();badges();if(!id)OF='new';vDon()};
+  };draw();d.showModal();
 }
 const SIGNED={};
 async function signed(paths){const need=paths.filter(p=>!SIGNED[p]);if(need.length){const{data}=await sb.storage.from('photos').createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d.signedUrl)SIGNED[d.path]=d.signedUrl})}return paths.map(p=>SIGNED[p])}
@@ -414,23 +465,28 @@ function vKho(){
 // ---------- khách hàng ----------
 let KG='',KQ='',KOPEN='';
 const GROUP={new:'Khách mới',loyal:'Khách quen',vip:'Khách VIP'};
-function customers(){const m={};ORDERS.forEach(o=>{const k=digits(o.phone);if(k.length<6)return;const c=m[k]||(m[k]={k,phone:o.phone,name:o.customer_name,n:0,spent:0,last:o.created_at,orders:[]});c.orders.push(o);if(live(o)){c.n++;c.spent+=+o.total||0}if(o.created_at>c.last)c.last=o.created_at});
-  return Object.values(m).map(c=>{const meta=CUST[c.k]||{};c.note=meta.note||'';c.tag=meta.tag||'';c.auto=c.spent>=STORE.groups.vip?'vip':c.n>=STORE.groups.loyal?'loyal':'new';c.g=c.tag||c.auto;c.name=c.orders[0].customer_name||c.name;return c}).sort((a,b)=>b.last.localeCompare(a.last))}
+function customers(){const m={};Object.entries(CUST).forEach(([k,v])=>{if(v&&v.manual)m[k]={k,phone:v.phone||k,name:v.name||'',n:0,spent:0,last:v.at||'',orders:[],manual:true}});ORDERS.forEach(o=>{const k=digits(o.phone);if(k.length<6)return;const c=m[k]||(m[k]={k,phone:o.phone,name:o.customer_name,n:0,spent:0,last:o.created_at,orders:[]});c.orders.push(o);if(live(o)){c.n++;c.spent+=+o.total||0}if(o.created_at>c.last)c.last=o.created_at});
+  return Object.values(m).map(c=>{const meta=CUST[c.k]||{};c.note=meta.note||'';c.tag=meta.tag||'';c.auto=c.spent>=STORE.groups.vip?'vip':c.n>=STORE.groups.loyal?'loyal':'new';c.g=c.tag||c.auto;c.name=(c.orders[0]&&c.orders[0].customer_name)||c.name;return c}).sort((a,b)=>b.last.localeCompare(a.last))}
 function vKhach(){
   const all=customers(),cnt=g=>all.filter(c=>!g||c.g===g).length;
-  $('#m').innerHTML=`<div class="ph"><h1>Khách hàng</h1><input class="inp" id="kq" placeholder="Tìm tên hoặc số điện thoại" value="${esc(KQ)}" style="width:260px"></div>
+  $('#m').innerHTML=`<div class="ph"><h1>Khách hàng</h1><div class="row"><input class="inp" id="kq" placeholder="Tìm tên hoặc số điện thoại" value="${esc(KQ)}" style="width:260px"><button class="btn pri" id="addK">＋ Thêm khách</button></div></div>
   <div class="chips"><button class="chip${KG?'':' on'}" data-g="">Tất cả<b>${cnt('')}</b></button>${Object.entries(GROUP).map(([k,v])=>`<button class="chip${KG===k?' on':''}" data-g="${k}">${v}<b>${cnt(k)}</b></button>`).join('')}</div>
   <p class="small muted">Tự xếp nhóm: <b>Khách quen</b> từ ${STORE.groups.loyal} đơn, <b>VIP</b> khi mua từ ${money(STORE.groups.vip)}. Đổi mức này ở mục Trang chủ & tiệm, hoặc chọn nhóm riêng cho từng khách.</p>
   <div class="card" style="overflow-x:auto"><table id="kt"></table></div>`;
   $$('[data-g]').forEach(b=>b.onclick=()=>{KG=b.dataset.g;vKhach()});
   const draw=()=>{const q=KQ.trim().toLowerCase(),qd=digits(q);const L=all.filter(c=>(!KG||c.g===KG)&&(!q||(c.name||'').toLowerCase().includes(q)||(qd.length>=3&&c.k.includes(qd))));
-    $('#kt').innerHTML=`<tr><th>Khách</th><th>Nhóm</th><th class="num">Số đơn</th><th class="num">Đã mua</th><th>Lần cuối</th></tr>`+(L.slice(0,300).map(c=>`<tr data-k="${c.k}" style="cursor:pointer"><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.phone)}${c.note?' · '+esc(c.note):''}</div></td><td><span class="st ${c.g}">${GROUP[c.g]}</span></td><td class="num">${c.n}</td><td class="num">${money(c.spent)}</td><td class="small">${fmtDate(c.last,false)}</td></tr>
+    $('#kt').innerHTML=`<tr><th>Khách</th><th>Nhóm</th><th class="num">Số đơn</th><th class="num">Đã mua</th><th>Lần cuối</th></tr>`+(L.slice(0,300).map(c=>`<tr data-k="${c.k}" style="cursor:pointer"><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.phone)}${c.note?' · '+esc(c.note):''}</div></td><td><span class="st ${c.g}">${GROUP[c.g]}</span></td><td class="num">${c.n}</td><td class="num">${money(c.spent)}</td><td class="small">${c.last?fmtDate(c.last,false):'—'}</td></tr>
       ${KOPEN===c.k?`<tr><td colspan="5" style="background:#fffcfd"><div class="g2"><div><label class="f">Nhóm</label><select class="inp" id="ktag"><option value="">Tự động (${GROUP[c.auto]})</option>${Object.entries(GROUP).map(([k,v])=>`<option value="${k}" ${c.tag===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label class="f">Ghi chú về khách</label><input class="inp" id="knote" value="${esc(c.note)}" placeholder="vd: thích khung trắng, hay đặt quà sinh nhật"></div></div>
-      <div class="row" style="margin-top:8px"><button class="btn sm pri" id="ksave">Lưu</button><a class="btn sm" href="tel:${esc(String(c.phone).replace(/[^\d+]/g,''))}">📞 Gọi</a></div>
+      ${c.manual?`<label class="f">Tên khách</label><input class="inp" id="kname" value="${esc(c.name)}">`:''}<div class="row" style="margin-top:8px"><button class="btn sm pri" id="ksave">Lưu</button><button class="btn sm del" id="kdel">${c.manual&&!c.orders.length?'Xoá khách':'Xoá nhóm & ghi chú'}</button><a class="btn sm" href="tel:${esc(String(c.phone).replace(/[^\d+]/g,''))}">📞 Gọi</a></div>
       <h3 style="font-size:14px;margin-top:12px">Lịch sử mua</h3>${c.orders.map(o=>`<div class="small" style="padding:4px 0;border-bottom:1px solid var(--line)">${fmtDate(o.created_at)} · #${orderCode(o.id)} · <span class="st ${o.status}">${STATUS[o.status]}</span> · ${money(o.total)} · ${esc(((o.layout&&o.layout.lines)||[]).map(l=>l.name+' ×'+l.qty).join(', ')||'Đơn công cụ ghép ảnh')}</div>`).join('')}</td></tr>`:''}`).join('')||'<tr><td colspan="5" class="empty">Chưa có khách nào.</td></tr>');
     $$('#kt tr[data-k]').forEach(r=>r.onclick=()=>{KOPEN=KOPEN===r.dataset.k?'':r.dataset.k;draw()});
-    const s=$('#ksave');if(s)s.onclick=async()=>{CUST[KOPEN]={tag:$('#ktag').value,note:$('#knote').value.trim()};const{error}=await sb.from('settings').upsert({key:'customers',value:CUST,updated_at:new Date().toISOString()});if(error){toast(error.message);return}toast('Đã lưu ✓');vKhach()}};
+    const kd=$('#kdel');if(kd)kd.onclick=async()=>{if(!kd.dataset.sure){kd.dataset.sure=1;kd.textContent='Bấm lần nữa để xoá';return}delete CUST[KOPEN];KOPEN='';const{error}=await sb.from('settings').upsert({key:'customers',value:CUST,updated_at:new Date().toISOString()});if(error){toast(error.message);return}toast('Đã xoá');vKhach()};
+    const s=$('#ksave');if(s)s.onclick=async()=>{const prev=CUST[KOPEN]||{};CUST[KOPEN]={...prev,tag:$('#ktag').value,note:$('#knote').value.trim(),...($('#kname')?{name:$('#kname').value.trim()}:{})};const{error}=await sb.from('settings').upsert({key:'customers',value:CUST,updated_at:new Date().toISOString()});if(error){toast(error.message);return}toast('Đã lưu ✓');vKhach()}};
   $('#kq').oninput=e=>{KQ=e.target.value;draw()};draw();
+  $('#addK').onclick=()=>{const d=$('#dlg');d.innerHTML=`<div class="dh"><h2>Thêm khách</h2><button class="x" data-x aria-label="Đóng">✕</button></div><div class="db"><div class="g2"><div><label class="f">Tên khách</label><input class="inp" id="nk"></div><div><label class="f">Số điện thoại</label><input class="inp" type="tel" id="np"></div></div><label class="f">Nhóm</label><select class="inp" id="ng"><option value="">Tự động</option>${Object.entries(GROUP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label class="f">Ghi chú</label><input class="inp" id="nn"></div><div class="df"><button class="btn" data-x>Huỷ</button><button class="btn pri" id="nks">Thêm</button></div>`;
+    $$('[data-x]',d).forEach(b=>b.onclick=()=>d.close());
+    $('#nks',d).onclick=async()=>{const k=digits($('#np',d).value);if(!$('#nk',d).value.trim()||k.length<6){toast('Nhập tên và số điện thoại');return}CUST[k]={...(CUST[k]||{}),manual:true,name:$('#nk',d).value.trim(),phone:$('#np',d).value.trim(),tag:$('#ng',d).value,note:$('#nn',d).value.trim(),at:new Date().toISOString()};
+      const{error}=await sb.from('settings').upsert({key:'customers',value:CUST,updated_at:new Date().toISOString()});if(error){toast(error.message);return}d.close();toast('Đã thêm khách ✓');vKhach()};d.showModal()};
 }
 
 // ---------- đánh giá ----------
@@ -438,7 +494,7 @@ let RF='pending';
 function vDg(){
   if(!REVS){$('#m').innerHTML=`<div class="ph"><h1>Đánh giá</h1></div>${sqlNote()}`;return}
   const L=REVS.filter(r=>!RF||r.status===RF),cnt=s=>REVS.filter(r=>!s||r.status===s).length;
-  $('#m').innerHTML=`<div class="ph"><h1>Đánh giá của khách</h1></div>
+  $('#m').innerHTML=`<div class="ph"><h1>Đánh giá của khách</h1><button class="btn pri" id="addR">＋ Thêm đánh giá</button></div>
   <div class="chips">${[['pending','Chờ duyệt'],['shown','Đang hiện'],['hidden','Đã ẩn'],['','Tất cả']].map(([k,v])=>`<button class="chip${RF===k?' on':''}" data-r="${k}">${v}<b>${cnt(k)}</b></button>`).join('')}</div>
   <p class="small muted">Khách chỉ gửi được đánh giá khi số điện thoại đã có đơn “Xong” hoặc “Đã giao”. Đánh nút ⭐ Nổi bật để đưa lên trang chủ.</p>
   ${L.map(r=>`<div class="rv" data-id="${esc(r.id)}"><div class="row"><b>${esc(r.name)}</b><span class="muted small">${esc(r.phone)} · ${fmtDate(r.created_at)}</span><span class="sp"></span><span class="st ${r.status==='shown'?'done':r.status==='hidden'?'cancelled':''}">${{pending:'Chờ duyệt',shown:'Đang hiện',hidden:'Đã ẩn'}[r.status]}</span></div>
@@ -447,6 +503,22 @@ function vDg(){
     <label class="f">Tiệm trả lời</label><div class="row"><input class="inp sp" data-rep value="${esc(r.reply)}" placeholder="Cảm ơn bạn đã ủng hộ tiệm…"><button class="btn sm" data-a="reply">Lưu trả lời</button></div>
     <div class="row" style="margin-top:8px">${r.status!=='shown'?'<button class="btn sm mint" data-a="show">✓ Hiện</button>':''}${r.status!=='hidden'?'<button class="btn sm" data-a="hide">Ẩn</button>':''}<label class="tog"><input type="checkbox" data-a="feat" ${r.featured?'checked':''}>⭐ Nổi bật</label><span class="sp"></span><button class="btn sm del" data-a="del">Xoá</button></div></div>`).join('')||'<div class="empty">Không có đánh giá nào.</div>'}`;
   $$('[data-r]').forEach(b=>b.onclick=()=>{RF=b.dataset.r;vDg()});
+  $('#addR').onclick=()=>{const N={name:'',pid:'',stars:5,body:'',photos:[],featured:false},d=$('#dlg');
+    const draw=()=>{d.innerHTML=`<div class="dh"><h2>Thêm đánh giá</h2><button class="x" data-x aria-label="Đóng">✕</button></div><div class="db"><p class="small muted">Dùng để đưa nhận xét khách gửi qua Facebook, Zalo… lên web.</p>
+      <div class="g2"><div><label class="f">Tên khách</label><input class="inp" id="rn" value="${esc(N.name)}"></div><div><label class="f">Số sao</label><select class="inp" id="rs">${[5,4,3,2,1].map(i=>`<option ${N.stars===i?'selected':''}>${i}</option>`).join('')}</select></div></div>
+      <label class="f">Sản phẩm</label><select class="inp" id="rp"><option value="">Chung cho tiệm</option>${STORE.products.map(p=>`<option value="${esc(p.id)}" ${p.id===N.pid?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+      <label class="f">Nhận xét</label><textarea class="inp" id="rb">${esc(N.body)}</textarea>
+      <label class="f">Ảnh</label><div class="imgs">${N.photos.map((u,k)=>`<div class="it"><img src="${esc(imgUrl(u))}" alt=""><button class="rm" data-rk="${k}" aria-label="Xoá ảnh">✕</button></div>`).join('')}<label class="add"><input type="file" accept="image/*" multiple hidden id="rf">＋ Ảnh</label></div>
+      <label class="tog" style="margin-top:10px"><input type="checkbox" id="rft" ${N.featured?'checked':''}>⭐ Nổi bật trên trang chủ</label></div>
+      <div class="df"><button class="btn" data-x>Huỷ</button><button class="btn pri" id="rsv">Thêm</button></div>`;
+      const keep=()=>{N.name=$('#rn',d).value;N.stars=+$('#rs',d).value;N.pid=$('#rp',d).value;N.body=$('#rb',d).value;N.featured=$('#rft',d).checked};
+      $$('[data-x]',d).forEach(b=>b.onclick=()=>d.close());
+      $$('[data-rk]',d).forEach(b=>b.onclick=()=>{keep();N.photos.splice(+b.dataset.rk,1);draw()});
+      $('#rf',d).onchange=async e=>{keep();toast('Đang tải ảnh…');for(const f of e.target.files){try{N.photos.push(await uploadPublic(f,'reviews',1200))}catch(err){}}draw()};
+      $('#rsv',d).onclick=async()=>{keep();if(!N.name.trim()){toast('Nhập tên khách');return}const p=STORE.products.find(x=>x.id===N.pid);
+        const{error}=await sb.from('reviews').insert({name:N.name.trim(),product_id:N.pid,product_name:p?p.name:'',stars:N.stars,body:N.body.trim(),photos:N.photos,featured:N.featured,status:'shown'});
+        if(error){toast(error.message);return}d.close();await loadRevs();badges();RF='shown';toast('Đã thêm đánh giá ✓');vDg()}};
+    draw();d.showModal()};
   $$('.rv [data-a]').forEach(el=>{const ev=el.type==='checkbox'?'onchange':'onclick';el[ev]=async()=>{const card=el.closest('.rv'),id=card.dataset.id,r=REVS.find(x=>x.id===id),a=el.dataset.a;let patch=null;
     if(a==='show')patch={status:'shown'};if(a==='hide')patch={status:'hidden'};if(a==='feat')patch={featured:el.checked,...(el.checked?{status:'shown'}:{})};if(a==='reply')patch={reply:$('[data-rep]',card).value.trim()};
     if(a==='del'){if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Bấm lần nữa để xoá';return}const{error}=await sb.from('reviews').delete().eq('id',id);if(error){toast(error.message);return}REVS=REVS.filter(x=>x.id!==id);badges();vDg();return}

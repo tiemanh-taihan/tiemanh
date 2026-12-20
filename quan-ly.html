@@ -197,7 +197,9 @@ function shell(){
   $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
   const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))TAB=h;
 }
-async function loadAll(){await Promise.all([loadOrders(),loadStockR(),loadRevs(),loadCust()]);badges()}
+async function loadAll(){await Promise.all([loadOrders(),loadStockR(),loadRevs(),loadCust(),checkBillFn()]);badges()}
+// Kiểm tra cơ sở dữ liệu đã có phần gửi bill chuyển khoản chưa
+async function checkBillFn(){try{const{error}=await sb.rpc('attach_bill',{p_id:'00000000-0000-4000-8000-000000000000',p_phone:'0',p_path:'x'});if(error&&(error.code==='PGRST202'||/attach_bill/.test(error.message||'')))NEED_SQL=true}catch(e){}}
 async function loadOrders(){const{data,error}=await sb.from('orders').select('id,created_at,source,status,customer_name,phone,note,total,files,layout').order('created_at',{ascending:false}).limit(1000);if(!error)ORDERS=data||[];else toast('Không tải được đơn: '+error.message)}
 async function loadStockR(){const{data,error}=await sb.from('stock_items').select('*').order('sort').order('name');if(error){STOCKR=null;NEED_SQL=true;return}STOCKR=data||[];STOCK={};STOCKR.forEach(r=>STOCK[r.id]=r);
   const l=await sb.from('stock_log').select('*').order('created_at',{ascending:false}).limit(60);LOG=l.data||[]}
@@ -211,7 +213,7 @@ async function saveStore(msg='Đã lưu ✓'){
   const{error}=await sb.from('settings').upsert({key:'store',value:STORE,updated_at:new Date().toISOString()});
   if(error){toast('Lưu chưa được: '+error.message,4000);return false}
   try{localStorage.setItem('cuahangStore',JSON.stringify(STORE))}catch(e){}toast(msg);return true}
-function sqlNote(){return NEED_SQL?`<div class="alert"><b>Cần chạy bản cập nhật cơ sở dữ liệu một lần</b> để dùng kho hàng, đánh giá và tra cứu đơn.<br>Mở <a href="https://supabase.com/dashboard/project/kpudxfyrvniqukpfeuav/sql/new" target="_blank" rel="noopener">Supabase › SQL Editor</a>, bấm nút dưới để sao chép, dán vào rồi bấm <b>Run</b>. Xong tải lại trang này.<div style="margin-top:8px"><button class="btn sm" id="cpSql">📋 Sao chép đoạn cập nhật</button></div></div>`:''}
+function sqlNote(){return NEED_SQL?`<div class="alert"><b>Cần chạy bản cập nhật cơ sở dữ liệu một lần</b> để dùng kho hàng, đánh giá, tra cứu đơn và gửi bill chuyển khoản.<br>Mở <a href="https://supabase.com/dashboard/project/kpudxfyrvniqukpfeuav/sql/new" target="_blank" rel="noopener">Supabase › SQL Editor</a>, bấm nút dưới để sao chép, dán vào rồi bấm <b>Run</b>. Xong tải lại trang này.<div style="margin-top:8px"><button class="btn sm" id="cpSql">📋 Sao chép đoạn cập nhật</button></div></div>`:''}
 document.addEventListener('click',async e=>{if(e.target.id==='cpSql'){try{const t=await fetch('supabase/cap-nhat-cua-hang.sql',{cache:'no-store'}).then(r=>r.text());await navigator.clipboard.writeText(t);toast('Đã sao chép. Dán vào SQL Editor rồi bấm Run.')}catch(err){toast('Không sao chép được, mở file supabase/cap-nhat-cua-hang.sql trên GitHub')}}});
 
 // ---------- tổng quan ----------
@@ -268,7 +270,7 @@ const okF=o=>!OF||(OF==='ck'?waitCk(o):o.status===OF);
 function payTag(o){const L=o.layout||{};if(L.pay!=='bank')return '';return L.paid?'<span class="pay ok">✓ Đã nhận tiền</span>':L.bill?'<span class="pay b">🧾 Có bill, chờ xác nhận</span>':'<span class="pay w">⏳ Chờ chuyển khoản</span>'}
 function vDon(){
   const cnt=s=>ORDERS.filter(o=>!s||(s==='ck'?waitCk(o):o.status===s)).length;
-  $('#m').innerHTML=`<div class="ph"><h1>Đơn hàng</h1><div class="row"><input class="inp" id="oq" placeholder="Tìm tên, số điện thoại, mã đơn" value="${esc(OQ)}" style="width:260px"><button class="btn sm" id="rf">↻</button><button class="btn pri" id="addO">＋ Tạo đơn</button></div></div>
+  $('#m').innerHTML=`${sqlNote()}<div class="ph"><h1>Đơn hàng</h1><div class="row"><input class="inp" id="oq" placeholder="Tìm tên, số điện thoại, mã đơn" value="${esc(OQ)}" style="width:260px"><button class="btn sm" id="rf">↻</button><button class="btn pri" id="addO">＋ Tạo đơn</button></div></div>
   <div class="chips">${[['','Tất cả'],...Object.entries(STATUS),['ck','🏦 Chờ xác nhận CK']].map(([k,v])=>`<button class="chip${OF===k?' on':''}" data-f="${k}">${v}<b>${cnt(k)}</b></button>`).join('')}</div><div id="ol"></div>`;
   $$('[data-f]').forEach(b=>b.onclick=()=>{OF=b.dataset.f;vDon()});
   $('#oq').oninput=e=>{OQ=e.target.value;drawOrders()};$('#addO').onclick=()=>editOrder(null);$('#rf').onclick=async()=>{await loadOrders();badges();vDon()};
@@ -585,7 +587,7 @@ function linkStock(id){
 function vKho(){
   if(!STOCKR){$('#m').innerHTML=`<div class="ph"><h1>Kho hàng</h1></div>${sqlNote()}`;return}
   const low=STOCKR.filter(r=>r.qty<=r.low);
-  $('#m').innerHTML=`<div class="ph"><h1>Kho hàng</h1><button class="btn pri" id="addS">＋ Thêm loại hàng</button></div>
+  $('#m').innerHTML=`<div class="ph"><h1>Kho hàng</h1><button class="btn pri" id="addS">＋ Thêm loại hàng</button></div>${sqlNote()}
   ${low.length?`<div class="alert">⚠️ <b>${low.length} loại sắp hết:</b> ${low.map(r=>esc(r.name)+' (còn '+r.qty+')').join(', ')}</div>`:''}
   <div class="card" style="overflow-x:auto"><p class="small muted" style="margin-top:0">Mỗi đơn mới tự trừ kho theo lựa chọn của khách, huỷ đơn thì cộng lại. Hết hàng thì khách thấy “Hết hàng”. Bấm <b>🔗 Gắn sản phẩm</b> để chọn loại hàng này dùng cho những sản phẩm nào.</p>
   <table><tr><th>Loại hàng</th><th class="num">Còn</th><th class="num">Báo khi ≤</th><th>Nhập thêm</th><th>Dùng cho</th><th></th></tr>

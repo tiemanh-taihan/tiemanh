@@ -583,13 +583,13 @@ function viewTrack(){
     try{if(!sb)throw new Error('offline');const{data,error}=await sb.rpc('track_orders',{p_phone:krPhone(ph)});if(error)throw error;
       if(!data.length){box.innerHTML='<div class="empty"><div class="big">🔎</div>Chưa thấy đơn nào với số này.</div>';return}
       const order=['new','printing','done','delivered'];
-      box.innerHTML=data.map(o=>{const k=order.indexOf(o.status);return `<div class="trk"><div class="row" style="justify-content:space-between"><b>Đơn #${esc(orderCode(o.id))}</b><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span></div>
+      box.innerHTML=data.map(o=>{const k=order.indexOf(o.status);return `<div class="trk"><div class="row" style="justify-content:space-between"><b>Đơn #${esc(orderCode(o.id))}</b><span class="st ${esc(o.status)}">${esc(o.status==='done'&&o.ship==='pickup'?'Chờ lấy hàng':STATUS[o.status]||o.status)}</span></div>
         <div class="small muted">${fmtDate(o.created_at)}${o.ship?' · '+esc(SHIP[o.ship]||''):''}${o.pay?' · '+esc(PAY[o.pay]||''):''}</div>
         ${o.pay==='bank'&&'paid' in o&&o.status!=='cancelled'?`<div style="margin-top:6px">${o.paid?'<span class="paytag ok">✓ Tiệm đã nhận tiền</span>':o.has_bill?'<span class="paytag b">🧾 Đã gửi bill, chờ nhân viên xác nhận</span>':'<span class="paytag w">⏳ Chưa gửi bill chuyển khoản</span>'}</div>${!o.paid?`${o.has_bill?'':`<div class="billup" data-bill="${esc(o.id)}"></div>`}<p class="small" style="margin:6px 0 0">Nhắn tiệm kèm mã đơn để nhân viên xác nhận chuyển khoản.</p>${chatLinks(1)}`:''}`:''}
-        ${o.status!=='cancelled'?`<div class="steps">${['Đã nhận đơn','Đang làm','Làm xong',o.ship==='pickup'?'Đã lấy hàng':'Đã giao'].map((t,i)=>`<div class="${i<=k?'on':''}">${t}</div>`).join('')}</div>`:''}
+        ${o.status!=='cancelled'?`<div class="steps">${['Đã nhận đơn','Đang làm',o.ship==='pickup'?'Chờ lấy hàng':'Đang vận chuyển',o.ship==='pickup'?'Đã lấy hàng':'Đã giao'].map((t,i)=>`<div class="${i<=k?'on':''}">${t}</div>`).join('')}</div>`:''}
         <div class="small">${(o.lines||[]).map(l=>`• ${esc(l.name)} × ${esc(l.qty)}${(l.opts||[]).length?` <span class="muted">(${l.opts.map(x=>esc(x.v)).join(', ')})</span>`:''}`).join('<br>')}</div>
         <div style="text-align:right;font-weight:700;margin-top:6px">${money(o.total)}</div>
-        ${['done','delivered'].includes(o.status)?`<div style="text-align:right"><a class="btn sm mint" href="#/danh-gia">⭐ Đánh giá</a></div>`:''}</div>`}).join('');
+        ${o.status==='delivered'?`<div style="text-align:right"><a class="btn sm mint" href="#/danh-gia">⭐ Đánh giá</a></div>`:''}</div>`}).join('');
       $$('[data-bill]',box).forEach(el=>billUploader(el,el.dataset.bill,ph));
     }catch(err){box.innerHTML='<div class="empty">Chưa tra cứu được lúc này. Bạn nhắn tiệm để hỏi đơn nhé.</div>'}
   };

@@ -23,7 +23,7 @@ function fmtDate(d,withTime=true){d=new Date(d);const p=x=>String(x).padStart(2,
 const orderCode=id=>String(id||'').replace(/-/g,'').slice(0,6).toUpperCase();
 function toast(msg,ms=2600){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.append(t)}t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)}
 
-const STATUS={new:'Mới',printing:'Đang làm',done:'Xong',delivered:'Đã giao',cancelled:'Đã huỷ'};
+const STATUS={new:'Mới',printing:'Đang làm',done:'Đang vận chuyển',delivered:'Đã giao',cancelled:'Đã huỷ'};
 const SHIP={pickup:'Nhận tại tiệm',main:'Gửi 택배 trong đất liền',island:'Gửi 택배 ra đảo'};
 const PAY={bank:'Chuyển khoản',cod:'Trả khi nhận hàng'};
 

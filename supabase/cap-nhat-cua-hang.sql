@@ -96,6 +96,11 @@ create trigger orders_stock after insert or update of status or delete on public
   for each row execute function public.orders_stock_trg();
 
 -- 3. Khách tra cứu đơn bằng số điện thoại (không lộ địa chỉ)
+-- So số điện thoại kiểu Hàn: +82 10-1234-5678 và 010-1234-5678 là một số
+create or replace function public.kr_phone(p text) returns text language sql immutable as $$
+  select case when d ~ '^82[0-9]{9,10}$' then '0'||substr(d,3) else d end
+  from (select regexp_replace(coalesce(p,''), '\D', '', 'g') as d) x
+$$;
 create or replace function public.track_orders(p_phone text)
 returns table (id uuid, created_at timestamptz, status text, total numeric, lines jsonb, ship text, pay text)
 language sql stable security definer set search_path = public as $$
@@ -104,8 +109,8 @@ language sql stable security definer set search_path = public as $$
                    from jsonb_array_elements(case when jsonb_typeof(o.layout->'lines')='array' then o.layout->'lines' else '[]'::jsonb end) l), '[]'::jsonb),
          coalesce(o.layout->>'ship',''), coalesce(o.layout->>'pay','')
   from public.orders o
-  where length(regexp_replace(coalesce(p_phone,''), '\D', '', 'g')) >= 8
-    and regexp_replace(o.phone, '\D', '', 'g') = regexp_replace(p_phone, '\D', '', 'g')
+  where length(public.kr_phone(p_phone)) >= 8
+    and public.kr_phone(o.phone) = public.kr_phone(p_phone)
   order by o.created_at desc
   limit 20
 $$;
@@ -147,13 +152,13 @@ grant execute on function public.public_reviews(text) to anon, authenticated;
 -- Khách gửi đánh giá: chỉ khi số điện thoại đã có đơn Xong hoặc Đã giao. Đánh giá chờ tiệm duyệt.
 create or replace function public.submit_review(p_phone text, p_name text, p_product text, p_product_name text, p_stars integer, p_body text, p_photos jsonb default '[]'::jsonb)
 returns text language plpgsql security definer set search_path = public as $$
-declare d text := regexp_replace(coalesce(p_phone,''), '\D', '', 'g');
+declare d text := public.kr_phone(p_phone);
 begin
   if length(d) < 8 then return 'bad_phone'; end if;
-  if not exists (select 1 from public.orders o where regexp_replace(o.phone,'\D','','g') = d and o.status in ('done','delivered')) then
+  if not exists (select 1 from public.orders o where public.kr_phone(o.phone) = d and o.status in ('done','delivered')) then
     return 'no_order';
   end if;
-  if (select count(*) from public.reviews r where regexp_replace(r.phone,'\D','','g') = d and r.created_at > now() - interval '1 day') >= 5 then
+  if (select count(*) from public.reviews r where public.kr_phone(r.phone) = d and r.created_at > now() - interval '1 day') >= 5 then
     return 'too_many';
   end if;
   insert into public.reviews (product_id, product_name, name, phone, stars, body, photos)

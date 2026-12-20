@@ -450,6 +450,9 @@ async function addToCart(){
 // ---------- giỏ hàng và đặt hàng ----------
 let CO={name:'',phone:'',ship:'pickup',addr:'',pay:'bank',note:''};try{Object.assign(CO,JSON.parse(localStorage.getItem('cuahangKhach')||'{}'))}catch(e){}
 const shipFee=()=>CO.ship==='main'?+STORE.ship.main||0:CO.ship==='island'?(+STORE.ship.island||0):0;
+// Giảm % khi chuyển khoản trước (tính trên tiền hàng, không tính phí giao)
+const bankPct=()=>Math.max(0,Math.min(50,+STORE.ship.bankDisc||0));
+const discOf=sub=>CO.pay==='bank'?Math.round(sub*bankPct()/100):0;
 function viewCart(){
   if(!CART.length){$('#app').innerHTML=`<div class="empty"><div class="big">🛒</div><h2>Giỏ hàng đang trống</h2><p>Chọn món bạn thích rồi bấm “Thêm vào giỏ” nhé.</p><a class="btn pri" href="#/sp">Xem sản phẩm</a></div>`;return}
   const s=STORE.shop,hasBank=s.bankAcct||imgUrl(s.qr);
@@ -458,11 +461,17 @@ function viewCart(){
   <div class="card"><div id="cl"></div></div>
   <div class="card"><h2 style="font-size:19px">Thông tin nhận hàng</h2>
     <label class="f" for="kn">Tên của bạn</label><input class="inp" id="kn" autocomplete="name" maxlength="80" value="${esc(CO.name)}">
-    <label class="f" for="kp">Số điện thoại</label><input class="inp" id="kp" type="tel" autocomplete="tel" maxlength="30" value="${esc(CO.phone)}" placeholder="Dùng để tra cứu đơn">
+    <label class="f" for="kp">Số điện thoại Hàn</label><input class="inp" id="kp" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" value="${esc(CO.phone)}" placeholder="010-1234-5678"><div class="small" id="kpm" style="margin-top:4px"></div>
     <label class="f">Cách nhận hàng</label><div class="radio">${Object.entries(SHIP).map(([k,v])=>{const fee=k==='main'?+STORE.ship.main:k==='island'?+STORE.ship.island:0;return `<label><input type="radio" name="ship" value="${k}" ${CO.ship===k?'checked':''}><span>${esc(v)}</span><b>${fee?'+'+money(fee):'Miễn phí'}</b></label>`}).join('')}</div>
-    <div id="addrBox"><label class="f" for="ka">Địa chỉ nhận hàng</label><textarea class="inp" id="ka" maxlength="300" autocomplete="street-address">${esc(CO.addr)}</textarea></div>
+    <div id="addrBox"><label class="f">Địa chỉ nhận hàng (ở Hàn)</label>
+      <button class="btn mint" id="kfind" type="button" style="width:100%">🔍 Tìm địa chỉ Hàn (주소 검색)</button>
+      <div id="kpost" hidden style="position:relative;height:440px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px"><button type="button" id="kpx" class="btn sm" style="position:absolute;right:6px;top:6px;z-index:2">✕ Đóng</button><div id="kpostIn" style="width:100%;height:100%"></div></div>
+      <input class="inp" id="ka1" style="margin-top:8px" placeholder="Địa chỉ (도로명 주소)" value="${esc(CO.addr1||'')}" maxlength="200">
+      <div class="small muted" id="kaen" style="margin-top:2px">${esc(CO.addrEn||'')}</div>
+      <input class="inp" id="ka2" style="margin-top:8px" placeholder="Chi tiết: tòa nhà, số phòng (vd: 101동 202호)" value="${esc(CO.addr2||'')}" maxlength="120" autocomplete="address-line2">
+      <div class="small" id="kisl" style="margin-top:6px;color:var(--mintD);font-weight:600"></div></div>
     <label class="f">Thanh toán</label><div class="radio">
-      ${hasBank?`<label><input type="radio" name="pay" value="bank" ${CO.pay==='bank'?'checked':''}><span>🏦 Chuyển khoản / quét mã QR</span></label>`:''}
+      ${hasBank?`<label><input type="radio" name="pay" value="bank" ${CO.pay==='bank'?'checked':''}><span>🏦 Chuyển khoản trước / quét mã QR</span>${bankPct()?`<b style="color:var(--pinkD)">Giảm ${bankPct()}%</b>`:''}</label>`:''}
       <label><input type="radio" name="pay" value="cod" ${CO.pay==='cod'?'checked':''}><span>💵 Trả tiền khi nhận hàng</span></label></div>
     <label class="f" for="kno">Ghi chú</label><textarea class="inp" id="kno" maxlength="500" placeholder="Cần gấp ngày nào, muốn tiệm gọi giờ nào…">${esc(CO.note)}</textarea>
     <div id="sum" style="margin-top:14px"></div>
@@ -475,33 +484,46 @@ function viewCart(){
       <div class="row" style="margin-top:6px"><div class="qty"><button data-q="-1" data-i="${i}" aria-label="Bớt">−</button><input value="${c.qty}" readonly aria-label="Số lượng"><button data-q="1" data-i="${i}" aria-label="Thêm">+</button></div><button class="rm" data-rm="${i}">Xoá</button></div></div>
       <b>${money(lineTotal(c))}</b></div>`).join('');
     const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee();
-    $('#sum').innerHTML=`<div class="sum"><span>Tiền hàng</span><span>${money(sub)}</span></div><div class="sum"><span>Phí giao hàng</span><span>${fee?money(fee):'0'}</span></div><div class="sum t"><span>Tổng cộng</span><span>${money(sub+fee)}</span></div>`;
+    $('#sum').innerHTML=`<div class="sum"><span>Tiền hàng</span><span>${money(sub)}</span></div><div class="sum"><span>Phí giao hàng</span><span>${fee?money(fee):'0'}</span></div>${discOf(sub)?`<div class="sum" style="color:var(--pinkD);font-weight:700"><span>Giảm ${bankPct()}% chuyển khoản trước</span><span>−${money(discOf(sub))}</span></div>`:''}<div class="sum t"><span>Tổng cộng</span><span>${money(sub+fee-discOf(sub))}</span></div>${CO.pay!=='bank'&&bankPct()&&$('input[name=pay][value=bank]')?`<p class="small" style="color:var(--pinkD);margin:6px 0 0">💡 Chuyển khoản trước được giảm ${bankPct()}% (−${money(Math.round(sub*bankPct()/100))})</p>`:''}`;
     $('#addrBox').hidden=CO.ship==='pickup';
     $$('[data-q]').forEach(b=>b.onclick=()=>{const c=CART[+b.dataset.i];c.qty=Math.max(1,c.qty+ +b.dataset.q);saveCart();draw()});
     $$('[data-rm]').forEach(b=>b.onclick=()=>{CART.splice(+b.dataset.rm,1);saveCart();CART.length?draw():viewCart()});
   };
-  const keep=()=>{CO.name=$('#kn').value;CO.phone=$('#kp').value;CO.addr=$('#ka').value;CO.note=$('#kno').value;try{localStorage.setItem('cuahangKhach',JSON.stringify({...CO,note:''}))}catch(e){}};
-  ['#kn','#kp','#ka','#kno'].forEach(s=>$(s).oninput=keep);
+  const fullAddr=()=>[CO.addr1,CO.addr2].filter(Boolean).join(' ').trim();
+  const keep=()=>{CO.name=$('#kn').value;CO.phone=$('#kp').value;CO.addr1=$('#ka1').value;CO.addr2=$('#ka2').value;CO.addr=fullAddr();CO.note=$('#kno').value;try{localStorage.setItem('cuahangKhach',JSON.stringify({...CO,note:''}))}catch(e){}};
+  ['#kn','#kp','#ka2','#kno'].forEach(s=>$(s).oninput=keep);$('#ka1').oninput=()=>{CO.zip='';CO.addrEn='';$('#kaen').textContent='';keep();islNote()};
+  const phMsg=()=>{const v=$('#kp').value.trim(),m=$('#kpm');if(!v){m.textContent='';return}if(isKrPhone(v)){m.style.color='var(--mintD)';m.textContent='✓ Số Hàn hợp lệ: '+krPhone(v)}else{m.style.color='#d8505c';m.textContent='Số Hàn chưa đúng, ví dụ: 010-1234-5678'}};
+  $('#kp').addEventListener('input',phMsg);$('#kp').addEventListener('blur',()=>{if(isKrPhone($('#kp').value)){$('#kp').value=krPhone($('#kp').value);keep()}phMsg()});phMsg();
+  const islNote=()=>{$('#kisl').textContent=CO.zip?(isKrIsland(CO.zip)?'🏝️ Địa chỉ này ở đảo, web đã chọn phí gửi ra đảo.':'✓ Địa chỉ trong đất liền.'):''};islNote();
+  const closePost=()=>{$('#kpost').hidden=true};$('#kpx').onclick=closePost;
+  $('#kfind').onclick=async()=>{const b=$('#kfind');b.disabled=true;try{await loadPostcode();$('#kpost').hidden=false;
+    new daum.Postcode({width:'100%',height:'100%',oncomplete:d=>{CO.zip=d.zonecode;CO.addr1=(d.roadAddress||d.jibunAddress||d.address)+(d.buildingName&&d.apartment==='Y'?` (${d.buildingName})`:'');CO.addrEn=d.roadAddressEnglish||d.addressEnglish||'';
+      $('#ka1').value=CO.addr1;$('#kaen').textContent=CO.addrEn;closePost();
+      const isl=isKrIsland(CO.zip);if(isl&&CO.ship!=='island'){CO.ship='island'}else if(!isl&&CO.ship==='island'){CO.ship='main'}
+      $$('input[name=ship]').forEach(r=>r.checked=r.value===CO.ship);keep();draw();islNote();$('#ka2').focus()}}).embed($('#kpostIn'))}
+    catch(e){toast('Không mở được ô tìm địa chỉ, bạn gõ địa chỉ vào ô bên dưới nhé')}b.disabled=false};
   $$('input[name=ship]').forEach(r=>r.onchange=()=>{CO.ship=r.value;keep();draw()});
-  $$('input[name=pay]').forEach(r=>r.onchange=()=>{CO.pay=r.value;keep()});
+  $$('input[name=pay]').forEach(r=>r.onchange=()=>{CO.pay=r.value;keep();draw()});
   $('#bOrder').onclick=placeOrder;draw();
 }
+// Ô tìm địa chỉ Hàn của Kakao (miễn phí, không cần khoá)
+function loadPostcode(){if(window.daum&&daum.Postcode)return Promise.resolve();return loadPostcode.p||(loadPostcode.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';s.onload=()=>res();s.onerror=()=>{loadPostcode.p=null;rej(new Error('postcode'))};document.head.append(s)}))}
 async function placeOrder(){
-  const b=$('#bOrder');CO.name=$('#kn').value.trim();CO.phone=$('#kp').value.trim();CO.addr=$('#ka').value.trim();CO.note=$('#kno').value.trim();
+  const b=$('#bOrder');CO.name=$('#kn').value.trim();CO.phone=krPhone($('#kp').value);CO.addr1=$('#ka1').value.trim();CO.addr2=$('#ka2').value.trim();CO.addr=[CO.addr1,CO.addr2].filter(Boolean).join(' ');CO.note=$('#kno').value.trim();
   if(!CO.name){toast('Bạn nhập tên nhé');$('#kn').focus();return}
-  if(digits(CO.phone).length<8){toast('Số điện thoại chưa đúng');$('#kp').focus();return}
-  if(CO.ship!=='pickup'&&CO.addr.length<6){toast('Bạn nhập địa chỉ nhận hàng nhé');$('#ka').focus();return}
+  if(!isKrPhone(CO.phone)){toast('Số điện thoại Hàn chưa đúng, ví dụ 010-1234-5678');$('#kp').focus();return}
+  if(CO.ship!=='pickup'&&CO.addr1.length<5){toast('Bạn bấm “Tìm địa chỉ” hoặc gõ địa chỉ nhận hàng nhé');$('#ka1').focus();return}
   if(!sb){toast('Không kết nối được, bạn thử lại sau nhé');return}
   b.disabled=true;b.textContent='Đang gửi đơn…';
   const id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
-  const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee();
+  const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee(),disc=discOf(sub);
   const lines=CART.map(c=>({pid:c.pid,name:c.name,opts:c.opts,qty:c.qty,unit:c.unit,sum:lineTotal(c),stock:c.stock,files:c.files,...(c.fileNames?{fileNames:c.fileNames}:{}),...(c.texts?{texts:c.texts}:{}),note:c.note}));
-  const note=[CO.note,CO.ship!=='pickup'?'Địa chỉ: '+CO.addr:'',SHIP[CO.ship],PAY[CO.pay]].filter(Boolean).join('\n');
+  const note=[CO.note,CO.ship!=='pickup'?'Địa chỉ: '+CO.addr:'',SHIP[CO.ship],PAY[CO.pay]+(disc?` (giảm ${bankPct()}%: −${money(disc)})`:'')].filter(Boolean).join('\n');
   try{
-    const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:CO.name,phone:CO.phone,note:note.slice(0,2000),total:sub+fee,
-      layout:{v:2,lines,ship:CO.ship,addr:CO.addr,pay:CO.pay,shipFee:fee,sub,note:CO.note},files:lines.flatMap(l=>l.files)});
+    const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:CO.name,phone:CO.phone,note:note.slice(0,2000),total:sub+fee-disc,
+      layout:{v:2,lines,ship:CO.ship,addr:CO.addr,zip:CO.zip||'',pay:CO.pay,shipFee:fee,sub,disc,note:CO.note},files:lines.flatMap(l=>l.files)});
     if(error)throw error;
-    sessionStorage.setItem('cuahangLast',JSON.stringify({id,total:sub+fee,pay:CO.pay}));
+    sessionStorage.setItem('cuahangLast',JSON.stringify({id,total:sub+fee-disc,pay:CO.pay}));
     CART=[];saveCart();CO.note='';location.hash='#/xong/'+id;
   }catch(e){toast('Gửi đơn chưa được: '+(e.message||e));b.disabled=false;b.textContent='Đặt hàng'}
 }
@@ -518,11 +540,11 @@ function viewDone(id){
 // ---------- tra cứu đơn ----------
 function viewTrack(){
   $('#app').innerHTML=`<div style="max-width:620px;margin:0 auto"><h1 style="margin-top:18px;font-size:24px">Tra cứu đơn hàng</h1><p class="muted">Nhập số điện thoại bạn dùng khi đặt hàng.</p>
-  <form class="row" id="tf"><input class="inp" id="tp" type="tel" style="flex:1;min-width:200px" placeholder="Số điện thoại" value="${esc(CO.phone)}" autocomplete="tel"><button class="btn pri">Tra cứu</button></form><div id="tr"></div></div>`;
+  <form class="row" id="tf"><input class="inp" id="tp" type="tel" style="flex:1;min-width:200px" placeholder="010-1234-5678" value="${esc(CO.phone)}" autocomplete="tel" inputmode="tel"><button class="btn pri">Tra cứu</button></form><div id="tr"></div></div>`;
   $('#tf').onsubmit=async e=>{e.preventDefault();const ph=$('#tp').value.trim(),box=$('#tr');
-    if(digits(ph).length<8){toast('Số điện thoại chưa đúng');return}
+    if(!isKrPhone(ph)){toast('Số điện thoại Hàn chưa đúng, ví dụ 010-1234-5678');return}
     box.innerHTML='<p class="muted">Đang tìm…</p>';
-    try{if(!sb)throw new Error('offline');const{data,error}=await sb.rpc('track_orders',{p_phone:ph});if(error)throw error;
+    try{if(!sb)throw new Error('offline');const{data,error}=await sb.rpc('track_orders',{p_phone:krPhone(ph)});if(error)throw error;
       if(!data.length){box.innerHTML='<div class="empty"><div class="big">🔎</div>Chưa thấy đơn nào với số này.</div>';return}
       const order=['new','printing','done','delivered'];
       box.innerHTML=data.map(o=>{const k=order.indexOf(o.status);return `<div class="trk"><div class="row" style="justify-content:space-between"><b>Đơn #${esc(orderCode(o.id))}</b><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span></div>
@@ -533,7 +555,7 @@ function viewTrack(){
         ${['done','delivered'].includes(o.status)?`<div style="text-align:right"><a class="btn sm mint" href="#/danh-gia">⭐ Đánh giá</a></div>`:''}</div>`}).join('');
     }catch(err){box.innerHTML='<div class="empty">Chưa tra cứu được lúc này. Bạn nhắn tiệm để hỏi đơn nhé.</div>'}
   };
-  if(digits(CO.phone).length>=8)$('#tf').requestSubmit();
+  if(isKrPhone(CO.phone))$('#tf').requestSubmit();
 }
 
 // ---------- đánh giá ----------
@@ -555,9 +577,9 @@ async function viewReviews(){
   const dp=()=>{$('#rph').innerHTML=R.photos.map((u,i)=>`<div class="up"><img src="${esc(u)}" alt=""><button class="x" data-i="${i}" aria-label="Bỏ ảnh">✕</button></div>`).join('');$$('#rph .x').forEach(x=>x.onclick=()=>{R.photos.splice(+x.dataset.i,1);dp()})};
   $('#rf').onchange=async e=>{const fs=[...e.target.files].slice(0,3-R.photos.length);e.target.value='';for(const f of fs){try{toast('Đang tải ảnh…');R.photos.push(await uploadPublic(f,'reviews',1200));dp()}catch(err){toast('Không tải được ảnh')}}};
   $('#rsend').onclick=async()=>{const ph=$('#rp').value.trim(),nm=$('#rn').value.trim(),pid=$('#rs').value,body=$('#rb').value.trim();
-    if(digits(ph).length<8){toast('Số điện thoại chưa đúng');return}if(!nm){toast('Bạn nhập tên hiển thị nhé');return}
+    if(!isKrPhone(ph)){toast('Số điện thoại Hàn chưa đúng, ví dụ 010-1234-5678');return}if(!nm){toast('Bạn nhập tên hiển thị nhé');return}
     const p=STORE.products.find(x=>x.id===pid);const b=$('#rsend');b.disabled=true;
-    try{if(!sb)throw new Error('offline');const{data,error}=await sb.rpc('submit_review',{p_phone:ph,p_name:nm,p_product:pid,p_product_name:p?p.name:'',p_stars:R.stars,p_body:body,p_photos:R.photos});if(error)throw error;
+    try{if(!sb)throw new Error('offline');const{data,error}=await sb.rpc('submit_review',{p_phone:krPhone(ph),p_name:nm,p_product:pid,p_product_name:p?p.name:'',p_stars:R.stars,p_body:body,p_photos:R.photos});if(error)throw error;
       const m={ok:'Cảm ơn bạn! Đánh giá sẽ hiện sau khi tiệm xem qua 💕',no_order:'Chưa thấy đơn đã nhận hàng với số này. Bạn kiểm tra lại số điện thoại nhé.',too_many:'Bạn đã gửi nhiều đánh giá hôm nay rồi.',bad_phone:'Số điện thoại chưa đúng'};
       toast(m[data]||data,4000);if(data==='ok'){$('#rb').value='';R.photos=[];dp()}}
     catch(err){toast('Chưa gửi được đánh giá, bạn thử lại sau nhé')}b.disabled=false};

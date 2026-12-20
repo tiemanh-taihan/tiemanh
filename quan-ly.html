@@ -271,7 +271,7 @@ function vDon(){
 }
 function drawOrders(){
   const q=OQ.trim().toLowerCase(),qd=digits(q);
-  const list=ORDERS.filter(o=>(!OF||o.status===OF)&&(!q||(o.customer_name||'').toLowerCase().includes(q)||(qd.length>=3&&digits(o.phone).includes(qd))||orderCode(o.id).toLowerCase().includes(q)));
+  const list=ORDERS.filter(o=>(!OF||o.status===OF)&&(!q||(o.customer_name||'').toLowerCase().includes(q)||(qd.length>=3&&(digits(o.phone).includes(qd)||krDigits(o.phone).includes(krDigits(q))))||orderCode(o.id).toLowerCase().includes(q)));
   $('#ol').innerHTML=list.length?list.slice(0,200).map(oCard).join(''):'<div class="empty">Không có đơn nào.</div>';
   $$('.od>.h').forEach(h=>h.onclick=e=>{if(e.target.closest('select,a,button'))return;const id=h.parentNode.dataset.id;OPEN[id]=!OPEN[id];const b=h.nextElementSibling;b.hidden=!OPEN[id];if(OPEN[id])loadThumbs(id)});
   $$('.stsel').forEach(s=>s.onchange=()=>setStatus(s.dataset.id,s.value,s));
@@ -287,7 +287,7 @@ function oCard(o){
   <div class="b" ${OPEN[o.id]?'':'hidden'}>
    ${lines.length?lines.map((l,i)=>`<div class="ln"><div class="row"><b class="sp">${i+1}. ${esc(l.name)}</b><span>${money(l.unit)} × ${l.qty} = <b>${money(l.sum)}</b></span></div>${(l.opts||[]).length?`<div class="small muted">${l.opts.map(x=>esc(x.n+': '+x.v)).join(' · ')}</div>`:''}${(l.texts||[]).length?`<div class="small" style="background:var(--mintS);border-radius:10px;padding:6px 10px;margin-top:4px">✏️ ${l.texts.map(t=>`<b>${esc(t.n)}:</b> ${esc(t.v)}`).join('<br>')}</div>`:''}${l.note?`<div class="small">📝 ${esc(l.note)}</div>`:''}<div class="thumbs" data-paths="${esc(JSON.stringify(l.files||[]))}" data-names="${esc(JSON.stringify(l.fileNames||[]))}">${(l.files||[]).length?'<span class="small muted">Đang tải ảnh…</span>':''}</div></div>`).join('')
    :`<div class="ln"><div class="small" style="white-space:pre-line">${esc(o.note)}</div><div class="thumbs" data-paths="${esc(JSON.stringify(o.files||[]))}"></div><p class="small muted">Đơn này làm bằng công cụ ghép ảnh, mở <a href="thiet-ke.html" target="_blank">công cụ ghép ảnh in</a> để xem bản dàn trang.</p></div>`}
-   <div class="ln small">${L.ship?`🚚 ${esc(SHIP[L.ship]||L.ship)}${L.shipFee?' (+'+money(L.shipFee)+')':''}`:''}${L.addr&&L.ship!=='pickup'?`<br>📍 ${esc(L.addr)}`:''}${L.pay?`<br>💳 ${esc(PAY[L.pay]||L.pay)}`:''}${L.note?`<br>📝 ${esc(L.note)}`:''}</div>
+   <div class="ln small">${L.ship?`🚚 ${esc(SHIP[L.ship]||L.ship)}${L.shipFee?' (+'+money(L.shipFee)+')':''}`:''}${L.addr&&L.ship!=='pickup'?`<br>📍 ${esc(L.addr)}`:''}${L.pay?`<br>💳 ${esc(PAY[L.pay]||L.pay)}`:''}${L.disc?` · giảm −${money(L.disc)}`:''}${L.note?`<br>📝 ${esc(L.note)}`:''}</div>
    <div class="row" style="margin-top:10px">${n?`<button class="btn sm mint" data-zip="${esc(o.id)}">⬇️ Tải ${n} ảnh (.zip)</button>`:''}${digits(o.phone)?`<a class="btn sm" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 Gọi khách</a>`:''}<button class="btn sm" data-edo="${esc(o.id)}">✏️ Sửa đơn</button><span class="sp"></span><button class="btn sm del" data-del="${esc(o.id)}">Xoá đơn</button></div>
   </div></div>`;
 }
@@ -334,7 +334,7 @@ function editOrder(id){
       if(!old){L.lines=L.lines.filter(l=>l.name.trim());if(!L.lines.length){toast('Thêm ít nhất một món');return}
         L.lines.forEach(l=>{l.qty=+l.qty||1;l.unit=+l.unit||0;l.sum=l.qty*l.unit;l.files=l.files||[]});L.shipFee=fee();L.sub=L.lines.reduce((a,l)=>a+l.sum,0);
         O.note=[L.note,L.ship!=='pickup'&&L.addr?'Địa chỉ: '+L.addr:'',SHIP[L.ship],PAY[L.pay]].filter(Boolean).join('\n')}
-      O.total=total();const row={customer_name:O.customer_name.trim(),phone:O.phone.trim(),note:(O.note||'').slice(0,2000),total:O.total,layout:O.layout};
+      O.total=total();const row={customer_name:O.customer_name.trim(),phone:krPhone(O.phone),note:(O.note||'').slice(0,2000),total:O.total,layout:O.layout};
       const b=$('#osave',d);b.disabled=true;
       const r=id?await sb.from('orders').update(row).eq('id',id):await sb.from('orders').insert({...row,id:crypto.randomUUID(),source:'shop',status:'new',files:[],staff_email:user.email});
       if(r.error){toast('Lưu chưa được: '+r.error.message,4000);b.disabled=false;return}
@@ -581,7 +581,7 @@ function vKho(){
 // ---------- khách hàng ----------
 let KG='',KQ='',KOPEN='';
 const GROUP={new:'Khách mới',loyal:'Khách quen',vip:'Khách VIP'};
-function customers(){const m={};Object.entries(CUST).forEach(([k,v])=>{if(v&&v.manual)m[k]={k,phone:v.phone||k,name:v.name||'',n:0,spent:0,last:v.at||'',orders:[],manual:true}});ORDERS.forEach(o=>{const k=digits(o.phone);if(k.length<6)return;const c=m[k]||(m[k]={k,phone:o.phone,name:o.customer_name,n:0,spent:0,last:o.created_at,orders:[]});c.orders.push(o);if(live(o)){c.n++;c.spent+=+o.total||0}if(o.created_at>c.last)c.last=o.created_at});
+function customers(){const m={};const digits=krDigits;Object.entries(CUST).forEach(([k,v])=>{if(v&&v.manual)m[k]={k,phone:v.phone||k,name:v.name||'',n:0,spent:0,last:v.at||'',orders:[],manual:true}});ORDERS.forEach(o=>{const k=digits(o.phone);if(k.length<6)return;const c=m[k]||(m[k]={k,phone:o.phone,name:o.customer_name,n:0,spent:0,last:o.created_at,orders:[]});c.orders.push(o);if(live(o)){c.n++;c.spent+=+o.total||0}if(o.created_at>c.last)c.last=o.created_at});
   return Object.values(m).map(c=>{const meta=CUST[c.k]||{};c.note=meta.note||'';c.tag=meta.tag||'';c.auto=c.spent>=STORE.groups.vip?'vip':c.n>=STORE.groups.loyal?'loyal':'new';c.g=c.tag||c.auto;c.name=(c.orders[0]&&c.orders[0].customer_name)||c.name;return c}).sort((a,b)=>b.last.localeCompare(a.last))}
 function vKhach(){
   const all=customers(),cnt=g=>all.filter(c=>!g||c.g===g).length;
@@ -601,7 +601,7 @@ function vKhach(){
   $('#kq').oninput=e=>{KQ=e.target.value;draw()};draw();
   $('#addK').onclick=()=>{const d=$('#dlg');d.innerHTML=`<div class="dh"><h2>Thêm khách</h2><button class="x" data-x aria-label="Đóng">✕</button></div><div class="db"><div class="g2"><div><label class="f">Tên khách</label><input class="inp" id="nk"></div><div><label class="f">Số điện thoại</label><input class="inp" type="tel" id="np"></div></div><label class="f">Nhóm</label><select class="inp" id="ng"><option value="">Tự động</option>${Object.entries(GROUP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label class="f">Ghi chú</label><input class="inp" id="nn"></div><div class="df"><button class="btn" data-x>Huỷ</button><button class="btn pri" id="nks">Thêm</button></div>`;
     $$('[data-x]',d).forEach(b=>b.onclick=()=>d.close());
-    $('#nks',d).onclick=async()=>{const k=digits($('#np',d).value);if(!$('#nk',d).value.trim()||k.length<6){toast('Nhập tên và số điện thoại');return}CUST[k]={...(CUST[k]||{}),manual:true,name:$('#nk',d).value.trim(),phone:$('#np',d).value.trim(),tag:$('#ng',d).value,note:$('#nn',d).value.trim(),at:new Date().toISOString()};
+    $('#nks',d).onclick=async()=>{const k=krDigits($('#np',d).value);if(!$('#nk',d).value.trim()||k.length<6){toast('Nhập tên và số điện thoại');return}CUST[k]={...(CUST[k]||{}),manual:true,name:$('#nk',d).value.trim(),phone:krPhone($('#np',d).value),tag:$('#ng',d).value,note:$('#nn',d).value.trim(),at:new Date().toISOString()};
       const{error}=await sb.from('settings').upsert({key:'customers',value:CUST,updated_at:new Date().toISOString()});if(error){toast(error.message);return}d.close();toast('Đã thêm khách ✓');vKhach()};d.showModal()};
 }
 
@@ -664,6 +664,7 @@ function vTiem(){
    <label class="f">Ảnh mã QR chuyển khoản</label><div class="row"><label class="btn sm">${imgUrl(S.shop.qr)?'Đổi ảnh QR':'＋ Tải ảnh QR'}<input type="file" accept="image/*" hidden id="qr"></label>${imgUrl(S.shop.qr)?`<img src="${esc(imgUrl(S.shop.qr))}" alt="" style="width:80px;border-radius:8px"><button class="btn sm del" id="noqr">Bỏ QR</button>`:''}</div>
    <p class="small muted">Chưa nhập số tài khoản hay QR thì khách chỉ thấy “Trả khi nhận hàng”.</p>
    <div class="g3"><div><label class="f">Phí 택배 trong đất liền</label><input class="inp" type="number" step="500" data-sh="main" value="${+S.ship.main||0}"></div><div><label class="f">Phí 택배 ra đảo</label><input class="inp" type="number" step="500" data-sh="island" value="${+S.ship.island||0}"></div>
+   <div><label class="f">Giảm khi chuyển khoản trước (%)</label><input class="inp" type="number" min="0" max="50" data-sh="bankDisc" value="${+S.ship.bankDisc||0}"></div>
    <div><label class="f">Tiền tệ</label><select class="inp" data-s="cur">${['₩','đ','$'].map(c=>`<option ${S.shop.cur===c?'selected':''}>${c}</option>`).join('')}</select></div></div></div>
   <div class="card"><h2>👥 Nhóm khách</h2><div class="g2"><div><label class="f">Khách quen khi có từ (đơn)</label><input class="inp" type="number" min="1" data-gr="loyal" value="${S.groups.loyal}"></div><div><label class="f">Khách VIP khi đã mua từ (${esc(S.shop.cur)})</label><input class="inp" type="number" step="10000" data-gr="vip" value="${S.groups.vip}"></div></div></div>
   <div class="savebar"><button class="btn pri" id="saveT">💾 Lưu thay đổi</button></div>`;

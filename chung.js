@@ -6,6 +6,16 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=(p='')=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const digits=s=>String(s||'').replace(/\D/g,'');
+// Số điện thoại Hàn: nhận 010-1234-5678, 01012345678, +82 10 1234 5678, 02-123-4567…
+const krDigits=s=>{let d=digits(s);if(/^82\d{9,10}$/.test(d))d='0'+d.slice(2);if(/^8201\d{8,9}$/.test(d))d=d.slice(2);return d};
+const isKrPhone=s=>{const d=krDigits(s);return /^01[016789]\d{7,8}$/.test(d)||/^0(2\d{7,8}|[3-6][1-5]\d{7,8}|70\d{8}|50\d{8,9})$/.test(d)||/^1[5-9]\d{6}$/.test(d)};
+function krPhone(s){const d=krDigits(s);if(!isKrPhone(d))return String(s||'').trim();
+  if(/^1[5-9]/.test(d))return d.slice(0,4)+'-'+d.slice(4);
+  if(d.startsWith('02'))return d.length===9?`02-${d.slice(2,5)}-${d.slice(5)}`:`02-${d.slice(2,6)}-${d.slice(6)}`;
+  return d.length===10?`${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`:`${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`}
+// Vùng đảo theo mã bưu điện Hàn: Jeju 63xxx, Ulleung 402xx, Ongjin (đảo Incheon) 23xxx, Sinan 58xxx… để tự chọn phí ra đảo
+const KR_ISLAND=[/^63/,/^40(2[0-4])/,/^23(0[0-9]|1[0-3])/,/^58(7[6-9]|8[0-6])/,/^59(1[4-8]|6[0-3])/,/^53(0[0-3]|3[0-3])/,/^57(1[0-9])/];
+const isKrIsland=z=>KR_ISLAND.some(r=>r.test(String(z||'')));
 const safeUrl=u=>/^(https?:|mailto:|tel:)/i.test(String(u||'').trim())?String(u).trim():'';
 const imgUrl=u=>{u=String(u||'').trim();return /^(https?:|data:image\/)/i.test(u)||/^[\w\-./]+\.(jpe?g|png|webp|gif|svg)$/i.test(u)?u:''};
 function money(n,cur){cur=cur||(STORE&&STORE.shop&&STORE.shop.cur)||'₩';n=Math.round(Number(n)||0);const s=n.toLocaleString('vi-VN');return cur==='đ'?s+'đ':cur+s}
@@ -25,7 +35,7 @@ const STORE0={
     logo:'mau/logo.jpg',cur:'₩',phone:'',zalo:'',kakao:'',fb:'https://www.facebook.com/profile.php?id=61583116689170',
     msg:'https://m.me/61583116689170',ig:'https://www.instagram.com/tieminanhtaihan28/',tiktok:'https://www.tiktok.com/@tieminanhtaihan28',
     addr:'',hours:'9:00 – 21:00 mỗi ngày',map:'',bankName:'',bankAcct:'',bankHolder:'',qr:''},
-  ship:{main:4000,island:7000},
+  ship:{main:4000,island:7000,bankDisc:5},
   season:{title:'Hàng hot mùa Giáng sinh 🎄',sub:'Quà tặng xinh cho người thương'},
   banners:[
     {id:'b1',on:true,img:'mau/khung-den-be.jpg',title:'Quà Giáng sinh từ ảnh của bạn 🎄',sub:'Khung ảnh, chibi, móc khoá in theo yêu cầu',link:'#/sp'},

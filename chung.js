@@ -89,7 +89,9 @@ async function loadStock(){
   try{const{data,error}=await sb.from('stock_items').select('id,name,qty,low,sort').order('sort');if(!error){STOCK={};(data||[]).forEach(r=>STOCK[r.id]=r)}}catch(e){}
   return STOCK;
 }
-const stockLeft=id=>!id||!STOCK||!STOCK[id]?Infinity:STOCK[id].qty;
+// Một sản phẩm hay lựa chọn có thể dùng một hoặc nhiều loại hàng trong kho
+const sids=x=>(Array.isArray(x)?x:[x]).filter(Boolean);
+const stockLeft=x=>{const a=sids(x).filter(id=>STOCK&&STOCK[id]);return a.length?Math.min(...a.map(id=>STOCK[id].qty)):Infinity};
 function choiceOut(c){return stockLeft(c&&c.stock)<=0}
 function productOut(p){
   if(p.soldout)return true;

@@ -312,7 +312,7 @@ async function viewProduct(id){
   <div class="price" id="price"></div>
   <span class="stock${out?' out':''}" id="stk">${out?'Hết hàng':'● Còn hàng'}</span>
   ${p.desc?`<div class="desc">${esc(p.desc)}</div>`:''}
-  ${p.opts.map((op,oi)=>{const abs=!(+p.price)&&oi===p.opts.findIndex(o=>o.choices.some(c=>+c.add));return `<div class="opt"><h3>${esc(op.name)}</h3><div class="chips" style="flex-wrap:wrap">${op.choices.map(c=>`<button class="chip" data-o="${esc(op.id)}" data-c="${esc(c.id)}" ${choiceOut(c)?'disabled title="Hết hàng"':''}>${esc(c.label)}${+c.add?` <small>${+c.add>0&&!abs?'+':''}${money(c.add)}</small>`:''}</button>`).join('')}</div></div>`}).join('')}
+  ${p.opts.map((op,oi)=>{const abs=!(+p.price)&&oi===p.opts.findIndex(o=>o.choices.some(c=>+c.add));return `<div class="opt"><h3>${esc(op.name)}</h3><div class="chips" style="flex-wrap:wrap">${op.choices.map(c=>`<button class="chip" data-o="${esc(op.id)}" data-c="${esc(c.id)}" ${choiceOut(c)?'disabled title="Hết hàng"':''}>${esc(c.label)}${isFinite(stockLeft(c.stock))&&!choiceOut(c)?` <small>· còn ${stockLeft(c.stock)}</small>`:''}${+c.add?` <small>${+c.add>0&&!abs?'+':''}${money(c.add)}</small>`:''}</button>`).join('')}</div></div>`}).join('')}
   <div class="opt"><h3>${esc(p.qtyLabel||'Số lượng')}</h3><div class="qty"><button id="qm" aria-label="Bớt">−</button><input id="qv" type="number" min="1" value="1" inputmode="numeric"><button id="qp" aria-label="Thêm">+</button></div></div>
   ${p.photos.max>0?`<div class="opt"><h3>Ảnh của bạn ${p.photos.min>0?`<span class="muted small">(cần ít nhất ${p.photos.min} ảnh${p.photos.max>p.photos.min?`, tối đa ${p.photos.max}`:''})</span>`:`<span class="muted small">(không bắt buộc)</span>`}</h3>
     <label class="drop" id="drop"><input type="file" id="fi" accept="image/*" multiple hidden><b>📷 Bấm để chọn ảnh</b><br><span class="small">hoặc kéo thả ảnh vào đây · ảnh gốc càng nét in càng đẹp</span></label><div class="ups" id="ups"></div></div>`:''}
@@ -343,7 +343,7 @@ function pdUpdate(){
   $$('.chip[data-o]').forEach(b=>b.classList.toggle('on',PD.sel[b.dataset.o]===b.dataset.c));
   const u=pdUnit();$('#price').innerHTML=money(u*PD.qty)+(PD.qty>1?` <span class="small muted">(${money(u)} × ${PD.qty})</span>`:'');
   const lim=Math.min(...[PD.p.stock,...pdChoices().map(x=>x.c.stock)].map(stockLeft));
-  if(!productOut(PD.p)){$('#stk').textContent=lim<=0?'Hết hàng':lim<=5?`● Chỉ còn ${lim}`:'● Còn hàng';$('#stk').classList.toggle('out',lim<=0)}
+  if(!productOut(PD.p)){$('#stk').textContent=lim<=0?'Hết hàng':isFinite(lim)?(lim<=5?`● Chỉ còn ${lim} cái`:`● Còn ${lim} cái`):'● Còn hàng';$('#stk').classList.toggle('out',lim<=0)}
 }
 const SESSION=(()=>{let s=sessionStorage.getItem('cuahangSess');if(!s){s=uid('c');sessionStorage.setItem('cuahangSess',s)}return s})();
 function addFiles(list){
@@ -376,7 +376,7 @@ function addToCart(){
   const ch=pdChoices();if(ch.some(x=>choiceOut(x.c))){toast('Lựa chọn này đang hết hàng');return false}
   const lim=Math.min(...[p.stock,...ch.map(x=>x.c.stock)].map(stockLeft));if(PD.qty>lim){toast(`Món này chỉ còn ${lim} cái`);return false}
   CART.push({key:uid('l'),pid:p.id,name:p.name,img:cover(p),icon:(catOf(p.cat)||{}).icon||'',opts:ch.map(x=>({n:x.op.name,v:x.c.label})),
-    stock:[p.stock,...ch.map(x=>x.c.stock)].filter(Boolean),unit:pdUnit(),qty:PD.qty,files:PD.files.map(f=>f.path),note:PD.note.trim()});
+    stock:[...sids(p.stock),...ch.flatMap(x=>sids(x.c.stock))],unit:pdUnit(),qty:PD.qty,files:PD.files.map(f=>f.path),note:PD.note.trim()});
   saveCart();
   PD.files=[];PD.note='';drawUps();$('#nt').value='';
   return true;

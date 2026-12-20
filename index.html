@@ -146,6 +146,17 @@ textarea.inp{min-height:84px;resize:vertical}
 .chip img.zt{width:34px;height:34px;border-radius:8px;object-fit:cover;margin-left:-6px}
 .slotw{display:flex;flex-direction:column;gap:4px}.slotw input[type=range]{width:100%;accent-color:var(--pinkD)}
 .slot{display:flex;flex-direction:column;gap:5px;cursor:pointer}
+.galf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.galf .inp{width:150px;min-height:38px;padding:6px 12px}
+.galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.gt{position:relative;border:2.5px solid transparent;border-radius:14px;overflow:hidden;background:var(--pinkS);cursor:pointer;padding:0;aspect-ratio:1;display:block;width:100%}
+.gt img{width:100%;height:100%;object-fit:cover;display:block}.gt .no{position:absolute;left:5px;bottom:5px;background:rgba(255,255,255,.92);border-radius:999px;font-size:11px;font-weight:700;padding:1px 7px;color:var(--ink)}
+.gt .ck{position:absolute;right:5px;top:5px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.85);border:2px solid #fff;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.gt.on{border-color:var(--pinkD)}.gt.on .ck{background:var(--pinkD)}.gt .ad{position:absolute;right:5px;bottom:5px;background:var(--pinkD);color:#fff;border-radius:999px;font-size:10px;font-weight:700;padding:1px 6px}
+.galbar{position:sticky;bottom:calc(134px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--line);box-shadow:0 6px 24px rgba(74,63,75,.14);border-radius:999px;padding:8px 8px 8px 18px;margin-top:12px}
+@media(min-width:821px){.galbar{bottom:16px}}
+.gcard{display:grid;grid-template-columns:84px 1fr;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:10px;margin-top:10px;background:#fff}
+.gcard>img{width:84px;height:84px;object-fit:cover;border-radius:12px}.gcard .slots{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;margin-top:6px}
+.gcard .hd{display:flex;align-items:center;gap:8px;justify-content:space-between}.gcard .inp{margin-top:8px;min-height:38px;padding:6px 12px}
 .slot .up,.slot .em{aspect-ratio:1;border-radius:14px}
 .slot .em{border:2px dashed #f0c3d3;background:#fffafc;display:grid;place-items:center;font-size:26px;color:var(--pinkD)}
 .slot span{font-size:13px;font-weight:600;text-align:center;line-height:1.25}
@@ -348,7 +359,7 @@ async function viewProduct(id){
   const p=STORE.products.find(x=>x.id===id&&x.on!==false);
   if(!p){$('#app').innerHTML=`<div class="empty"><div class="big">🙈</div>Không tìm thấy sản phẩm.<p><a class="btn" href="#/sp">Xem sản phẩm khác</a></p></div>`;return}
   const sel={};p.opts.forEach(op=>{const c=op.choices.find(c=>!choiceOut(c))||op.choices[0];if(c)sel[op.id]=c.id});
-  PD={p,sel,qty:1,files:[],note:'',fv:{},dz:(p.designs||[]).length?{k:0,texts:{},adj:{}}:null};
+  const GI=galItems(p);PD={p,sel,qty:1,files:[],note:'',fv:{},gal:GI.length?{sel:[],g:'',q:''}:null,dz:!GI.length&&(p.designs||[]).length?{k:0,texts:{},adj:{}}:null};
   const imgs=[...new Set([...p.imgs,...p.opts.flatMap(o=>o.choices.map(c=>c.img))].map(imgUrl).filter(Boolean))],cat=catOf(p.cat),out=productOut(p);
   $('#app').innerHTML=`<div class="crumb"><a href="#/sp">Sản phẩm</a> › ${cat?`<a href="#/sp?c=${encodeURIComponent(cat.id)}">${esc(cat.name)}</a> › `:''}${esc(p.name)}</div>
   <div class="pd"><div class="gal">${imgs.length?`<img class="main" id="gm" src="${esc(imgs[0])}" alt="${esc(p.name)}" data-zoom title="Bấm để xem ảnh lớn" style="cursor:zoom-in">${imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<img src="${esc(u)}" alt="" class="${i?'':'on'}">`).join('')}</div>`:''}`:`<div class="main noimg"><span style="font-size:90px">${esc(cat&&cat.icon||'🌸')}</span></div>`}</div>
@@ -358,8 +369,8 @@ async function viewProduct(id){
   ${p.desc?`<div class="desc">${esc(p.desc)}</div>`:''}
   ${p.opts.map((op,oi)=>{const abs=!(+p.price)&&oi===p.opts.findIndex(o=>o.choices.some(c=>+c.add));return `<div class="opt"><h3>${esc(op.name)}</h3><div class="chips" style="flex-wrap:wrap">${op.choices.map(c=>`<button class="chip" data-o="${esc(op.id)}" data-c="${esc(c.id)}" ${choiceOut(c)?'disabled title="Hết hàng"':''}>${imgUrl(c.img)?`<img src="${esc(imgUrl(c.img))}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-6px">`:''}${esc(c.label)}${isFinite(stockLeft(c.stock))&&!choiceOut(c)?` <small>· còn ${stockLeft(c.stock)}</small>`:''}${+c.add?` <small>${+c.add>0&&!abs?'+':''}${money(c.add)}</small>`:''}</button>`).join('')}</div></div>`}).join('')}
   ${(p.fields||[]).map(f=>`<div class="opt"><h3><label for="fv-${esc(f.id)}">${esc(f.name)}${f.req?' <span style="color:var(--pinkD)">*</span>':''}</label></h3>${f.type==='select'?`<select class="inp" id="fv-${esc(f.id)}" data-fv="${esc(f.id)}"><option value="">— Chọn —</option>${(f.options||[]).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:f.type==='long'?`<textarea class="inp" id="fv-${esc(f.id)}" data-fv="${esc(f.id)}" maxlength="500" placeholder="${esc(f.ph||'')}"></textarea>`:`<input class="inp" id="fv-${esc(f.id)}" data-fv="${esc(f.id)}" type="${f.type==='date'?'date':'text'}" maxlength="200" placeholder="${esc(f.ph||'')}">`}</div>`).join('')}
-  <div class="opt"><h3>${esc(p.qtyLabel||'Số lượng')}</h3><div class="qty"><button id="qm" aria-label="Bớt">−</button><input id="qv" type="number" min="1" value="1" inputmode="numeric"><button id="qp" aria-label="Thêm">+</button></div></div>
-  ${PD.dz?`<div class="opt"><h3>Chọn mẫu</h3><div class="chips" style="flex-wrap:wrap">${p.designs.map((z,k)=>`<button class="chip" data-dz="${k}">${imgUrl(z.img)?`<img class="zt" src="${esc(imgUrl(z.img))}" alt="">`:''}${esc(z.name||'Mẫu '+(k+1))}${+z.add?` <small>+${money(z.add)}</small>`:''}</button>`).join('')}</div></div>
+  <div class="opt" ${PD.gal?'hidden':''}><h3>${esc(p.qtyLabel||'Số lượng')}</h3><div class="qty"><button id="qm" aria-label="Bớt">−</button><input id="qv" type="number" min="1" value="1" inputmode="numeric"><button id="qp" aria-label="Thêm">+</button></div></div>
+  ${PD.gal?galHtml():PD.dz?`<div class="opt"><h3>Chọn mẫu</h3><div class="chips" style="flex-wrap:wrap">${p.designs.map((z,k)=>`<button class="chip" data-dz="${k}">${imgUrl(z.img)?`<img class="zt" src="${esc(imgUrl(z.img))}" alt="">`:''}${esc(z.name||'Mẫu '+(k+1))}${+z.add?` <small>+${money(z.add)}</small>`:''}</button>`).join('')}</div></div>
   <div class="opt"><h3>Xem trước</h3><div class="dzv"><canvas id="dzc"></canvas></div><p class="small muted" style="margin:6px 0 0">Bấm vào ô ảnh trên mẫu để chọn ảnh, kéo ảnh để chỉnh vị trí. Bản in thật sẽ giống bản xem trước này.</p></div>
   <div class="opt" id="dzI"></div><div class="opt" id="dzT"></div>`:
   (p.slots||[]).length?`<div class="opt"><h3>Ảnh của bạn <span class="muted small">(bấm từng ô để chọn ảnh${p.slots.some(x=>x.req)?', ô có * là bắt buộc':''})</span></h3><div class="slots" id="ups"></div><p class="small muted" style="margin:6px 0 0">Ảnh gốc càng nét in càng đẹp.</p></div>`:
@@ -381,6 +392,7 @@ async function viewProduct(id){
   const busy=async(b,fn)=>{if(b.disabled)return;b.disabled=true;try{await fn()}finally{b.disabled=false}};
   $('#bAdd').onclick=e=>busy(e.currentTarget,async()=>{if(await addToCart())toast('Đã thêm vào giỏ hàng 🛒')});
   $('#bBuy').onclick=e=>busy(e.currentTarget,async()=>{if(await addToCart())location.hash='#/gio'});
+  if(PD.gal)galBind();
   if(PD.dz){$$('[data-dz]').forEach(b=>b.onclick=()=>{PD.dz.k=+b.dataset.dz;PD.touched=1;PD.files=PD.files.filter(f=>f.slot<curSlots().length);dzBlock();pdUpdate()});dzBlock();dzCanvas()}
   pdUpdate();drawUps();
   const rv=(await loadReviews()).filter(r=>r.product_id===p.id);
@@ -395,10 +407,65 @@ function curSlots(){const z=curDz();return z?z.boxes.filter(b=>b.type==='photo')
 function pdUnit(){return (Number(PD.p.price)||0)+(curDz()?+curDz().add||0:0)+pdChoices().reduce((a,x)=>a+(Number(x.c.add)||0),0)}
 function pdUpdate(){
   $$('.chip[data-o]').forEach(b=>b.classList.toggle('on',PD.sel[b.dataset.o]===b.dataset.c));
-  const u=pdUnit();$('#price').innerHTML=money(u*PD.qty)+(PD.qty>1?` <span class="small muted">(${money(u)} × ${PD.qty})</span>`:'');
+  const u=pdUnit();$('#price').innerHTML=PD.gal?`${money(u)} <span class="small muted">/ mẫu</span>`:money(u*PD.qty)+(PD.qty>1?` <span class="small muted">(${money(u)} × ${PD.qty})</span>`:'');if(PD.gal)galBar();
   const lim=Math.min(...[PD.p.stock,...pdChoices().map(x=>x.c.stock)].map(stockLeft));
   if(!productOut(PD.p)){$('#stk').textContent=lim<=0?'Hết hàng':isFinite(lim)?(lim<=5?`● Chỉ còn ${lim} cái`:`● Còn ${lim} cái`):'● Còn hàng';$('#stk').classList.toggle('out',lim<=0)}
 }
+// ----- kho mẫu chọn nhiều -----
+function galCfg(){return PD.p.gallery||{}}
+function galHtml(){const G=galCfg(),gs=(G.groups||[]).filter(g=>galItems(PD.p).some(x=>x.g===g));
+  return `<div class="opt" id="galA"><h3>① Chọn mẫu <span class="muted small">(bấm vào ảnh để chọn${G.max>1?`, chọn được nhiều mẫu`:''})</span></h3>
+  <div class="galf">${gs.length?`<button class="chip" data-gg="">Tất cả</button>${gs.map(g=>`<button class="chip" data-gg="${esc(g)}">${esc(g)}</button>`).join('')}`:''}<input class="inp" id="galQ" type="search" inputmode="numeric" placeholder="🔍 Tìm số mẫu" aria-label="Tìm theo số mẫu"></div>
+  <div class="galg" id="galG"></div>
+  <div class="galbar" id="galBar"></div></div>
+  <div class="opt" id="galB"><h3>② Tải ảnh cho từng mẫu</h3><div id="galS"></div></div>`}
+function galBind(){$$('[data-gg]').forEach(b=>b.onclick=()=>{PD.gal.g=b.dataset.gg;galGrid()});$('#galQ').oninput=e=>{PD.gal.q=e.target.value;galGrid()};galGrid();galSel()}
+function galItem(id){return galItems(PD.p).find(x=>x.id===id)}
+function galGrid(){const q=digits(PD.gal.q),g=PD.gal.g;$$('[data-gg]').forEach(b=>b.classList.toggle('on',b.dataset.gg===g));
+  const list=galItems(PD.p).filter(x=>(!g||x.g===g)&&(!q||String(x.no).includes(q)));
+  $('#galG').innerHTML=list.length?list.map(x=>{const k=PD.gal.sel.findIndex(s=>s.id===x.id);return `<button type="button" class="gt${k>=0?' on':''}" data-gi="${esc(x.id)}" aria-pressed="${k>=0}" aria-label="Mẫu số ${esc(x.no)}"><img src="${esc(imgUrl(x.th||x.img))}" alt="" loading="lazy"><span class="no">#${esc(x.no)}</span>${+x.add?`<span class="ad">+${money(x.add)}</span>`:''}<span class="ck">${k>=0?k+1:''}</span></button>`}).join(''):'<p class="muted small">Không có mẫu nào khớp.</p>';
+  $$('[data-gi]',$('#galG')).forEach(b=>b.onclick=()=>galToggle(b.dataset.gi));galBar()}
+function galToggle(id){const G=galCfg(),k=PD.gal.sel.findIndex(s=>s.id===id);PD.touched=1;
+  if(k>=0){PD.gal.sel.splice(k,1)}else{if(G.max&&PD.gal.sel.length>=G.max){toast(`Chọn tối đa ${G.max} mẫu mỗi lần nhé`);return}PD.gal.sel.push({id,files:[],note:'',qty:1})}
+  galGrid();galSel()}
+function galSum(){const u=pdUnit();return PD.gal.sel.reduce((a,s)=>{const x=galItem(s.id);return a+(u+(+(x&&x.add)||0))*s.qty},0)}
+function galBar(){const b=$('#galBar');if(!b)return;const n=PD.gal.sel.length;
+  b.innerHTML=n?`<span><b>Đã chọn ${n} mẫu</b> · ${money(galSum())}</span><button class="btn pri sm" id="galGo">Tải ảnh ↓</button>`:`<span class="muted small">Chưa chọn mẫu nào${galCfg().min>1?` · cần ít nhất ${galCfg().min} mẫu`:''}</span>`;
+  const go=$('#galGo');if(go)go.onclick=()=>$('#galB').scrollIntoView({behavior:'smooth',block:'start'})}
+function galNeed(x){return Math.max(0,Math.min(10,Math.round(x&&x.n!=null?+x.n:1)))}
+function galCardHtml(s,i){const x=galItem(s.id)||{},n=galNeed(x);
+  return `<div class="gcard" data-gc="${i}"><img src="${esc(imgUrl(x.th||x.img))}" alt="Mẫu ${esc(x.no)}" data-zoom style="cursor:zoom-in"><div>
+  <div class="hd"><b>Mẫu #${esc(x.no)}${+x.add?` <small class="muted">+${money(x.add)}</small>`:''}</b><div class="row" style="gap:6px"><div class="qty" style="transform:scale(.85);transform-origin:right"><button data-gq="-1" aria-label="Bớt">−</button><input value="${s.qty}" readonly aria-label="Số lượng"><button data-gq="1" aria-label="Thêm">+</button></div><button class="rm" data-gx aria-label="Bỏ mẫu này">✕</button></div></div>
+  ${n?`<div class="slots">${Array.from({length:n},(v,k)=>{const it=s.files.find(f=>f.slot===k);return `<label class="slot"><input type="file" accept="image/*" hidden data-gs="${k}">${it?`<div class="up${it.err?' err':''}" data-u="${esc(it.url)}"><img src="${esc(it.url)}" alt="">${it.path||it.err?'':`<div class="bar"><i style="width:${it.pct}%"></i></div>`}<button class="x" data-gsx="${k}" aria-label="Bỏ ảnh">✕</button></div>`:'<div class="em">📷</div>'}<span>${n>1?'Ảnh '+(k+1):'Ảnh của bạn'} <i>*</i></span></label>`}).join('')}</div>`:''}
+  <input class="inp" data-gn maxlength="200" value="${esc(s.note)}" placeholder="Ghi chú cho mẫu này: tên, chữ muốn in…"></div></div>`}
+function galSel(){const box=$('#galS');if(!box)return;
+  box.innerHTML=PD.gal.sel.length?PD.gal.sel.map(galCardHtml).join(''):'<p class="muted small">Chọn mẫu ở trên, mẫu đã chọn sẽ hiện ở đây để bạn tải ảnh.</p>';
+  $$('[data-gc]',box).forEach(galCardBind)}
+function galCardBind(c){const i=+c.dataset.gc,s=PD.gal.sel[i];
+  $('[data-gx]',c).onclick=()=>{PD.gal.sel.splice(i,1);galGrid();galSel()};
+  $$('[data-gq]',c).forEach(b=>b.onclick=()=>{s.qty=Math.max(1,Math.min(99,s.qty+ +b.dataset.gq));$('.qty input',c).value=s.qty;galBar()});
+  $('[data-gn]',c).oninput=e=>{s.note=e.target.value};
+  $$('[data-gs]',c).forEach(el=>el.onchange=()=>{const f=el.files[0];el.value='';if(!f)return;if(f.size>25*1024*1024){toast('Ảnh lớn quá 25 MB');return}
+    const k=+el.dataset.gs;s.files=s.files.filter(x=>x.slot!==k);const it={slot:k,name:f.name,url:URL.createObjectURL(f),path:'',pct:0,err:false};s.files.push(it);galCard(s);
+    it.up=uploadPhoto(f,it).then(()=>galCard(s),()=>{it.err=true;galCard(s);toast('Ảnh tải lên lỗi, bạn chọn lại nhé')})});
+  $$('[data-gsx]',c).forEach(b=>b.onclick=e=>{e.preventDefault();s.files=s.files.filter(x=>x.slot!==+b.dataset.gsx);galCard(s)})}
+function galCard(s){const i=PD.gal.sel.indexOf(s);if(i<0)return;const old=$(`[data-gc="${i}"]`);if(!old)return;const t=document.createElement('div');t.innerHTML=galCardHtml(s,i);const n=t.firstElementChild;old.replaceWith(n);galCardBind(n)}
+async function galAdd(){const p=PD.p,G=galCfg(),S=PD.gal.sel;
+  if(!S.length){toast('Bạn chọn mẫu trước nhé');$('#galA').scrollIntoView({block:'start'});return false}
+  if(G.min&&S.length<G.min){toast(`Bạn chọn ít nhất ${G.min} mẫu nhé`);return false}
+  if(S.some(s=>s.files.some(f=>!f.path&&!f.err))){toast('Ảnh đang tải lên, bạn đợi chút nhé…');return false}
+  if(S.some(s=>s.files.some(f=>f.err))){toast('Có ảnh tải lên lỗi. Bấm ✕ trên ảnh viền đỏ rồi chọn lại.');return false}
+  const miss=S.findIndex(s=>{const n=galNeed(galItem(s.id));for(let k=0;k<n;k++)if(!s.files.some(f=>f.slot===k))return true;return false});
+  if(miss>=0){toast(`Mẫu #${galItem(S[miss].id).no} còn thiếu ảnh`);const c=$(`[data-gc="${miss}"]`);c&&c.scrollIntoView({block:'center'});return false}
+  const mf=(p.fields||[]).find(f=>f.req&&!(PD.fv[f.id]||'').trim());if(mf){toast(`Bạn điền “${mf.name}” nhé`);const el=$(`[data-fv="${mf.id}"]`);el&&el.focus();return false}
+  const ch=pdChoices();if(ch.some(x=>choiceOut(x.c))){toast('Lựa chọn này đang hết hàng');return false}
+  const tot=S.reduce((a,s)=>a+s.qty,0),lim=Math.min(...[p.stock,...ch.map(x=>x.c.stock)].map(stockLeft));if(tot>lim){toast(`Món này chỉ còn ${lim} cái`);return false}
+  const fvT=(p.fields||[]).map(f=>({n:f.name,v:(PD.fv[f.id]||'').trim()})).filter(t=>t.v),gn=PD.note.trim();
+  S.forEach((s,k)=>{const x=galItem(s.id),n=galNeed(x),fs=s.files.slice().sort((a,b)=>a.slot-b.slot);
+    CART.push({key:uid('l'),pid:p.id,name:`${p.name} · Mẫu #${x.no}`,img:imgUrl(x.th||x.img),tpl:imgUrl(x.th||x.img),icon:(catOf(p.cat)||{}).icon||'',opts:[{n:'Mẫu',v:'#'+x.no},...ch.map(y=>({n:y.op.name,v:y.c.label}))],
+      stock:[...sids(p.stock),...ch.flatMap(y=>sids(y.c.stock))],unit:pdUnit()+(+x.add||0),qty:s.qty,files:fs.map(f=>f.path),fileNames:fs.map(f=>`Mẫu ${x.no}${n>1?' - Ảnh '+(f.slot+1):''}`),
+      ...(fvT.length?{texts:fvT}:{}),note:[s.note.trim(),k===0?gn:''].filter(Boolean).join(' · ')})});
+  saveCart();PD.gal.sel=[];PD.note='';PD.fv={};$$('[data-fv]').forEach(el=>el.value='');$('#nt').value='';galGrid();galSel();return true}
 const SESSION=(()=>{let s=sessionStorage.getItem('cuahangSess');if(!s){s=uid('c');sessionStorage.setItem('cuahangSess',s)}return s})();
 function addFiles(list,slot){
   list=list.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name));
@@ -463,6 +530,7 @@ async function dzOut(){const Z=curDz();let bg=null;try{bg=imgUrl(Z.img)?await lo
   catch(e){toast('Chưa lưu được bản xem trước, tiệm sẽ tự ghép theo ảnh và chữ bạn gửi.',4000)}
   return{path,thumb,texts}}
 async function addToCart(){
+  if(PD.gal)return galAdd();
   const p=PD.p,Z=curDz();
   if(PD.files.some(f=>!f.path&&!f.err)){toast('Ảnh đang tải lên, bạn đợi chút nhé…');return false}
   if(PD.files.some(f=>f.err)){toast('Có ảnh tải lên lỗi. Bấm ✕ trên ảnh viền đỏ rồi chọn lại.');return false}
@@ -552,7 +620,7 @@ async function placeOrder(){
   b.disabled=true;b.textContent='Đang gửi đơn…';
   const id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
   const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee(),disc=discOf(sub);
-  const lines=CART.map(c=>({pid:c.pid,name:c.name,opts:c.opts,qty:c.qty,unit:c.unit,sum:lineTotal(c),stock:c.stock,files:c.files,...(c.fileNames?{fileNames:c.fileNames}:{}),...(c.texts?{texts:c.texts}:{}),note:c.note}));
+  const lines=CART.map(c=>({pid:c.pid,name:c.name,opts:c.opts,qty:c.qty,unit:c.unit,sum:lineTotal(c),stock:c.stock,files:c.files,...(c.fileNames?{fileNames:c.fileNames}:{}),...(c.tpl?{tpl:c.tpl}:{}),...(c.texts?{texts:c.texts}:{}),note:c.note}));
   const note=[CO.note,CO.ship!=='pickup'?'Địa chỉ: '+CO.addr:'',SHIP[CO.ship],PAY[CO.pay]+(disc?` (giảm ${bankPct()}%: −${money(disc)})`:'')].filter(Boolean).join('\n');
   try{
     const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:CO.name,phone:CO.phone,note:note.slice(0,2000),total:sub+fee-disc,

@@ -110,7 +110,9 @@ function productOut(p){
 }
 function catOf(id){return STORE.cats.find(c=>c.id===id)}
 function priceFrom(p){let n=Number(p.price)||0;p.opts.forEach(op=>{const a=op.choices.map(c=>Number(c.add)||0);if(a.length)n+=Math.min(...a)});return n}
-function cover(p){return imgUrl(p.imgs&&p.imgs[0])||imgUrl(p.designs&&p.designs[0]&&p.designs[0].img)}
+function cover(p){return imgUrl(p.imgs&&p.imgs[0])||imgUrl(p.designs&&p.designs[0]&&p.designs[0].img)||imgUrl(galItems(p)[0]&&(galItems(p)[0].th||galItems(p)[0].img))}
+// Kho mẫu chọn nhiều (vd 100 mẫu chibi): khách chọn nhiều mẫu, mỗi mẫu tải ảnh riêng
+function galItems(p){return ((p&&p.gallery&&p.gallery.items)||[]).filter(x=>x.on!==false&&x.img)}
 function thumbHtml(p,cls='ph'){const u=cover(p);const c=catOf(p.cat);return u?`<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">`:`<div class="${cls} noimg"><span>${esc(c&&c.icon||'🌸')}</span></div>`}
 function stars(n){n=Math.round(n);return '<span class="stars" aria-label="'+n+' sao">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'}
 

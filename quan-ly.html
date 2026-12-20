@@ -661,8 +661,7 @@ function vTiem(){
    <p class="small muted" style="margin:4px 0 0">Bỏ trống thì web tự hiện bản đồ theo địa chỉ.</p></div>
   <div class="card"><h2>💬 Liên hệ (hiện nút nổi ở góc màn hình)</h2><div class="g2">${f('phone','Số điện thoại','010-…','tel')}${f('zalo','Zalo (số hoặc link)')}${f('msg','Messenger (link m.me)')}${f('kakao','KakaoTalk (link)')}${f('fb','Facebook')}${f('ig','Instagram')}${f('tiktok','TikTok')}</div></div>
   <div class="card"><h2>💳 Thanh toán và giao hàng</h2><div class="g3">${f('bankName','Ngân hàng')}${f('bankAcct','Số tài khoản')}${f('bankHolder','Chủ tài khoản')}</div>
-   <label class="f">Ảnh mã QR chuyển khoản</label><div class="row"><label class="btn sm">${imgUrl(S.shop.qr)?'Đổi ảnh QR':'＋ Tải ảnh QR'}<input type="file" accept="image/*" hidden id="qr"></label>${imgUrl(S.shop.qr)?`<img src="${esc(imgUrl(S.shop.qr))}" alt="" style="width:80px;border-radius:8px"><button class="btn sm del" id="noqr">Bỏ QR</button>`:''}</div>
-   <p class="small muted">Chưa nhập số tài khoản hay QR thì khách chỉ thấy “Trả khi nhận hàng”.</p>
+   <p class="small muted">Chưa nhập số tài khoản thì khách chỉ thấy “Trả khi nhận hàng”.</p>
    <div class="g3"><div><label class="f">Phí 택배 trong đất liền</label><input class="inp" type="number" step="500" data-sh="main" value="${+S.ship.main||0}"></div><div><label class="f">Phí 택배 ra đảo</label><input class="inp" type="number" step="500" data-sh="island" value="${+S.ship.island||0}"></div>
    <div><label class="f">Giảm khi chuyển khoản trước (%)</label><input class="inp" type="number" min="0" max="50" data-sh="bankDisc" value="${+S.ship.bankDisc||0}"></div>
    <div><label class="f">Tiền tệ</label><select class="inp" data-s="cur">${['₩','đ','$'].map(c=>`<option ${S.shop.cur===c?'selected':''}>${c}</option>`).join('')}</select></div></div></div>
@@ -681,8 +680,6 @@ function vTiem(){
     $$('[data-bimg]').forEach(el=>el.onchange=async()=>{if(!el.files[0])return;toast('Đang tải ảnh…');S.banners[+el.dataset.bimg].img=await uploadPublic(el.files[0],'banners',1800);draw()});
     $('#addB').onclick=()=>{S.banners.push({id:uid('b'),on:true,img:'',title:'',sub:'',link:'#/sp'});draw()};
     $('#logo').onchange=async e=>{if(!e.target.files[0])return;toast('Đang tải logo…');S.shop.logo=await uploadPublic(e.target.files[0],'logo',512);draw()};
-    $('#qr').onchange=async e=>{if(!e.target.files[0])return;toast('Đang tải ảnh QR…');S.shop.qr=await uploadPublic(e.target.files[0],'qr',900);draw()};
-    const nq=$('#noqr');if(nq)nq.onclick=()=>{S.shop.qr='';draw()};
     $('#saveT').onclick=async()=>{Object.assign(STORE,S);if(await saveStore('Đã lưu trang chủ ✓'))shell(),render()};
   };draw();
 }

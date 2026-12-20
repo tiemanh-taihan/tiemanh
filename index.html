@@ -455,7 +455,7 @@ const bankPct=()=>Math.max(0,Math.min(50,+STORE.ship.bankDisc||0));
 const discOf=sub=>CO.pay==='bank'?Math.round(sub*bankPct()/100):0;
 function viewCart(){
   if(!CART.length){$('#app').innerHTML=`<div class="empty"><div class="big">🛒</div><h2>Giỏ hàng đang trống</h2><p>Chọn món bạn thích rồi bấm “Thêm vào giỏ” nhé.</p><a class="btn pri" href="#/sp">Xem sản phẩm</a></div>`;return}
-  const s=STORE.shop,hasBank=s.bankAcct||imgUrl(s.qr);
+  const s=STORE.shop,hasBank=!!s.bankAcct;
   if(!hasBank&&CO.pay==='bank')CO.pay='cod';
   $('#app').innerHTML=`<h1 style="margin-top:18px;font-size:24px">Giỏ hàng</h1><div class="co">
   <div class="card"><div id="cl"></div></div>
@@ -471,7 +471,7 @@ function viewCart(){
       <input class="inp" id="ka2" style="margin-top:8px" placeholder="Chi tiết: tòa nhà, số phòng (vd: 101동 202호)" value="${esc(CO.addr2||'')}" maxlength="120" autocomplete="address-line2">
       <div class="small" id="kisl" style="margin-top:6px;color:var(--mintD);font-weight:600"></div></div>
     <label class="f">Thanh toán</label><div class="radio">
-      ${hasBank?`<label><input type="radio" name="pay" value="bank" ${CO.pay==='bank'?'checked':''}><span>🏦 Chuyển khoản trước / quét mã QR</span>${bankPct()?`<b style="color:var(--pinkD)">Giảm ${bankPct()}%</b>`:''}</label>`:''}
+      ${hasBank?`<label><input type="radio" name="pay" value="bank" ${CO.pay==='bank'?'checked':''}><span>🏦 Chuyển khoản trước</span>${bankPct()?`<b style="color:var(--pinkD)">Giảm ${bankPct()}%</b>`:''}</label>`:''}
       <label><input type="radio" name="pay" value="cod" ${CO.pay==='cod'?'checked':''}><span>💵 Trả tiền khi nhận hàng</span></label></div>
     <label class="f" for="kno">Ghi chú</label><textarea class="inp" id="kno" maxlength="500" placeholder="Cần gấp ngày nào, muốn tiệm gọi giờ nào…">${esc(CO.note)}</textarea>
     <div id="sum" style="margin-top:14px"></div>
@@ -532,7 +532,7 @@ function viewDone(id){
   const s=STORE.shop,bank=last.id===id&&last.pay==='bank';
   $('#app').innerHTML=`<div class="empty" style="max-width:520px;margin:0 auto"><div class="big">🎉</div><h1 style="font-size:24px">Đặt hàng thành công!</h1>
   <p>Mã đơn của bạn: <b style="font-size:20px;color:var(--pinkD)">#${esc(orderCode(id))}</b><br>Tiệm sẽ liên hệ xác nhận sớm nhất.</p>
-  ${bank?`<div class="bank" style="text-align:left"><b>Chuyển khoản ${last.total?money(last.total):''}</b>${s.bankName?`<div>Ngân hàng: <b>${esc(s.bankName)}</b></div>`:''}${s.bankAcct?`<div>Số tài khoản: <b>${esc(s.bankAcct)}</b> <button class="btn sm" id="cp">Sao chép</button></div>`:''}${s.bankHolder?`<div>Chủ tài khoản: <b>${esc(s.bankHolder)}</b></div>`:''}<div>Nội dung: <b>${esc(orderCode(id))}</b></div>${imgUrl(s.qr)?`<img src="${esc(imgUrl(s.qr))}" alt="Mã QR chuyển khoản">`:''}</div>`:''}
+  ${bank?`<div class="bank" style="text-align:left"><b>Chuyển khoản ${last.total?money(last.total):''}</b>${s.bankName?`<div>Ngân hàng: <b>${esc(s.bankName)}</b></div>`:''}${s.bankAcct?`<div>Số tài khoản: <b>${esc(s.bankAcct)}</b> <button class="btn sm" id="cp">Sao chép</button></div>`:''}${s.bankHolder?`<div>Chủ tài khoản: <b>${esc(s.bankHolder)}</b></div>`:''}<div>Nội dung: <b>${esc(orderCode(id))}</b></div></div>`:''}
   <p class="row" style="justify-content:center;margin-top:18px"><a class="btn mint" href="#/don">📦 Xem trạng thái đơn</a><a class="btn" href="#/sp">Mua tiếp</a></p></div>`;
   const cp=$('#cp');if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(s.bankAcct).then(()=>toast('Đã sao chép số tài khoản'))};
 }

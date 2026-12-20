@@ -270,10 +270,10 @@ const okF=o=>!OF||(OF==='ck'?waitCk(o):o.status===OF);
 function payTag(o){const L=o.layout||{};if(L.pay!=='bank')return '';return L.paid?'<span class="pay ok">✓ Đã nhận tiền</span>':L.bill?'<span class="pay b">🧾 Có bill, chờ xác nhận</span>':'<span class="pay w">⏳ Chờ chuyển khoản</span>'}
 function vDon(){
   const cnt=s=>ORDERS.filter(o=>!s||(s==='ck'?waitCk(o):o.status===s)).length;
-  $('#m').innerHTML=`${sqlNote()}<div class="ph"><h1>Đơn hàng</h1><div class="row"><input class="inp" id="oq" placeholder="Tìm tên, số điện thoại, mã đơn" value="${esc(OQ)}" style="width:260px"><button class="btn sm" id="rf">↻</button><button class="btn pri" id="addO">＋ Tạo đơn</button></div></div>
+  $('#m').innerHTML=`${sqlNote()}<div class="ph"><h1>Đơn hàng</h1><div class="row"><input class="inp" id="oq" placeholder="Tìm tên, số điện thoại, mã đơn" value="${esc(OQ)}" style="width:260px"><button class="btn sm" id="rf">↻</button><button class="btn mint" id="shipX">🚚 Xuất đơn vận chuyển</button><button class="btn pri" id="addO">＋ Tạo đơn</button></div></div>
   <div class="chips">${[['','Tất cả'],...Object.entries(STATUS),['ck','🏦 Chờ xác nhận CK']].map(([k,v])=>`<button class="chip${OF===k?' on':''}" data-f="${k}">${v}<b>${cnt(k)}</b></button>`).join('')}</div><div id="ol"></div>`;
   $$('[data-f]').forEach(b=>b.onclick=()=>{OF=b.dataset.f;vDon()});
-  $('#oq').oninput=e=>{OQ=e.target.value;drawOrders()};$('#addO').onclick=()=>editOrder(null);$('#rf').onclick=async()=>{await loadOrders();badges();vDon()};
+  $('#oq').oninput=e=>{OQ=e.target.value;drawOrders()};$('#addO').onclick=()=>editOrder(null);$('#shipX').onclick=shipExport;$('#rf').onclick=async()=>{await loadOrders();badges();vDon()};
   drawOrders();
 }
 function drawOrders(){
@@ -285,6 +285,7 @@ function drawOrders(){
   $$('[data-zip]').forEach(b=>b.onclick=()=>zipOrder(b.dataset.zip,b));
   $$('[data-del]').forEach(b=>b.onclick=()=>delOrder(b.dataset.del,b));
   $$('[data-edo]').forEach(b=>b.onclick=()=>editOrder(b.dataset.edo));
+  $$('[data-cpship]').forEach(b=>b.onclick=()=>{const o=ORDERS.find(x=>x.id===b.dataset.cpship),r=shipRow(o);copyText(`${r.name}\n${r.phone}\n${r.zip?'('+r.zip+') ':''}${r.a1}${r.a2?' '+r.a2:''}\n${r.item}${r.msg?'\n'+r.msg:''}`,'Đã sao chép thông tin giao hàng')});
   $$('[data-paid]').forEach(b=>b.onclick=()=>setPaid(b.dataset.paid,b.dataset.v==='1',b));
   $$('[data-billf]').forEach(el=>el.onchange=()=>{const f=el.files[0];el.value='';if(f)staffBill(el.dataset.billf,f)});
   Object.keys(OPEN).forEach(id=>OPEN[id]&&loadThumbs(id));
@@ -298,7 +299,7 @@ function oCard(o){
    :`<div class="ln"><div class="small" style="white-space:pre-line">${esc(o.note)}</div><div class="thumbs" data-paths="${esc(JSON.stringify(o.files||[]))}"></div><p class="small muted">Đơn này làm bằng công cụ ghép ảnh, mở <a href="thiet-ke.html" target="_blank">công cụ ghép ảnh in</a> để xem bản dàn trang.</p></div>`}
    <div class="ln small">${L.ship?`🚚 ${esc(SHIP[L.ship]||L.ship)}${L.shipFee?' (+'+money(L.shipFee)+')':''}`:''}${L.addr&&L.ship!=='pickup'?`<br>📍 ${esc(L.addr)}`:''}${L.pay?`<br>💳 ${esc(PAY[L.pay]||L.pay)}`:''}${L.disc?` · giảm −${money(L.disc)}`:''}${L.note?`<br>📝 ${esc(L.note)}`:''}</div>
    ${L.pay==='bank'?billBox(o):''}
-   <div class="row" style="margin-top:10px">${n?`<button class="btn sm mint" data-zip="${esc(o.id)}">⬇️ Tải ${n} ảnh (.zip)</button>`:''}${digits(o.phone)?`<a class="btn sm" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 Gọi khách</a>`:''}<button class="btn sm" data-edo="${esc(o.id)}">✏️ Sửa đơn</button><span class="sp"></span><button class="btn sm del" data-del="${esc(o.id)}">Xoá đơn</button></div>
+   <div class="row" style="margin-top:10px">${n?`<button class="btn sm mint" data-zip="${esc(o.id)}">⬇️ Tải ${n} ảnh (.zip)</button>`:''}${digits(o.phone)?`<a class="btn sm" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 Gọi khách</a>`:''}${L.ship&&L.ship!=='pickup'?`<button class="btn sm" data-cpship="${esc(o.id)}">📋 Sao chép địa chỉ giao</button>`:''}<button class="btn sm" data-edo="${esc(o.id)}">✏️ Sửa đơn</button><span class="sp"></span><button class="btn sm del" data-del="${esc(o.id)}">Xoá đơn</button></div>
   </div></div>`;
 }
 // Chuyển khoản trước: xem bill, xác nhận đã nhận tiền
@@ -321,6 +322,46 @@ async function staffBill(id,f){if(f.size>25*1024*1024){toast('Ảnh lớn quá 2
   const{error}=await sb.storage.from('photos').upload(path,f,{contentType:f.type||'image/jpeg'});if(error){toast('Tải bill chưa được: '+error.message,4000);return}
   if(await patchLayout(id,{bill:path,billAt:new Date().toISOString()},'Đã lưu bill ✓')){OPEN[id]=true;drawOrders()}}
 function vDonChips(){const c=$('[data-f="ck"] b');if(c)c.textContent=ORDERS.filter(waitCk).length}
+// ----- Xuất thông tin để in đơn vận chuyển (택배) -----
+function copyText(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),()=>{const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove();toast(msg)})}
+function shipRow(o){const L=o.layout||{},lines=L.lines||[];
+  let a1=L.addr1||'',a2=L.addr2||'';if(!a1&&!a2)a1=L.addr||'';
+  const item=lines.length?lines.map(l=>`${l.name}${(l.opts||[]).length?' ('+l.opts.map(x=>x.v).join(', ')+')':''} x${l.qty}`).join(', '):'Ảnh in';
+  return {code:orderCode(o.id),name:o.customer_name||'',phone:krPhone(o.phone||''),zip:L.zip||'',a1,a2,item,qty:1,msg:L.note||'',ship:SHIP[L.ship]||'',island:L.ship==='island'}}
+const SHIP_COLS=[['code','주문번호 (Mã đơn)'],['name','받는분 (Tên người nhận)'],['phone','받는분 전화번호'],['zip','우편번호'],['a1','주소'],['a2','상세주소'],['item','품목명 (Món)'],['qty','수량 (Số kiện)'],['msg','배송메시지 (Ghi chú)']];
+function xlsxBlob(head,rows){const X=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+  const cell=(v,r,c,num)=>num&&v!==''&&!isNaN(v)?`<c r="${col(c)}${r}"><v>${v}</v></c>`:`<c r="${col(c)}${r}" t="inlineStr"${r===1?' s="1"':''}><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  const data=[head,...rows].map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>cell(v,ri+1,ci,ri>0&&head[ci].startsWith('수량'))).join('')}</row>`).join('');
+  const widths=[12,16,15,9,42,22,40,8,30].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
+  const f={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+   '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+   'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Giao hang" sheetId="1" r:id="rId1"/></sheets></workbook>',
+   'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+   'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Malgun Gothic"/></font><font><b/><sz val="11"/><name val="Malgun Gothic"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+   'xl/worksheets/sheet1.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths}</cols><sheetData>${data}</sheetData></worksheet>`};
+  const enc=new TextEncoder();const z=makeZip(Object.entries(f).map(([name,t])=>({name,data:enc.encode(t)})));
+  return new Blob([z],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+let SHX={st:'printing',sel:{}};
+function shipExport(){const d=$('#dlg');
+  const pool=()=>ORDERS.filter(o=>{const L=o.layout||{};return L.ship&&L.ship!=='pickup'&&o.status!=='cancelled'&&(SHX.st==='all'?o.status!=='delivered':o.status===SHX.st)});
+  const draw=()=>{const list=pool();list.forEach(o=>{if(!(o.id in SHX.sel))SHX.sel[o.id]=true});const chosen=list.filter(o=>SHX.sel[o.id]);
+    d.innerHTML=`<div class="dh"><h2>🚚 Xuất đơn vận chuyển</h2><button class="x" data-x aria-label="Đóng">✕</button></div><div class="db">
+    <p class="small muted">Chỉ gồm đơn gửi 택배 (không gồm đơn khách tự lấy). Chọn đơn rồi tải file Excel để nhập vào trang in đơn của hãng vận chuyển, hoặc sao chép để dán vào file của bạn.</p>
+    <div class="chips">${[['new','Mới'],['printing','Đang làm'],['done','Đang vận chuyển'],['all','Tất cả chưa giao']].map(([k,v])=>`<button class="chip${SHX.st===k?' on':''}" data-sx="${k}">${v}<b>${ORDERS.filter(o=>{const L=o.layout||{};return L.ship&&L.ship!=='pickup'&&o.status!=='cancelled'&&(k==='all'?o.status!=='delivered':o.status===k)}).length}</b></button>`).join('')}</div>
+    ${list.length?`<table style="margin-top:8px"><thead><tr><th><input type="checkbox" id="sxAll" ${chosen.length===list.length?'checked':''} aria-label="Chọn tất cả"></th><th>Mã</th><th>Người nhận</th><th>Địa chỉ</th><th>Món</th></tr></thead><tbody>
+    ${list.map(o=>{const r=shipRow(o),L=o.layout||{};return `<tr><td><input type="checkbox" data-sxo="${esc(o.id)}" ${SHX.sel[o.id]?'checked':''} aria-label="Chọn đơn"></td><td class="small">#${esc(r.code)}${L.pay==='bank'&&!L.paid?'<br><span class="pay w" style="margin:0">Chưa nhận tiền</span>':''}</td><td><b>${esc(r.name)}</b><div class="small muted">${esc(r.phone)}</div></td><td class="small">${r.zip?`<b>${esc(r.zip)}</b> `:''}${esc(r.a1)}${r.a2?`<br>${esc(r.a2)}`:''}${r.island?' <span class="pay w" style="margin:0">Đảo</span>':''}${!r.a1?'<span style="color:#d8505c">Thiếu địa chỉ</span>':''}</td><td class="small">${esc(r.item)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Không có đơn giao hàng nào ở mục này.</div>'}
+    </div><div class="df" style="flex-wrap:wrap"><span class="small muted sp">Đã chọn ${chosen.length} đơn</span>
+    <button class="btn" id="sxCopy" ${chosen.length?'':'disabled'}>📋 Sao chép bảng</button><button class="btn mint" id="sxXlsx" ${chosen.length?'':'disabled'}>⬇️ Tải file Excel</button>${SHX.st!=='done'?`<button class="btn pri" id="sxMove" ${chosen.length?'':'disabled'}>Chuyển sang “Đang vận chuyển”</button>`:''}</div>`;
+    $$('[data-x]',d).forEach(b=>b.onclick=()=>d.close());
+    $$('[data-sx]',d).forEach(b=>b.onclick=()=>{SHX.st=b.dataset.sx;draw()});
+    $$('[data-sxo]',d).forEach(c=>c.onchange=()=>{SHX.sel[c.dataset.sxo]=c.checked;draw()});
+    const all=$('#sxAll',d);if(all)all.onchange=()=>{list.forEach(o=>SHX.sel[o.id]=all.checked);draw()};
+    const rows=()=>chosen.map(o=>{const r=shipRow(o);return SHIP_COLS.map(([k])=>r[k])});
+    const c=$('#sxCopy',d);if(c)c.onclick=()=>copyText([SHIP_COLS.map(x=>x[1]),...rows()].map(r=>r.map(v=>String(v).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n'),`Đã sao chép ${chosen.length} đơn. Dán vào Excel là ra bảng.`);
+    const x=$('#sxXlsx',d);if(x)x.onclick=()=>{const t=new Date(),n=`don-van-chuyen-${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}.xlsx`;const a=document.createElement('a');a.href=URL.createObjectURL(xlsxBlob(SHIP_COLS.map(x=>x[1]),rows()));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Đã tải '+n)};
+    const m=$('#sxMove',d);if(m)m.onclick=async()=>{m.disabled=true;let ok=0;for(const o of chosen){const{error}=await sb.from('orders').update({status:'done'}).eq('id',o.id);if(!error){o.status='done';ok++}}toast(`Đã chuyển ${ok} đơn sang “Đang vận chuyển”`);await loadStockR();badges();vDon();draw()};
+  };draw();d.showModal()}
 // Tạo đơn tại tiệm hoặc sửa đơn
 function editOrder(id){
   const src=id?ORDERS.find(x=>x.id===id):null,old=src&&!(src.layout&&src.layout.lines);

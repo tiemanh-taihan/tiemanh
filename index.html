@@ -556,7 +556,7 @@ async function placeOrder(){
   const note=[CO.note,CO.ship!=='pickup'?'Địa chỉ: '+CO.addr:'',SHIP[CO.ship],PAY[CO.pay]+(disc?` (giảm ${bankPct()}%: −${money(disc)})`:'')].filter(Boolean).join('\n');
   try{
     const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:CO.name,phone:CO.phone,note:note.slice(0,2000),total:sub+fee-disc,
-      layout:{v:2,lines,ship:CO.ship,addr:CO.addr,zip:CO.zip||'',pay:CO.pay,shipFee:fee,sub,disc,note:CO.note},files:lines.flatMap(l=>l.files)});
+      layout:{v:2,lines,ship:CO.ship,addr:CO.addr,addr1:CO.ship!=='pickup'?CO.addr1:'',addr2:CO.ship!=='pickup'?CO.addr2:'',zip:CO.zip||'',pay:CO.pay,shipFee:fee,sub,disc,note:CO.note},files:lines.flatMap(l=>l.files)});
     if(error)throw error;
     sessionStorage.setItem('cuahangLast',JSON.stringify({id,total:sub+fee-disc,pay:CO.pay,phone:CO.phone}));
     CART=[];saveCart();CO.note='';location.hash='#/xong/'+id;

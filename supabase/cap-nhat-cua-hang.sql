@@ -101,13 +101,15 @@ create or replace function public.kr_phone(p text) returns text language sql imm
   select case when d ~ '^82[0-9]{9,10}$' then '0'||substr(d,3) else d end
   from (select regexp_replace(coalesce(p,''), '\D', '', 'g') as d) x
 $$;
+drop function if exists public.track_orders(text);
 create or replace function public.track_orders(p_phone text)
-returns table (id uuid, created_at timestamptz, status text, total numeric, lines jsonb, ship text, pay text)
+returns table (id uuid, created_at timestamptz, status text, total numeric, lines jsonb, ship text, pay text, paid boolean, has_bill boolean)
 language sql stable security definer set search_path = public as $$
   select o.id, o.created_at, o.status, o.total,
          coalesce((select jsonb_agg(jsonb_build_object('name', l->>'name', 'qty', l->'qty', 'opts', l->'opts'))
                    from jsonb_array_elements(case when jsonb_typeof(o.layout->'lines')='array' then o.layout->'lines' else '[]'::jsonb end) l), '[]'::jsonb),
-         coalesce(o.layout->>'ship',''), coalesce(o.layout->>'pay','')
+         coalesce(o.layout->>'ship',''), coalesce(o.layout->>'pay',''),
+         coalesce((o.layout->>'paid')::boolean, false), coalesce(o.layout->>'bill','') <> ''
   from public.orders o
   where length(public.kr_phone(p_phone)) >= 8
     and public.kr_phone(o.phone) = public.kr_phone(p_phone)
@@ -179,3 +181,34 @@ create policy "customer uploads review photos" on storage.objects for insert to 
 drop policy if exists "staff manages media" on storage.objects;
 create policy "staff manages media" on storage.objects for all to authenticated
   using (bucket_id = 'media' and public.is_staff()) with check (bucket_id = 'media' and public.is_staff());
+
+-- 6. Chuyển khoản trước: khách gửi ảnh bill, nhân viên xác nhận đã nhận tiền
+-- Đơn khách tự đặt không được tự ghi "đã thanh toán"
+create or replace function public.orders_clean_pay_trg() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.source = 'customer' and jsonb_typeof(new.layout) = 'object' then
+    new.layout := new.layout - 'paid' - 'paidAt' - 'paidBy' - 'bill' - 'billAt';
+  end if;
+  return new;
+end $$;
+drop trigger if exists orders_clean_pay on public.orders;
+create trigger orders_clean_pay before insert on public.orders
+  for each row execute function public.orders_clean_pay_trg();
+
+-- Khách gắn ảnh bill vào đơn của mình (cần đúng mã đơn và số điện thoại)
+create or replace function public.attach_bill(p_id uuid, p_phone text, p_path text)
+returns text language plpgsql security definer set search_path = public as $$
+declare o public.orders;
+begin
+  if p_path is null or p_path !~ '^orders/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$' or p_path like '%..%' then return 'bad_path'; end if;
+  select * into o from public.orders where id = p_id;
+  if not found or length(public.kr_phone(p_phone)) < 8 or public.kr_phone(o.phone) <> public.kr_phone(p_phone) then return 'not_found'; end if;
+  if coalesce((o.layout->>'paid')::boolean, false) then return 'already_paid'; end if;
+  update public.orders
+     set layout = coalesce(case when jsonb_typeof(layout)='object' then layout end, '{}'::jsonb)
+                  || jsonb_build_object('bill', p_path, 'billAt', now())
+   where id = p_id;
+  return 'ok';
+end $$;
+grant execute on function public.attach_bill(uuid, text, text) to anon, authenticated;

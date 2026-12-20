@@ -204,6 +204,12 @@ footer a{color:var(--mut)}
 .zoom img{max-height:90vh;border-radius:12px}
 .bank{background:var(--mintS);border-radius:16px;padding:14px;margin-top:10px}
 .bank img{max-width:220px;margin:8px auto 0;border-radius:12px}
+.bsteps{margin:12px 0 0;padding-left:20px;text-align:left}.bsteps li{margin:6px 0}
+.billup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.billup img{width:74px;height:74px;object-fit:cover;border-radius:12px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.billok{color:var(--mintD);font-weight:700}.billerr{color:#d8505c;font-weight:600}
+.chat{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chat a{flex:1;min-width:100px;white-space:nowrap;text-align:center;padding:10px 12px;border-radius:999px;font-weight:700;text-decoration:none;color:#fff;font-size:14px}
+.chat.sm a{padding:7px 10px;font-size:13px;min-width:0}.chat .zalo{background:#0a7cff}.chat .msg{background:linear-gradient(135deg,#a033ff,#ff5c87)}.chat .kakao{background:#fee500;color:#3a1d1d}.chat .call{background:var(--mintD)}
+.paytag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}.paytag.w{background:#fff3dc;color:#a8701d}.paytag.b{background:#ffe3ea;color:#c2456a}.paytag.ok{background:var(--mintS);color:var(--mintD)}
 .hero{display:flex;gap:16px;align-items:center;margin-top:22px}
 .hero img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:var(--sh)}
 .hero p{margin:4px 0 0;white-space:pre-line;color:var(--mut);font-size:15px}
@@ -263,6 +269,30 @@ function shopChrome(){
   if(safeUrl(s.kakao))f.push(`<a class="kakao" href="${esc(safeUrl(s.kakao))}" target="_blank" rel="noopener" aria-label="Nhắn KakaoTalk">Kakao</a>`);
   if(telUrl(s.phone))f.push(`<a class="call" href="${esc(telUrl(s.phone))}" aria-label="Gọi điện">📞</a>`);
   $('#fab').innerHTML=f.join('');
+}
+
+// Nút nhắn tiệm (tư vấn) dùng ở trang đặt xong và tra cứu đơn
+function chatLinks(sm){const s=STORE.shop,a=[];
+  if(zaloUrl(s.zalo))a.push(`<a class="zalo" href="${esc(zaloUrl(s.zalo))}" target="_blank" rel="noopener">Nhắn Zalo</a>`);
+  if(safeUrl(s.msg))a.push(`<a class="msg" href="${esc(safeUrl(s.msg))}" target="_blank" rel="noopener">💬 Messenger</a>`);
+  if(safeUrl(s.kakao))a.push(`<a class="kakao" href="${esc(safeUrl(s.kakao))}" target="_blank" rel="noopener">KakaoTalk</a>`);
+  if(telUrl(s.phone))a.push(`<a class="call" href="${esc(telUrl(s.phone))}">📞 Gọi tiệm</a>`);
+  return a.length?`<div class="chat${sm?' sm':''}">${a.join('')}</div>`:''}
+// Khách gửi ảnh bill chuyển khoản cho một đơn
+function billUploader(box,id,phone,done){
+  box.innerHTML=`<label class="btn pri" style="cursor:pointer">🧾 Tải ảnh bill chuyển khoản<input type="file" accept="image/*" hidden></label><span class="small muted" data-bm></span>`;
+  const inp=$('input',box),m=$('[data-bm]',box);
+  inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;
+    if(f.size>25*1024*1024){toast('Ảnh lớn quá 25 MB');return}
+    const lab=$('label',box);lab.style.pointerEvents='none';lab.style.opacity=.6;m.className='small muted';m.textContent='Đang gửi bill…';
+    try{if(!sb)throw new Error('offline');
+      const ext=(f.name.match(/\.(jpe?g|png|webp|gif|bmp)$/i)||[,'jpg'])[1].toLowerCase(),path=`orders/${SESSION}/bill-${uid()}.${ext}`;
+      const up=await sb.storage.from('photos').upload(path,f,{contentType:f.type||'image/jpeg'});if(up.error)throw up.error;
+      const{data,error}=await sb.rpc('attach_bill',{p_id:id,p_phone:krPhone(phone),p_path:path});if(error)throw error;
+      if(data==='already_paid'){box.innerHTML='<span class="billok">✓ Tiệm đã xác nhận nhận tiền cho đơn này rồi.</span>';return}
+      if(data!=='ok')throw new Error(data);
+      box.innerHTML=`<img src="${esc(URL.createObjectURL(f))}" alt="Bill đã gửi"><span class="billok">✓ Đã gửi bill. Bạn nhắn tiệm để nhân viên xác nhận nhé.</span>`;done&&done();
+    }catch(e){lab.style.pointerEvents='';lab.style.opacity='';m.className='billerr';m.textContent='Chưa gửi được bill trên web. Bạn gửi ảnh bill qua tin nhắn cho tiệm nhé.'}};
 }
 
 // ---------- điều hướng ----------
@@ -473,6 +503,7 @@ function viewCart(){
     <label class="f">Thanh toán</label><div class="radio">
       ${hasBank?`<label><input type="radio" name="pay" value="bank" ${CO.pay==='bank'?'checked':''}><span>🏦 Chuyển khoản trước</span>${bankPct()?`<b style="color:var(--pinkD)">Giảm ${bankPct()}%</b>`:''}</label>`:''}
       <label><input type="radio" name="pay" value="cod" ${CO.pay==='cod'?'checked':''}><span>💵 Trả tiền khi nhận hàng</span></label></div>
+    <p class="small" id="bankNote" style="background:var(--mintS);border-radius:12px;padding:8px 12px;margin:8px 0 0" ${CO.pay==='bank'&&hasBank?'':'hidden'}>🧾 Đặt xong, bạn chuyển khoản rồi <b>gửi ảnh bill</b> và <b>nhắn tiệm</b> để nhân viên xác nhận. Tiệm xác nhận nhận tiền xong mới làm đơn.</p>
     <label class="f" for="kno">Ghi chú</label><textarea class="inp" id="kno" maxlength="500" placeholder="Cần gấp ngày nào, muốn tiệm gọi giờ nào…">${esc(CO.note)}</textarea>
     <div id="sum" style="margin-top:14px"></div>
     <button class="btn pri" id="bOrder" style="width:100%;margin-top:12px">Đặt hàng</button>
@@ -503,7 +534,7 @@ function viewCart(){
       $$('input[name=ship]').forEach(r=>r.checked=r.value===CO.ship);keep();draw();islNote();$('#ka2').focus()}}).embed($('#kpostIn'))}
     catch(e){toast('Không mở được ô tìm địa chỉ, bạn gõ địa chỉ vào ô bên dưới nhé')}b.disabled=false};
   $$('input[name=ship]').forEach(r=>r.onchange=()=>{CO.ship=r.value;keep();draw()});
-  $$('input[name=pay]').forEach(r=>r.onchange=()=>{CO.pay=r.value;keep();draw()});
+  $$('input[name=pay]').forEach(r=>r.onchange=()=>{CO.pay=r.value;keep();draw();$('#bankNote').hidden=CO.pay!=='bank'});
   $('#bOrder').onclick=placeOrder;draw();
 }
 // Ô tìm địa chỉ Hàn của Kakao (miễn phí, không cần khoá)
@@ -523,7 +554,7 @@ async function placeOrder(){
     const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:CO.name,phone:CO.phone,note:note.slice(0,2000),total:sub+fee-disc,
       layout:{v:2,lines,ship:CO.ship,addr:CO.addr,zip:CO.zip||'',pay:CO.pay,shipFee:fee,sub,disc,note:CO.note},files:lines.flatMap(l=>l.files)});
     if(error)throw error;
-    sessionStorage.setItem('cuahangLast',JSON.stringify({id,total:sub+fee-disc,pay:CO.pay}));
+    sessionStorage.setItem('cuahangLast',JSON.stringify({id,total:sub+fee-disc,pay:CO.pay,phone:CO.phone}));
     CART=[];saveCart();CO.note='';location.hash='#/xong/'+id;
   }catch(e){toast('Gửi đơn chưa được: '+(e.message||e));b.disabled=false;b.textContent='Đặt hàng'}
 }
@@ -532,9 +563,14 @@ function viewDone(id){
   const s=STORE.shop,bank=last.id===id&&last.pay==='bank';
   $('#app').innerHTML=`<div class="empty" style="max-width:520px;margin:0 auto"><div class="big">🎉</div><h1 style="font-size:24px">Đặt hàng thành công!</h1>
   <p>Mã đơn của bạn: <b style="font-size:20px;color:var(--pinkD)">#${esc(orderCode(id))}</b><br>Tiệm sẽ liên hệ xác nhận sớm nhất.</p>
-  ${bank?`<div class="bank" style="text-align:left"><b>Chuyển khoản ${last.total?money(last.total):''}</b>${s.bankName?`<div>Ngân hàng: <b>${esc(s.bankName)}</b></div>`:''}${s.bankAcct?`<div>Số tài khoản: <b>${esc(s.bankAcct)}</b> <button class="btn sm" id="cp">Sao chép</button></div>`:''}${s.bankHolder?`<div>Chủ tài khoản: <b>${esc(s.bankHolder)}</b></div>`:''}<div>Nội dung: <b>${esc(orderCode(id))}</b></div></div>`:''}
+  ${bank?`<div class="bank" style="text-align:left"><b>Chuyển khoản ${last.total?money(last.total):''}</b>${s.bankName?`<div>Ngân hàng: <b>${esc(s.bankName)}</b></div>`:''}${s.bankAcct?`<div>Số tài khoản: <b>${esc(s.bankAcct)}</b> <button class="btn sm" id="cp">Sao chép</button></div>`:''}${s.bankHolder?`<div>Chủ tài khoản: <b>${esc(s.bankHolder)}</b></div>`:''}<div>Nội dung: <b>${esc(orderCode(id))}</b></div>
+    <ol class="bsteps"><li>Chuyển khoản đúng <b>${last.total?money(last.total):'số tiền'}</b>, nội dung ghi mã đơn <b>${esc(orderCode(id))}</b>.</li>
+    <li>Tải ảnh bill (ảnh chụp màn hình chuyển khoản) lên đây:<div class="billup" id="billUp"></div></li>
+    <li><b>Nhắn tiệm</b> kèm mã đơn <b>#${esc(orderCode(id))}</b> để nhân viên xác nhận đã nhận tiền.${chatLinks()}</li></ol>
+    <p class="small muted" style="margin:10px 0 0">Nhân viên xác nhận xong tiệm mới bắt đầu làm đơn. Bạn xem trạng thái ở mục Tra cứu đơn.</p></div>`:''}
   <p class="row" style="justify-content:center;margin-top:18px"><a class="btn mint" href="#/don">📦 Xem trạng thái đơn</a><a class="btn" href="#/sp">Mua tiếp</a></p></div>`;
   const cp=$('#cp');if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(s.bankAcct).then(()=>toast('Đã sao chép số tài khoản'))};
+  const bu=$('#billUp');if(bu)billUploader(bu,id,last.phone||CO.phone);
 }
 
 // ---------- tra cứu đơn ----------
@@ -549,10 +585,12 @@ function viewTrack(){
       const order=['new','printing','done','delivered'];
       box.innerHTML=data.map(o=>{const k=order.indexOf(o.status);return `<div class="trk"><div class="row" style="justify-content:space-between"><b>Đơn #${esc(orderCode(o.id))}</b><span class="st ${esc(o.status)}">${esc(STATUS[o.status]||o.status)}</span></div>
         <div class="small muted">${fmtDate(o.created_at)}${o.ship?' · '+esc(SHIP[o.ship]||''):''}${o.pay?' · '+esc(PAY[o.pay]||''):''}</div>
+        ${o.pay==='bank'&&'paid' in o&&o.status!=='cancelled'?`<div style="margin-top:6px">${o.paid?'<span class="paytag ok">✓ Tiệm đã nhận tiền</span>':o.has_bill?'<span class="paytag b">🧾 Đã gửi bill, chờ nhân viên xác nhận</span>':'<span class="paytag w">⏳ Chưa gửi bill chuyển khoản</span>'}</div>${!o.paid?`${o.has_bill?'':`<div class="billup" data-bill="${esc(o.id)}"></div>`}<p class="small" style="margin:6px 0 0">Nhắn tiệm kèm mã đơn để nhân viên xác nhận chuyển khoản.</p>${chatLinks(1)}`:''}`:''}
         ${o.status!=='cancelled'?`<div class="steps">${['Đã nhận đơn','Đang làm','Làm xong',o.ship==='pickup'?'Đã lấy hàng':'Đã giao'].map((t,i)=>`<div class="${i<=k?'on':''}">${t}</div>`).join('')}</div>`:''}
         <div class="small">${(o.lines||[]).map(l=>`• ${esc(l.name)} × ${esc(l.qty)}${(l.opts||[]).length?` <span class="muted">(${l.opts.map(x=>esc(x.v)).join(', ')})</span>`:''}`).join('<br>')}</div>
         <div style="text-align:right;font-weight:700;margin-top:6px">${money(o.total)}</div>
         ${['done','delivered'].includes(o.status)?`<div style="text-align:right"><a class="btn sm mint" href="#/danh-gia">⭐ Đánh giá</a></div>`:''}</div>`}).join('');
+      $$('[data-bill]',box).forEach(el=>billUploader(el,el.dataset.bill,ph));
     }catch(err){box.innerHTML='<div class="empty">Chưa tra cứu được lúc này. Bạn nhắn tiệm để hỏi đơn nhé.</div>'}
   };
   if(isKrPhone(CO.phone))$('#tf').requestSubmit();

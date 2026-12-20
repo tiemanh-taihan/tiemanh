@@ -66,7 +66,9 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .st{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--pinkS);color:var(--pinkD)}
 .st.printing{background:#fff3dc;color:#a8701d}.st.done{background:var(--mintS);color:var(--mintD)}.st.delivered{background:#e7effb;color:#4a6fa8}.st.cancelled{background:#f1edf0;color:#988a96}
-.st.vip{background:#fff3dc;color:#a8701d}.st.loyal{background:var(--mintS);color:var(--mintD)}
+.st.vip{background:#fff3dc;color:#a8701d}
+.pay{display:inline-block;line-height:1.5;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;margin-left:4px;vertical-align:1px}.pay.w{background:#fff3dc;color:#a8701d}.pay.b{background:#ffe3ea;color:#c2456a}.pay.ok{background:var(--mintS);color:var(--mintD)}
+.bill{background:#fff8ee;border:1.5px dashed #f0c98a;border-radius:14px;padding:10px 12px;margin-top:8px}.bill.ok{background:var(--mintS);border-color:transparent}.st.loyal{background:var(--mintS);color:var(--mintD)}
 /* đơn hàng */
 .od{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin-bottom:10px;overflow:hidden}
 .od>.h{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 16px;cursor:pointer;align-items:center}
@@ -261,36 +263,62 @@ function short(v){return v>=1e6?(v/1e6).toLocaleString('vi-VN',{maximumFractionD
 
 // ---------- đơn hàng ----------
 let OF='new',OQ='',OPEN={};
+const waitCk=o=>(o.layout||{}).pay==='bank'&&!(o.layout||{}).paid&&o.status!=='cancelled';
+const okF=o=>!OF||(OF==='ck'?waitCk(o):o.status===OF);
+function payTag(o){const L=o.layout||{};if(L.pay!=='bank')return '';return L.paid?'<span class="pay ok">✓ Đã nhận tiền</span>':L.bill?'<span class="pay b">🧾 Có bill, chờ xác nhận</span>':'<span class="pay w">⏳ Chờ chuyển khoản</span>'}
 function vDon(){
-  const cnt=s=>ORDERS.filter(o=>!s||o.status===s).length;
+  const cnt=s=>ORDERS.filter(o=>!s||(s==='ck'?waitCk(o):o.status===s)).length;
   $('#m').innerHTML=`<div class="ph"><h1>Đơn hàng</h1><div class="row"><input class="inp" id="oq" placeholder="Tìm tên, số điện thoại, mã đơn" value="${esc(OQ)}" style="width:260px"><button class="btn sm" id="rf">↻</button><button class="btn pri" id="addO">＋ Tạo đơn</button></div></div>
-  <div class="chips">${[['','Tất cả'],...Object.entries(STATUS)].map(([k,v])=>`<button class="chip${OF===k?' on':''}" data-f="${k}">${v}<b>${cnt(k)}</b></button>`).join('')}</div><div id="ol"></div>`;
+  <div class="chips">${[['','Tất cả'],...Object.entries(STATUS),['ck','🏦 Chờ xác nhận CK']].map(([k,v])=>`<button class="chip${OF===k?' on':''}" data-f="${k}">${v}<b>${cnt(k)}</b></button>`).join('')}</div><div id="ol"></div>`;
   $$('[data-f]').forEach(b=>b.onclick=()=>{OF=b.dataset.f;vDon()});
   $('#oq').oninput=e=>{OQ=e.target.value;drawOrders()};$('#addO').onclick=()=>editOrder(null);$('#rf').onclick=async()=>{await loadOrders();badges();vDon()};
   drawOrders();
 }
 function drawOrders(){
   const q=OQ.trim().toLowerCase(),qd=digits(q);
-  const list=ORDERS.filter(o=>(!OF||o.status===OF)&&(!q||(o.customer_name||'').toLowerCase().includes(q)||(qd.length>=3&&(digits(o.phone).includes(qd)||krDigits(o.phone).includes(krDigits(q))))||orderCode(o.id).toLowerCase().includes(q)));
+  const list=ORDERS.filter(o=>okF(o)&&(!q||(o.customer_name||'').toLowerCase().includes(q)||(qd.length>=3&&(digits(o.phone).includes(qd)||krDigits(o.phone).includes(krDigits(q))))||orderCode(o.id).toLowerCase().includes(q)));
   $('#ol').innerHTML=list.length?list.slice(0,200).map(oCard).join(''):'<div class="empty">Không có đơn nào.</div>';
   $$('.od>.h').forEach(h=>h.onclick=e=>{if(e.target.closest('select,a,button'))return;const id=h.parentNode.dataset.id;OPEN[id]=!OPEN[id];const b=h.nextElementSibling;b.hidden=!OPEN[id];if(OPEN[id])loadThumbs(id)});
   $$('.stsel').forEach(s=>s.onchange=()=>setStatus(s.dataset.id,s.value,s));
   $$('[data-zip]').forEach(b=>b.onclick=()=>zipOrder(b.dataset.zip,b));
   $$('[data-del]').forEach(b=>b.onclick=()=>delOrder(b.dataset.del,b));
   $$('[data-edo]').forEach(b=>b.onclick=()=>editOrder(b.dataset.edo));
+  $$('[data-paid]').forEach(b=>b.onclick=()=>setPaid(b.dataset.paid,b.dataset.v==='1',b));
+  $$('[data-billf]').forEach(el=>el.onchange=()=>{const f=el.files[0];el.value='';if(f)staffBill(el.dataset.billf,f)});
   Object.keys(OPEN).forEach(id=>OPEN[id]&&loadThumbs(id));
 }
 function oCard(o){
   const L=o.layout||{},lines=L.lines||[],n=(o.files||[]).length;
-  return `<div class="od${o.status==='new'?' new':''}" data-id="${esc(o.id)}"><div class="h"><div><span class="who">${esc(o.customer_name||'(không tên)')}</span> <span class="muted">· ${esc(o.phone)}</span><div class="meta">#${orderCode(o.id)} · ${fmtDate(o.created_at)} · ${lines.length?lines.map(l=>esc(l.name)+' ×'+l.qty).join(', '):(o.source==='shop'?'Đơn tạo tại tiệm':'Đơn từ công cụ ghép ảnh')}${n?` · 📷 ${n}`:''}</div></div>
+  return `<div class="od${o.status==='new'?' new':''}" data-id="${esc(o.id)}"><div class="h"><div><span class="who">${esc(o.customer_name||'(không tên)')}</span> <span class="muted">· ${esc(o.phone)}</span>${payTag(o)}<div class="meta">#${orderCode(o.id)} · ${fmtDate(o.created_at)} · ${lines.length?lines.map(l=>esc(l.name)+' ×'+l.qty).join(', '):(o.source==='shop'?'Đơn tạo tại tiệm':'Đơn từ công cụ ghép ảnh')}${n?` · 📷 ${n}`:''}</div></div>
   <div class="row" style="justify-content:flex-end"><span class="tot">${money(o.total)}</span><select class="stsel" data-id="${esc(o.id)}" aria-label="Trạng thái">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${o.status===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
   <div class="b" ${OPEN[o.id]?'':'hidden'}>
    ${lines.length?lines.map((l,i)=>`<div class="ln"><div class="row"><b class="sp">${i+1}. ${esc(l.name)}</b><span>${money(l.unit)} × ${l.qty} = <b>${money(l.sum)}</b></span></div>${(l.opts||[]).length?`<div class="small muted">${l.opts.map(x=>esc(x.n+': '+x.v)).join(' · ')}</div>`:''}${(l.texts||[]).length?`<div class="small" style="background:var(--mintS);border-radius:10px;padding:6px 10px;margin-top:4px">✏️ ${l.texts.map(t=>`<b>${esc(t.n)}:</b> ${esc(t.v)}`).join('<br>')}</div>`:''}${l.note?`<div class="small">📝 ${esc(l.note)}</div>`:''}<div class="thumbs" data-paths="${esc(JSON.stringify(l.files||[]))}" data-names="${esc(JSON.stringify(l.fileNames||[]))}">${(l.files||[]).length?'<span class="small muted">Đang tải ảnh…</span>':''}</div></div>`).join('')
    :`<div class="ln"><div class="small" style="white-space:pre-line">${esc(o.note)}</div><div class="thumbs" data-paths="${esc(JSON.stringify(o.files||[]))}"></div><p class="small muted">Đơn này làm bằng công cụ ghép ảnh, mở <a href="thiet-ke.html" target="_blank">công cụ ghép ảnh in</a> để xem bản dàn trang.</p></div>`}
    <div class="ln small">${L.ship?`🚚 ${esc(SHIP[L.ship]||L.ship)}${L.shipFee?' (+'+money(L.shipFee)+')':''}`:''}${L.addr&&L.ship!=='pickup'?`<br>📍 ${esc(L.addr)}`:''}${L.pay?`<br>💳 ${esc(PAY[L.pay]||L.pay)}`:''}${L.disc?` · giảm −${money(L.disc)}`:''}${L.note?`<br>📝 ${esc(L.note)}`:''}</div>
+   ${L.pay==='bank'?billBox(o):''}
    <div class="row" style="margin-top:10px">${n?`<button class="btn sm mint" data-zip="${esc(o.id)}">⬇️ Tải ${n} ảnh (.zip)</button>`:''}${digits(o.phone)?`<a class="btn sm" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 Gọi khách</a>`:''}<button class="btn sm" data-edo="${esc(o.id)}">✏️ Sửa đơn</button><span class="sp"></span><button class="btn sm del" data-del="${esc(o.id)}">Xoá đơn</button></div>
   </div></div>`;
 }
+// Chuyển khoản trước: xem bill, xác nhận đã nhận tiền
+function billBox(o){const L=o.layout||{};
+  return `<div class="bill${L.paid?' ok':''}"><div class="row" style="justify-content:space-between"><b>🏦 Chuyển khoản trước · ${money(o.total)}</b>${payTag(o)}</div>
+  ${L.bill?`<div class="small muted" style="margin-top:4px">Bill khách gửi${L.billAt?' lúc '+fmtDate(L.billAt):''}:</div><div class="thumbs" data-paths="${esc(JSON.stringify([L.bill]))}" data-names="${esc(JSON.stringify(['Bill']))}"><span class="small muted">Đang tải bill…</span></div>`:`<div class="small" style="margin-top:4px">Khách chưa gửi bill trên web. Nếu khách gửi bill qua tin nhắn, bạn có thể tải lên ở đây để lưu lại.</div>`}
+  ${L.paid?`<div class="small" style="margin-top:6px">✓ Xác nhận${L.paidBy?' bởi '+esc(L.paidBy):''}${L.paidAt?' lúc '+fmtDate(L.paidAt):''}</div>`:''}
+  <div class="row" style="margin-top:8px">${L.paid?`<button class="btn sm" data-paid="${esc(o.id)}" data-v="0">Bỏ xác nhận</button>`:`<button class="btn sm pri" data-paid="${esc(o.id)}" data-v="1">✓ Xác nhận đã nhận tiền</button>`}<label class="btn sm">📎 ${L.bill?'Thay bill':'Tải bill lên'}<input type="file" accept="image/*" hidden data-billf="${esc(o.id)}"></label></div></div>`}
+async function patchLayout(id,extra,msg){const o=ORDERS.find(x=>x.id===id);
+  const{data:cur,error:e1}=await sb.from('orders').select('layout').eq('id',id).maybeSingle();if(e1){toast('Không lưu được: '+e1.message,4000);return false}
+  const lay={...((cur&&cur.layout)||o.layout||{}),...extra};Object.keys(lay).forEach(k=>lay[k]===undefined&&delete lay[k]);
+  const{error}=await sb.from('orders').update({layout:lay}).eq('id',id);if(error){toast('Không lưu được: '+error.message,4000);return false}
+  o.layout=lay;toast(msg);return true}
+async function setPaid(id,v,b){b.disabled=true;
+  const who=(user&&user.email)||'';
+  const ok=await patchLayout(id,v?{paid:true,paidAt:new Date().toISOString(),paidBy:who.split('@')[0]}:{paid:undefined,paidAt:undefined,paidBy:undefined},v?'Đã xác nhận nhận tiền ✓':'Đã bỏ xác nhận');
+  b.disabled=false;if(ok){OPEN[id]=true;drawOrders();vDonChips()}}
+async function staffBill(id,f){if(f.size>25*1024*1024){toast('Ảnh lớn quá 25 MB');return}
+  const ext=(f.name.match(/\.(jpe?g|png|webp|gif|bmp)$/i)||[,'jpg'])[1].toLowerCase(),path=`orders/tiem/bill-${uid()}.${ext}`;toast('Đang tải bill…');
+  const{error}=await sb.storage.from('photos').upload(path,f,{contentType:f.type||'image/jpeg'});if(error){toast('Tải bill chưa được: '+error.message,4000);return}
+  if(await patchLayout(id,{bill:path,billAt:new Date().toISOString()},'Đã lưu bill ✓')){OPEN[id]=true;drawOrders()}}
+function vDonChips(){const c=$('[data-f="ck"] b');if(c)c.textContent=ORDERS.filter(waitCk).length}
 // Tạo đơn tại tiệm hoặc sửa đơn
 function editOrder(id){
   const src=id?ORDERS.find(x=>x.id===id):null,old=src&&!(src.layout&&src.layout.lines);
@@ -350,7 +378,7 @@ async function setStatus(id,st,sel){const o=ORDERS.find(x=>x.id===id);const old=
   o.status=st;toast('Đã chuyển sang “'+STATUS[st]+'”');await loadStockR();badges();setTimeout(()=>{if(TAB==='don')vDon()},700)}
 async function delOrder(id,b){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Bấm lần nữa để xoá hẳn';setTimeout(()=>{b.dataset.sure='';b.textContent='Xoá đơn'},4000);return}
   const o=ORDERS.find(x=>x.id===id);b.disabled=true;
-  if((o.files||[]).length)await sb.storage.from('photos').remove(o.files);
+  const rmf=[...(o.files||[]),...((o.layout||{}).bill?[o.layout.bill]:[])];if(rmf.length)await sb.storage.from('photos').remove(rmf);
   const{error}=await sb.from('orders').delete().eq('id',id);if(error){toast('Không xoá được: '+error.message);b.disabled=false;return}
   ORDERS=ORDERS.filter(x=>x.id!==id);toast('Đã xoá đơn');badges();vDon()}
 // Nén ảnh khách gửi thành một file .zip (không nén lại ảnh, giữ nguyên chất lượng)

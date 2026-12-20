@@ -278,6 +278,10 @@ function chatLinks(sm){const s=STORE.shop,a=[];
   if(safeUrl(s.kakao))a.push(`<a class="kakao" href="${esc(safeUrl(s.kakao))}" target="_blank" rel="noopener">KakaoTalk</a>`);
   if(telUrl(s.phone))a.push(`<a class="call" href="${esc(telUrl(s.phone))}">📞 Gọi tiệm</a>`);
   return a.length?`<div class="chat${sm?' sm':''}">${a.join('')}</div>`:''}
+// Thông tin tài khoản của tiệm
+function bankInfo(amount,code){const s=STORE.shop;if(!s.bankAcct)return '';
+  return `<div class="bank" style="text-align:left"><b>🏦 Chuyển khoản${amount?' '+money(amount):''}</b>${s.bankName?`<div>Ngân hàng: <b>${esc(s.bankName)}</b></div>`:''}<div>Số tài khoản: <b>${esc(s.bankAcct)}</b> <button type="button" class="btn sm" data-cpacct>Sao chép</button></div>${s.bankHolder?`<div>Chủ tài khoản: <b>${esc(s.bankHolder)}</b></div>`:''}${code?`<div>Nội dung: <b>${esc(code)}</b></div>`:''}</div>`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cpacct]')){const a=STORE.shop.bankAcct;(navigator.clipboard?navigator.clipboard.writeText(a):Promise.reject()).then(()=>toast('Đã sao chép số tài khoản'),()=>toast(a))}});
 // Khách gửi ảnh bill chuyển khoản cho một đơn
 function billUploader(box,id,phone,done){
   box.innerHTML=`<label class="btn pri" style="cursor:pointer">🧾 Tải ảnh bill chuyển khoản<input type="file" accept="image/*" hidden></label><span class="small muted" data-bm></span>`;
@@ -503,7 +507,7 @@ function viewCart(){
     <label class="f">Thanh toán</label><div class="radio">
       ${hasBank?`<label><input type="radio" name="pay" value="bank" ${CO.pay==='bank'?'checked':''}><span>🏦 Chuyển khoản trước</span>${bankPct()?`<b style="color:var(--pinkD)">Giảm ${bankPct()}%</b>`:''}</label>`:''}
       <label><input type="radio" name="pay" value="cod" ${CO.pay==='cod'?'checked':''}><span>💵 Trả tiền khi nhận hàng</span></label></div>
-    <p class="small" id="bankNote" style="background:var(--mintS);border-radius:12px;padding:8px 12px;margin:8px 0 0" ${CO.pay==='bank'&&hasBank?'':'hidden'}>🧾 Đặt xong, bạn chuyển khoản rồi <b>gửi ảnh bill</b> và <b>nhắn tiệm</b> để nhân viên xác nhận. Tiệm xác nhận nhận tiền xong mới làm đơn.</p>
+    <p class="small" id="bankNote" style="background:var(--mintS);border-radius:12px;padding:8px 12px;margin:8px 0 0" ${CO.pay==='bank'&&hasBank?'':'hidden'}>🧾 Đặt xong, bạn chuyển khoản rồi <b>gửi ảnh bill</b> và <b>nhắn tiệm</b> để nhân viên xác nhận. Tiệm xác nhận nhận tiền xong mới làm đơn.</p><div id="bankCart"></div>
     <label class="f" for="kno">Ghi chú</label><textarea class="inp" id="kno" maxlength="500" placeholder="Cần gấp ngày nào, muốn tiệm gọi giờ nào…">${esc(CO.note)}</textarea>
     <div id="sum" style="margin-top:14px"></div>
     <button class="btn pri" id="bOrder" style="width:100%;margin-top:12px">Đặt hàng</button>
@@ -516,7 +520,7 @@ function viewCart(){
       <b>${money(lineTotal(c))}</b></div>`).join('');
     const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee();
     $('#sum').innerHTML=`<div class="sum"><span>Tiền hàng</span><span>${money(sub)}</span></div><div class="sum"><span>Phí giao hàng</span><span>${fee?money(fee):'0'}</span></div>${discOf(sub)?`<div class="sum" style="color:var(--pinkD);font-weight:700"><span>Giảm ${bankPct()}% chuyển khoản trước</span><span>−${money(discOf(sub))}</span></div>`:''}<div class="sum t"><span>Tổng cộng</span><span>${money(sub+fee-discOf(sub))}</span></div>${CO.pay!=='bank'&&bankPct()&&$('input[name=pay][value=bank]')?`<p class="small" style="color:var(--pinkD);margin:6px 0 0">💡 Chuyển khoản trước được giảm ${bankPct()}% (−${money(Math.round(sub*bankPct()/100))})</p>`:''}`;
-    $('#addrBox').hidden=CO.ship==='pickup';
+    $('#addrBox').hidden=CO.ship==='pickup';const bc=$('#bankCart');if(bc)bc.innerHTML=CO.pay==='bank'?bankInfo(sub+fee-discOf(sub)):'';
     $$('[data-q]').forEach(b=>b.onclick=()=>{const c=CART[+b.dataset.i];c.qty=Math.max(1,c.qty+ +b.dataset.q);saveCart();draw()});
     $$('[data-rm]').forEach(b=>b.onclick=()=>{CART.splice(+b.dataset.rm,1);saveCart();CART.length?draw():viewCart()});
   };
@@ -563,13 +567,12 @@ function viewDone(id){
   const s=STORE.shop,bank=last.id===id&&last.pay==='bank';
   $('#app').innerHTML=`<div class="empty" style="max-width:520px;margin:0 auto"><div class="big">🎉</div><h1 style="font-size:24px">Đặt hàng thành công!</h1>
   <p>Mã đơn của bạn: <b style="font-size:20px;color:var(--pinkD)">#${esc(orderCode(id))}</b><br>Tiệm sẽ liên hệ xác nhận sớm nhất.</p>
-  ${bank?`<div class="bank" style="text-align:left"><b>Chuyển khoản ${last.total?money(last.total):''}</b>${s.bankName?`<div>Ngân hàng: <b>${esc(s.bankName)}</b></div>`:''}${s.bankAcct?`<div>Số tài khoản: <b>${esc(s.bankAcct)}</b> <button class="btn sm" id="cp">Sao chép</button></div>`:''}${s.bankHolder?`<div>Chủ tài khoản: <b>${esc(s.bankHolder)}</b></div>`:''}<div>Nội dung: <b>${esc(orderCode(id))}</b></div>
+  ${bank?`<div class="bank" style="text-align:left;padding:0;background:none">${bankInfo(last.total,orderCode(id))}
     <ol class="bsteps"><li>Chuyển khoản đúng <b>${last.total?money(last.total):'số tiền'}</b>, nội dung ghi mã đơn <b>${esc(orderCode(id))}</b>.</li>
     <li>Tải ảnh bill (ảnh chụp màn hình chuyển khoản) lên đây:<div class="billup" id="billUp"></div></li>
     <li><b>Nhắn tiệm</b> kèm mã đơn <b>#${esc(orderCode(id))}</b> để nhân viên xác nhận đã nhận tiền.${chatLinks()}</li></ol>
     <p class="small muted" style="margin:10px 0 0">Nhân viên xác nhận xong tiệm mới bắt đầu làm đơn. Bạn xem trạng thái ở mục Tra cứu đơn.</p></div>`:''}
   <p class="row" style="justify-content:center;margin-top:18px"><a class="btn mint" href="#/don">📦 Xem trạng thái đơn</a><a class="btn" href="#/sp">Mua tiếp</a></p></div>`;
-  const cp=$('#cp');if(cp)cp.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(s.bankAcct).then(()=>toast('Đã sao chép số tài khoản'))};
   const bu=$('#billUp');if(bu)billUploader(bu,id,last.phone||CO.phone);
 }
 
@@ -585,7 +588,7 @@ function viewTrack(){
       const order=['new','printing','done','delivered'];
       box.innerHTML=data.map(o=>{const k=order.indexOf(o.status);return `<div class="trk"><div class="row" style="justify-content:space-between"><b>Đơn #${esc(orderCode(o.id))}</b><span class="st ${esc(o.status)}">${esc(o.status==='done'&&o.ship==='pickup'?'Chờ lấy hàng':STATUS[o.status]||o.status)}</span></div>
         <div class="small muted">${fmtDate(o.created_at)}${o.ship?' · '+esc(SHIP[o.ship]||''):''}${o.pay?' · '+esc(PAY[o.pay]||''):''}</div>
-        ${o.pay==='bank'&&'paid' in o&&o.status!=='cancelled'?`<div style="margin-top:6px">${o.paid?'<span class="paytag ok">✓ Tiệm đã nhận tiền</span>':o.has_bill?'<span class="paytag b">🧾 Đã gửi bill, chờ nhân viên xác nhận</span>':'<span class="paytag w">⏳ Chưa gửi bill chuyển khoản</span>'}</div>${!o.paid?`${o.has_bill?'':`<div class="billup" data-bill="${esc(o.id)}"></div>`}<p class="small" style="margin:6px 0 0">Nhắn tiệm kèm mã đơn để nhân viên xác nhận chuyển khoản.</p>${chatLinks(1)}`:''}`:''}
+        ${o.pay==='bank'&&'paid' in o&&o.status!=='cancelled'?`<div style="margin-top:6px">${o.paid?'<span class="paytag ok">✓ Tiệm đã nhận tiền</span>':o.has_bill?'<span class="paytag b">🧾 Đã gửi bill, chờ nhân viên xác nhận</span>':'<span class="paytag w">⏳ Chưa gửi bill chuyển khoản</span>'}</div>${!o.paid?`${o.has_bill?'':`${bankInfo(o.total,orderCode(o.id))}<div class="billup" data-bill="${esc(o.id)}"></div>`}<p class="small" style="margin:6px 0 0">Nhắn tiệm kèm mã đơn để nhân viên xác nhận chuyển khoản.</p>${chatLinks(1)}`:''}`:''}
         ${o.status!=='cancelled'?`<div class="steps">${['Đã nhận đơn','Đang làm',o.ship==='pickup'?'Chờ lấy hàng':'Đang vận chuyển',o.ship==='pickup'?'Đã lấy hàng':'Đã giao'].map((t,i)=>`<div class="${i<=k?'on':''}">${t}</div>`).join('')}</div>`:''}
         <div class="small">${(o.lines||[]).map(l=>`• ${esc(l.name)} × ${esc(l.qty)}${(l.opts||[]).length?` <span class="muted">(${l.opts.map(x=>esc(x.v)).join(', ')})</span>`:''}`).join('<br>')}</div>
         <div style="text-align:right;font-weight:700;margin-top:6px">${money(o.total)}</div>

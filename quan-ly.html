@@ -328,12 +328,16 @@ function shipRow(o){const L=o.layout||{},lines=L.lines||[];
   let a1=L.addr1||'',a2=L.addr2||'';if(!a1&&!a2)a1=L.addr||'';
   const item=lines.length?lines.map(l=>`${l.name}${(l.opts||[]).length?' ('+l.opts.map(x=>x.v).join(', ')+')':''} x${l.qty}`).join(', '):'Ảnh in';
   return {addr:[a1,a2].filter(Boolean).join(' '),code:orderCode(o.id),name:o.customer_name||'',phone:krPhone(o.phone||''),zip:L.zip||'',a1,a2,item,qty:1,msg:L.note||'',ship:SHIP[L.ship]||'',island:L.ship==='island'}}
-const SHIP_COLS=[['name','Tên'],['phone','Số điện thoại'],['addr','Địa chỉ']];
+// Theo mẫu file in đơn CJ của tiệm: 3 cột đầu là khách, phần người gửi giữ nguyên
+const SHIP_COLS=[['name','받는분성명'],['phone','받는분전화번호'],['addr','받는분주소(전체, 분할)'],['msg1','배송메세지1'],['item1','품목명'],['sName','보내는분성명'],['sPhone','보내는분전화번호'],['sAddr','보내는분주소(전체, 분할)'],['fare','운임구분'],['box','박스타입'],['fee','기본운임']];
+const SENDER_F=[['sName','Tên người gửi (보내는분성명)'],['sPhone','SĐT người gửi'],['sAddr','Địa chỉ người gửi'],['fare','운임구분'],['box','박스타입'],['fee','기본운임']];
+function sender(){let v={};try{v=JSON.parse(localStorage.getItem('cuahangSender')||'{}')}catch(e){}const sh=STORE.shop||{};
+  return {sName:v.sName??(sh.name||''),sPhone:v.sPhone??(sh.phone||''),sAddr:v.sAddr??(sh.addr||''),fare:v.fare??'선불',box:v.box??'1',fee:v.fee??'3000'}}
 function xlsxBlob(head,rows){const X=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
   const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
-  const cell=(v,r,c,num)=>num&&v!==''&&!isNaN(v)?`<c r="${col(c)}${r}"><v>${v}</v></c>`:`<c r="${col(c)}${r}" t="inlineStr"${r===1?' s="1"':''}><is><t xml:space="preserve">${X(v)}</t></is></c>`;
-  const data=[head,...rows].map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>cell(v,ri+1,ci,false)).join('')}</row>`).join('');
-  const widths=[22,16,70].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
+  const cell=(v,r,c,num)=>num&&v!==''&&v!=null&&!isNaN(v)?`<c r="${col(c)}${r}"><v>${v}</v></c>`:`<c r="${col(c)}${r}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  const data=[head,...rows].map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>cell(v,ri+1,ci,ri>0&&(head[ci]==='박스타입'||head[ci]==='기본운임'))).join('')}</row>`).join('');
+  const widths=[25.75,21.37,62.75,14.25,12,12,16,32.87,14.25,10,10].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('');
   const f={'[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
    'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Giao hang" sheetId="1" r:id="rId1"/></sheets></workbook>',
@@ -349,6 +353,9 @@ function shipExport(){const d=$('#dlg');
     d.innerHTML=`<div class="dh"><h2>🚚 Xuất đơn vận chuyển</h2><button class="x" data-x aria-label="Đóng">✕</button></div><div class="db">
     <p class="small muted">Chỉ gồm đơn gửi 택배 (không gồm đơn khách tự lấy). Chọn đơn rồi tải file Excel để nhập vào trang in đơn của hãng vận chuyển, hoặc sao chép để dán vào file của bạn.</p>
     <div class="chips">${[['new','Mới'],['printing','Đang làm'],['done','Đang vận chuyển'],['all','Tất cả chưa giao']].map(([k,v])=>`<button class="chip${SHX.st===k?' on':''}" data-sx="${k}">${v}<b>${ORDERS.filter(o=>{const L=o.layout||{};return L.ship&&L.ship!=='pickup'&&o.status!=='cancelled'&&(k==='all'?o.status!=='delivered':o.status===k)}).length}</b></button>`).join('')}</div>
+    <details style="margin-top:8px;background:#faf6f8;border-radius:12px;padding:8px 12px"><summary style="cursor:pointer;font-weight:600">📦 Người gửi (phần sau trong file, chỉ cần nhập một lần)</summary>
+      <div class="g3">${SENDER_F.map(([k,l])=>`<div><label class="f">${l}</label><input class="inp" data-sd="${k}" value="${esc(sender()[k])}"></div>`).join('')}</div>
+      <p class="small muted" style="margin:6px 0 0">Lưu trên máy này, không hiện cho khách.</p></details>
     ${list.length?`<table style="margin-top:8px"><thead><tr><th><input type="checkbox" id="sxAll" ${chosen.length===list.length?'checked':''} aria-label="Chọn tất cả"></th><th>Mã</th><th>Người nhận</th><th>Địa chỉ</th><th>Món</th></tr></thead><tbody>
     ${list.map(o=>{const r=shipRow(o),L=o.layout||{};return `<tr><td><input type="checkbox" data-sxo="${esc(o.id)}" ${SHX.sel[o.id]?'checked':''} aria-label="Chọn đơn"></td><td class="small">#${esc(r.code)}${L.pay==='bank'&&!L.paid?'<br><span class="pay w" style="margin:0">Chưa nhận tiền</span>':''}</td><td><b>${esc(r.name)}</b><div class="small muted">${esc(r.phone)}</div></td><td class="small">${r.zip?`<b>${esc(r.zip)}</b> `:''}${esc(r.a1)}${r.a2?`<br>${esc(r.a2)}`:''}${r.island?' <span class="pay w" style="margin:0">Đảo</span>':''}${!r.a1?'<span style="color:#d8505c">Thiếu địa chỉ</span>':''}</td><td class="small">${esc(r.item)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Không có đơn giao hàng nào ở mục này.</div>'}
     </div><div class="df" style="flex-wrap:wrap"><span class="small muted sp">Đã chọn ${chosen.length} đơn</span>
@@ -357,7 +364,8 @@ function shipExport(){const d=$('#dlg');
     $$('[data-sx]',d).forEach(b=>b.onclick=()=>{SHX.st=b.dataset.sx;draw()});
     $$('[data-sxo]',d).forEach(c=>c.onchange=()=>{SHX.sel[c.dataset.sxo]=c.checked;draw()});
     const all=$('#sxAll',d);if(all)all.onchange=()=>{list.forEach(o=>SHX.sel[o.id]=all.checked);draw()};
-    const rows=()=>chosen.map(o=>{const r=shipRow(o);return SHIP_COLS.map(([k])=>r[k])});
+    const rows=()=>{const S=sender();return chosen.map(o=>{const r={...shipRow(o),msg1:'',item1:'',...S};return SHIP_COLS.map(([k])=>r[k])})};
+    $$('[data-sd]',d).forEach(el=>el.oninput=()=>{const v=sender();v[el.dataset.sd]=el.value;try{localStorage.setItem('cuahangSender',JSON.stringify(v))}catch(e){}});
     const c=$('#sxCopy',d);if(c)c.onclick=()=>copyText([SHIP_COLS.map(x=>x[1]),...rows()].map(r=>r.map(v=>String(v).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n'),`Đã sao chép ${chosen.length} đơn. Dán vào Excel là ra bảng.`);
     const x=$('#sxXlsx',d);if(x)x.onclick=()=>{const t=new Date(),n=`don-van-chuyen-${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}.xlsx`;const a=document.createElement('a');a.href=URL.createObjectURL(xlsxBlob(SHIP_COLS.map(x=>x[1]),rows()));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Đã tải '+n)};
     const m=$('#sxMove',d);if(m)m.onclick=async()=>{m.disabled=true;let ok=0;for(const o of chosen){const{error}=await sb.from('orders').update({status:'done'}).eq('id',o.id);if(!error){o.status='done';ok++}}toast(`Đã chuyển ${ok} đơn sang “Đang vận chuyển”`);await loadStockR();badges();vDon();draw()};

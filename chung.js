@@ -100,7 +100,7 @@ function productOut(p){
 }
 function catOf(id){return STORE.cats.find(c=>c.id===id)}
 function priceFrom(p){let n=Number(p.price)||0;p.opts.forEach(op=>{const a=op.choices.map(c=>Number(c.add)||0);if(a.length)n+=Math.min(...a)});return n}
-function cover(p){return imgUrl(p.imgs&&p.imgs[0])}
+function cover(p){return imgUrl(p.imgs&&p.imgs[0])||imgUrl(p.designs&&p.designs[0]&&p.designs[0].img)}
 function thumbHtml(p,cls='ph'){const u=cover(p);const c=catOf(p.cat);return u?`<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">`:`<div class="${cls} noimg"><span>${esc(c&&c.icon||'🌸')}</span></div>`}
 function stars(n){n=Math.round(n);return '<span class="stars" aria-label="'+n+' sao">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'}
 
@@ -116,3 +116,29 @@ async function uploadPublic(file,folder,max=1400){
 
 // Đăng ký service worker để web mở nhanh và chạy được khi mạng yếu
 function regSW(){try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update())}catch(e){}}
+
+// ---------- Mẫu thiết kế: ảnh mẫu + ô ảnh + ô chữ (vị trí tính theo tỉ lệ 0..1 của mẫu) ----------
+const DZ_FONTS={'Quicksand':'Quicksand','Dancing Script':'"Dancing Script"','Pacifico':'Pacifico','Baloo 2':'"Baloo 2"','Lobster':'Lobster','Arial':'Arial'};
+const IMGC={};
+function loadImg(src){if(IMGC[src])return IMGC[src];return IMGC[src]=new Promise((res,rej)=>{const im=new Image();if(/^https?:/i.test(src)&&!src.startsWith(location.origin))im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>{delete IMGC[src];rej(new Error('Không tải được ảnh'))};im.src=src})}
+const dzFont=b=>`${b.bold?'700 ':''}${Math.max(1,b._fs||10)}px ${DZ_FONTS[b.font]||'Quicksand'}, sans-serif`;
+async function dzFonts(d){await Promise.all((d.boxes||[]).filter(b=>b.type==='text').map(b=>document.fonts?document.fonts.load(`${b.bold?'700 ':''}40px ${DZ_FONTS[b.font]||'Quicksand'}`).catch(()=>{}):0))}
+// photos: {boxId:{im,z,ox,oy}}  texts: {boxId:'...'}  ph: hiện ô trống để tiệm/khách thấy chỗ đặt
+function dzRender(ctx,d,W,H,bg,photos,texts,ph){
+  ctx.save();ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  if(bg&&!d.over)ctx.drawImage(bg,0,0,W,H);
+  for(const b of d.boxes||[]){if(b.type!=='photo')continue;const x=b.x*W,y=b.y*H,w=b.w*W,h=b.h*H,p=photos&&photos[b.id];
+    ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    if(p&&p.im){const iw=p.im.naturalWidth,ih=p.im.naturalHeight,s=Math.max(w/iw,h/ih)*(p.z||1),dw=iw*s,dh=ih*s;ctx.drawImage(p.im,x-(dw-w)*(.5+(p.ox||0)/2),y-(dh-h)*(.5+(p.oy||0)/2),dw,dh)}
+    else if(ph){ctx.fillStyle='rgba(242,155,185,.35)';ctx.fillRect(x,y,w,h);ctx.fillStyle='#b84d75';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`600 ${Math.max(10,Math.min(w,h)*.13)}px Quicksand, sans-serif`;ctx.fillText('📷 '+(b.name||''),x+w/2,y+h/2,w*.92)}
+    ctx.restore()}
+  if(bg&&d.over)ctx.drawImage(bg,0,0,W,H);
+  for(const b of d.boxes||[]){if(b.type!=='text')continue;let v=texts&&texts[b.id]!=null&&texts[b.id]!==''?texts[b.id]:(b.text||'');if(!v&&ph)v=b.name||'Chữ';if(!v)continue;
+    const x=b.x*W,y=b.y*H,w=b.w*W,h=b.h*H,lines=String(v).split('\n');b._fs=(b.fs||.06)*H;ctx.font=dzFont(b);
+    const fit=()=>Math.max(...lines.map(l=>ctx.measureText(l).width))<=w*.98&&lines.length*b._fs*1.2<=h*1.05;
+    while(!fit()&&b._fs>4){b._fs*=.92;ctx.font=dzFont(b)}
+    ctx.fillStyle=b.color||'#4a3f4b';ctx.textBaseline='middle';ctx.textAlign=b.align||'center';
+    const lh=b._fs*1.2,ax=b.align==='left'?x:b.align==='right'?x+w:x+w/2,y0=y+h/2-(lines.length-1)*lh/2;
+    lines.forEach((l,i)=>ctx.fillText(l,ax,y0+i*lh))}
+  ctx.restore();
+}

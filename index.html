@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Dancing+Script:wght@400;700&family=Pacifico&family=Baloo+2:wght@400;700&family=Lobster&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#f29bb9;--pinkD:#d9668f;--pinkS:#fde9f0;--mint:#9fd9c6;--mintD:#3f9c80;--mintS:#e5f6f0;--cream:#fffaf3;--ink:#4a3f4b;--mut:#8d8291;--line:#f1e4ea;--card:#fff;--r:20px;--sh:0 6px 20px rgba(217,102,143,.08)}
 *{box-sizing:border-box}
@@ -141,6 +141,10 @@ textarea.inp{min-height:84px;resize:vertical}
 .up .x{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(74,63,75,.7);color:#fff;cursor:pointer;font-size:14px;line-height:1}
 .up.err{outline:2px solid #e05a5a}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.dzv{border-radius:18px;overflow:hidden;box-shadow:var(--sh);background:#fff;touch-action:none}
+.dzv canvas{display:block;width:100%;height:auto;cursor:pointer}
+.chip img.zt{width:34px;height:34px;border-radius:8px;object-fit:cover;margin-left:-6px}
+.slotw{display:flex;flex-direction:column;gap:4px}.slotw input[type=range]{width:100%;accent-color:var(--pinkD)}
 .slot{display:flex;flex-direction:column;gap:5px;cursor:pointer}
 .slot .up,.slot .em{aspect-ratio:1;border-radius:14px}
 .slot .em{border:2px dashed #f0c3d3;background:#fffafc;display:grid;place-items:center;font-size:26px;color:var(--pinkD)}
@@ -310,7 +314,7 @@ async function viewProduct(id){
   const p=STORE.products.find(x=>x.id===id&&x.on!==false);
   if(!p){$('#app').innerHTML=`<div class="empty"><div class="big">🙈</div>Không tìm thấy sản phẩm.<p><a class="btn" href="#/sp">Xem sản phẩm khác</a></p></div>`;return}
   const sel={};p.opts.forEach(op=>{const c=op.choices.find(c=>!choiceOut(c))||op.choices[0];if(c)sel[op.id]=c.id});
-  PD={p,sel,qty:1,files:[],note:''};
+  PD={p,sel,qty:1,files:[],note:'',dz:(p.designs||[]).length?{k:0,texts:{},adj:{}}:null};
   const imgs=[...new Set([...p.imgs,...p.opts.flatMap(o=>o.choices.map(c=>c.img))].map(imgUrl).filter(Boolean))],cat=catOf(p.cat),out=productOut(p);
   $('#app').innerHTML=`<div class="crumb"><a href="#/sp">Sản phẩm</a> › ${cat?`<a href="#/sp?c=${encodeURIComponent(cat.id)}">${esc(cat.name)}</a> › `:''}${esc(p.name)}</div>
   <div class="pd"><div class="gal">${imgs.length?`<img class="main" id="gm" src="${esc(imgs[0])}" alt="${esc(p.name)}" data-zoom title="Bấm để xem ảnh lớn" style="cursor:zoom-in">${imgs.length>1?`<div class="thumbs">${imgs.map((u,i)=>`<img src="${esc(u)}" alt="" class="${i?'':'on'}">`).join('')}</div>`:''}`:`<div class="main noimg"><span style="font-size:90px">${esc(cat&&cat.icon||'🌸')}</span></div>`}</div>
@@ -320,7 +324,10 @@ async function viewProduct(id){
   ${p.desc?`<div class="desc">${esc(p.desc)}</div>`:''}
   ${p.opts.map((op,oi)=>{const abs=!(+p.price)&&oi===p.opts.findIndex(o=>o.choices.some(c=>+c.add));return `<div class="opt"><h3>${esc(op.name)}</h3><div class="chips" style="flex-wrap:wrap">${op.choices.map(c=>`<button class="chip" data-o="${esc(op.id)}" data-c="${esc(c.id)}" ${choiceOut(c)?'disabled title="Hết hàng"':''}>${imgUrl(c.img)?`<img src="${esc(imgUrl(c.img))}" alt="" style="width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-6px">`:''}${esc(c.label)}${isFinite(stockLeft(c.stock))&&!choiceOut(c)?` <small>· còn ${stockLeft(c.stock)}</small>`:''}${+c.add?` <small>${+c.add>0&&!abs?'+':''}${money(c.add)}</small>`:''}</button>`).join('')}</div></div>`}).join('')}
   <div class="opt"><h3>${esc(p.qtyLabel||'Số lượng')}</h3><div class="qty"><button id="qm" aria-label="Bớt">−</button><input id="qv" type="number" min="1" value="1" inputmode="numeric"><button id="qp" aria-label="Thêm">+</button></div></div>
-  ${(p.slots||[]).length?`<div class="opt"><h3>Ảnh của bạn <span class="muted small">(bấm từng ô để chọn ảnh${p.slots.some(x=>x.req)?', ô có * là bắt buộc':''})</span></h3><div class="slots" id="ups"></div><p class="small muted" style="margin:6px 0 0">Ảnh gốc càng nét in càng đẹp.</p></div>`:
+  ${PD.dz?`<div class="opt"><h3>Chọn mẫu</h3><div class="chips" style="flex-wrap:wrap">${p.designs.map((z,k)=>`<button class="chip" data-dz="${k}">${imgUrl(z.img)?`<img class="zt" src="${esc(imgUrl(z.img))}" alt="">`:''}${esc(z.name||'Mẫu '+(k+1))}${+z.add?` <small>+${money(z.add)}</small>`:''}</button>`).join('')}</div></div>
+  <div class="opt"><h3>Xem trước</h3><div class="dzv"><canvas id="dzc"></canvas></div><p class="small muted" style="margin:6px 0 0">Bấm vào ô ảnh trên mẫu để chọn ảnh, kéo ảnh để chỉnh vị trí. Bản in thật sẽ giống bản xem trước này.</p></div>
+  <div class="opt" id="dzI"></div><div class="opt" id="dzT"></div>`:
+  (p.slots||[]).length?`<div class="opt"><h3>Ảnh của bạn <span class="muted small">(bấm từng ô để chọn ảnh${p.slots.some(x=>x.req)?', ô có * là bắt buộc':''})</span></h3><div class="slots" id="ups"></div><p class="small muted" style="margin:6px 0 0">Ảnh gốc càng nét in càng đẹp.</p></div>`:
   p.photos.max>0?`<div class="opt"><h3>Ảnh của bạn ${p.photos.min>0?`<span class="muted small">(cần ít nhất ${p.photos.min} ảnh${p.photos.max>p.photos.min?`, tối đa ${p.photos.max}`:''})</span>`:`<span class="muted small">(không bắt buộc)</span>`}</h3>
     <label class="drop" id="drop"><input type="file" id="fi" accept="image/*" multiple hidden><b>📷 Bấm để chọn ảnh</b><br><span class="small">hoặc kéo thả ảnh vào đây · ảnh gốc càng nét in càng đẹp</span></label><div class="ups" id="ups"></div></div>`:''}
   <div class="opt"><h3>Ghi chú cho tiệm</h3><textarea class="inp" id="nt" maxlength="500" placeholder="${esc(p.note||'Tên, ngày, lời chúc…')}"></textarea></div>
@@ -335,8 +342,10 @@ async function viewProduct(id){
   $('#nt').oninput=e=>{PD.note=e.target.value;PD.touched=1};
   if($('#fi')){$('#fi').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};const d=$('#drop');
     d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');addFiles([...e.dataTransfer.files])}}
-  $('#bAdd').onclick=()=>{if(addToCart())toast('Đã thêm vào giỏ hàng 🛒')};
-  $('#bBuy').onclick=()=>{if(addToCart())location.hash='#/gio'};
+  const busy=async(b,fn)=>{if(b.disabled)return;b.disabled=true;try{await fn()}finally{b.disabled=false}};
+  $('#bAdd').onclick=e=>busy(e.currentTarget,async()=>{if(await addToCart())toast('Đã thêm vào giỏ hàng 🛒')});
+  $('#bBuy').onclick=e=>busy(e.currentTarget,async()=>{if(await addToCart())location.hash='#/gio'});
+  if(PD.dz){$$('[data-dz]').forEach(b=>b.onclick=()=>{PD.dz.k=+b.dataset.dz;PD.touched=1;PD.files=PD.files.filter(f=>f.slot<curSlots().length);dzBlock();pdUpdate()});dzBlock();dzCanvas()}
   pdUpdate();drawUps();
   const rv=(await loadReviews()).filter(r=>r.product_id===p.id);
   if(PD.p!==p)return;
@@ -345,7 +354,9 @@ async function viewProduct(id){
   else $('#pRv').innerHTML=`<div class="hd"><h2>Đánh giá sản phẩm</h2></div><p class="muted">Chưa có đánh giá. Đã mua món này? <a href="#/danh-gia?p=${encodeURIComponent(p.id)}">Viết đánh giá đầu tiên</a></p>`;
 }
 function pdChoices(){return PD.p.opts.map(op=>({op,c:op.choices.find(c=>c.id===PD.sel[op.id])})).filter(x=>x.c)}
-function pdUnit(){return (Number(PD.p.price)||0)+pdChoices().reduce((a,x)=>a+(Number(x.c.add)||0),0)}
+function curDz(){return PD.dz?PD.p.designs[PD.dz.k]:null}
+function curSlots(){const z=curDz();return z?z.boxes.filter(b=>b.type==='photo').map(b=>({name:b.name,req:b.req,bid:b.id})):(PD.p.slots||[])}
+function pdUnit(){return (Number(PD.p.price)||0)+(curDz()?+curDz().add||0:0)+pdChoices().reduce((a,x)=>a+(Number(x.c.add)||0),0)}
 function pdUpdate(){
   $$('.chip[data-o]').forEach(b=>b.classList.toggle('on',PD.sel[b.dataset.o]===b.dataset.c));
   const u=pdUnit();$('#price').innerHTML=money(u*PD.qty)+(PD.qty>1?` <span class="small muted">(${money(u)} × ${PD.qty})</span>`:'');
@@ -376,25 +387,59 @@ async function uploadPhoto(f,it){
   finally{clearInterval(tick)}
 }
 function drawUps(){const b=$('#ups');if(!b||!PD)return;
-  if((PD.p.slots||[]).length){b.innerHTML=PD.p.slots.map((s,i)=>{const it=PD.files.find(x=>x.slot===i);return `<label class="slot"><input type="file" accept="image/*" hidden data-si="${i}">${it?`<div class="up${it.err?' err':''}" data-u="${esc(it.url)}"><img src="${esc(it.url)}" alt="">${it.path||it.err?'':`<div class="bar"><i style="width:${it.pct}%"></i></div>`}<button class="x" data-xs="${i}" aria-label="Bỏ ảnh">✕</button></div>`:'<div class="em">📷</div>'}<span>${esc(s.name||('Ảnh '+(i+1)))}${s.req?' <i>*</i>':''}</span></label>`}).join('');
+  const SLS=curSlots();if(SLS.length||PD.dz){b.innerHTML=SLS.map((s,i)=>{const it=PD.files.find(x=>x.slot===i),a=PD.dz&&PD.dz.adj[i];return `<div class="slotw"><label class="slot"><input type="file" accept="image/*" hidden data-si="${i}">${it?`<div class="up${it.err?' err':''}" data-u="${esc(it.url)}"><img src="${esc(it.url)}" alt="">${it.path||it.err?'':`<div class="bar"><i style="width:${it.pct}%"></i></div>`}<button class="x" data-xs="${i}" aria-label="Bỏ ảnh">✕</button></div>`:'<div class="em">📷</div>'}<span>${esc(s.name||('Ảnh '+(i+1)))}${s.req?' <i>*</i>':''}</span></label>${PD.dz&&it?`<input type="range" min="1" max="3" step=".05" value="${a&&a.z||1}" data-zm="${i}" aria-label="Phóng to ảnh" title="Phóng to / thu nhỏ ảnh">`:''}</div>`}).join('');
+    $$('[data-zm]',b).forEach(el=>el.oninput=()=>{const i=+el.dataset.zm;PD.dz.adj[i]={...(PD.dz.adj[i]||{}),z:+el.value};dzPaint()});
     $$('[data-si]',b).forEach(el=>el.onchange=()=>{addFiles([...el.files],+el.dataset.si);el.value=''});
     $$('[data-xs]',b).forEach(x=>x.onclick=e=>{e.preventDefault();PD.files=PD.files.filter(f=>f.slot!==+x.dataset.xs);drawUps()});
-    if(PD.files.some(f=>f.err))toast('Có ảnh tải lên lỗi (viền đỏ). Bấm ✕ rồi chọn lại ảnh đó.');return}
+    if(PD.files.some(f=>f.err))toast('Có ảnh tải lên lỗi (viền đỏ). Bấm ✕ rồi chọn lại ảnh đó.');if(PD.dz)dzPaint();return}
   b.innerHTML=PD.files.map((it,i)=>`<div class="up${it.err?' err':''}" data-u="${esc(it.url)}"><img src="${esc(it.url)}" alt="">${it.path||it.err?'':`<div class="bar"><i style="width:${it.pct}%"></i></div>`}<button class="x" data-i="${i}" aria-label="Bỏ ảnh">✕</button></div>`).join('');
   $$('.up .x',b).forEach(x=>x.onclick=e=>{e.preventDefault();PD.files.splice(+x.dataset.i,1);drawUps()});
   if(PD.files.some(f=>f.err))toast('Có ảnh tải lên lỗi (viền đỏ). Bấm ✕ rồi chọn lại ảnh đó.')}
-function addToCart(){
-  const p=PD.p;
+// ----- mẫu thiết kế trên trang sản phẩm -----
+function dzBlock(){const Z=curDz(),SL=curSlots();$$('[data-dz]').forEach(b=>b.classList.toggle('on',+b.dataset.dz===PD.dz.k));
+  const tb=Z.boxes.filter(b=>b.type==='text');
+  $('#dzI').innerHTML=SL.length?`<h3>Ảnh của bạn <span class="muted small">(${SL.length} ô${SL.some(s=>s.req)?', ô có * là bắt buộc':''})</span></h3><div class="slots" id="ups"></div>`:'<div id="ups" hidden></div>';
+  $('#dzT').innerHTML=tb.length?`<h3>Nội dung chữ</h3>${tb.map(b=>`<label class="f" for="tx-${esc(b.id)}">${esc(b.name||'Chữ')}${b.req?' <span style="color:var(--pinkD)">*</span>':''}</label><textarea class="inp" rows="1" style="min-height:48px" id="tx-${esc(b.id)}" data-tx="${esc(b.id)}" maxlength="${+b.max||40}" placeholder="${esc(b.text||'')}">${esc(PD.dz.texts[b.id]||'')}</textarea>`).join('')}`:'';
+  $$('[data-tx]').forEach(el=>el.oninput=()=>{PD.dz.texts[el.dataset.tx]=el.value;PD.touched=1;dzPaint()});
+  drawUps();dzPaint()}
+async function dzPhotos(){const o={},SL=curSlots();for(const f of PD.files){const s=SL[f.slot];if(!s)continue;try{o[s.bid]={im:await loadImg(f.url),...(PD.dz.adj[f.slot]||{})}}catch(e){}}return o}
+async function dzPaint(){const c=$('#dzc');if(!c||!PD.dz)return;const Z=curDz(),my=++dzPaint.n;let bg=null;try{bg=imgUrl(Z.img)?await loadImg(imgUrl(Z.img)):null}catch(e){}
+  const W0=Z.w||bg&&bg.naturalWidth||1000,H0=Z.h||bg&&bg.naturalHeight||1000,cw=Math.min(1100,(c.parentNode.clientWidth||360)*(devicePixelRatio||1));
+  const ph=await dzPhotos();await dzFonts(Z);if(my!==dzPaint.n)return;c.width=Math.round(cw);c.height=Math.round(cw*H0/W0);dzRender(c.getContext('2d'),Z,c.width,c.height,bg,ph,PD.dz.texts,true)}
+dzPaint.n=0;
+function dzCanvas(){const c=$('#dzc');let dr=null;
+  const hit=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,Z=curDz();const b=Z.boxes.filter(b=>b.type==='photo').reverse().find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);return b?{b,i:curSlots().findIndex(s=>s.bid===b.id),r}:null};
+  c.addEventListener('pointerdown',e=>{const h=hit(e);if(!h)return;dr={...h,sx:e.clientX,sy:e.clientY,moved:false,o:{...(PD.dz.adj[h.i]||{})}};c.setPointerCapture(e.pointerId)});
+  c.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.sx,dy=e.clientY-dr.sy;if(Math.abs(dx)+Math.abs(dy)>5)dr.moved=true;if(!dr.moved||!PD.files.some(f=>f.slot===dr.i))return;e.preventDefault();
+    const bw=dr.b.w*dr.r.width,bh=dr.b.h*dr.r.height;PD.dz.adj[dr.i]={...dr.o,ox:Math.max(-1,Math.min(1,(dr.o.ox||0)-dx/bw*2)),oy:Math.max(-1,Math.min(1,(dr.o.oy||0)-dy/bh*2))};cancelAnimationFrame(dr.raf);dr.raf=requestAnimationFrame(dzPaint)});
+  c.addEventListener('pointerup',()=>{if(dr&&!dr.moved){const inp=$(`[data-si="${dr.i}"]`);inp&&inp.click()}dr=null});
+  c.addEventListener('pointercancel',()=>dr=null);
+  addEventListener('resize',()=>{clearTimeout(dzCanvas.t);dzCanvas.t=setTimeout(dzPaint,200)})}
+// Vẽ bản thiết kế khổ lớn để tiệm in, tải lên cùng đơn
+async function dzOut(){const Z=curDz();let bg=null;try{bg=imgUrl(Z.img)?await loadImg(imgUrl(Z.img)):null}catch(e){}
+  const W0=Z.w||bg&&bg.naturalWidth||2000,H0=Z.h||bg&&bg.naturalHeight||2000,k=Math.min(1,3600/Math.max(W0,H0));
+  const texts=Z.boxes.filter(b=>b.type==='text').map(b=>({n:b.name||'Chữ',v:(PD.dz.texts[b.id]||'').trim()})).filter(t=>t.v);
+  const c=document.createElement('canvas');c.width=Math.round(W0*k);c.height=Math.round(H0*k);const ph=await dzPhotos();await dzFonts(Z);dzRender(c.getContext('2d'),Z,c.width,c.height,bg,ph,PD.dz.texts,false);
+  let thumb='',path='';
+  try{const t=document.createElement('canvas'),s=240/Math.max(c.width,c.height);t.width=Math.round(c.width*s);t.height=Math.round(c.height*s);t.getContext('2d').drawImage(c,0,0,t.width,t.height);thumb=t.toDataURL('image/jpeg',.75);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.93));toast('Đang lưu bản thiết kế…',6000);
+    if(sb&&blob){path=`orders/${SESSION}/${uid()}-thiet-ke.jpg`;const{error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(error){path='';throw error}}}
+  catch(e){toast('Chưa lưu được bản xem trước, tiệm sẽ tự ghép theo ảnh và chữ bạn gửi.',4000)}
+  return{path,thumb,texts}}
+async function addToCart(){
+  const p=PD.p,Z=curDz();
   if(PD.files.some(f=>!f.path&&!f.err)){toast('Ảnh đang tải lên, bạn đợi chút nhé…');return false}
   if(PD.files.some(f=>f.err)){toast('Có ảnh tải lên lỗi. Bấm ✕ trên ảnh viền đỏ rồi chọn lại.');return false}
-  const SL=p.slots||[];if(SL.length){const miss=SL.findIndex((s,i)=>s.req&&!PD.files.some(f=>f.slot===i));if(miss>=0){toast(`Bạn thêm ảnh cho ô “${SL[miss].name||'Ảnh '+(miss+1)}” nhé`);$('#ups').scrollIntoView({block:'center'});return false}}
+  const SL=curSlots();if(Z){const t=Z.boxes.find(b=>b.type==='text'&&b.req&&!(PD.dz.texts[b.id]||'').trim());if(t){toast(`Bạn điền “${t.name}” nhé`);const el=$(`[data-tx="${t.id}"]`);el&&el.focus();return false}}
+  if(SL.length){const miss=SL.findIndex((s,i)=>s.req&&!PD.files.some(f=>f.slot===i));if(miss>=0){toast(`Bạn thêm ảnh cho ô “${SL[miss].name||'Ảnh '+(miss+1)}” nhé`);$('#ups').scrollIntoView({block:'center'});return false}}
   else if(PD.files.length<(p.photos.min||0)){toast(`Bạn thêm ít nhất ${p.photos.min} ảnh nhé`);$('#drop')&&$('#drop').scrollIntoView({block:'center'});return false}
   const ch=pdChoices();if(ch.some(x=>choiceOut(x.c))){toast('Lựa chọn này đang hết hàng');return false}
   const lim=Math.min(...[p.stock,...ch.map(x=>x.c.stock)].map(stockLeft));if(PD.qty>lim){toast(`Món này chỉ còn ${lim} cái`);return false}
-  CART.push({key:uid('l'),pid:p.id,name:p.name,img:cover(p),icon:(catOf(p.cat)||{}).icon||'',opts:ch.map(x=>({n:x.op.name,v:x.c.label})),
-    stock:[...sids(p.stock),...ch.flatMap(x=>sids(x.c.stock))],unit:pdUnit(),qty:PD.qty,...(SL.length?(()=>{const fs=PD.files.slice().sort((a,b)=>a.slot-b.slot);return{files:fs.map(f=>f.path),fileNames:fs.map(f=>SL[f.slot].name||'Ảnh '+(f.slot+1))}})():{files:PD.files.map(f=>f.path)}),note:PD.note.trim()});
+  let ex={};if(Z){const r=await dzOut();if(r===false)return false;ex=r}
+  CART.push({key:uid('l'),pid:p.id,name:p.name,img:ex.thumb||cover(p),icon:(catOf(p.cat)||{}).icon||'',opts:[...(Z?[{n:'Mẫu',v:Z.name||'Mẫu '+(PD.dz.k+1)}]:[]),...ch.map(x=>({n:x.op.name,v:x.c.label}))],
+    stock:[...sids(p.stock),...ch.flatMap(x=>sids(x.c.stock))],unit:pdUnit(),qty:PD.qty,...(SL.length||Z?(()=>{const fs=PD.files.slice().sort((a,b)=>a.slot-b.slot);const o={files:fs.map(f=>f.path),fileNames:fs.map(f=>SL[f.slot].name||'Ảnh '+(f.slot+1))};if(ex.path){o.files.unshift(ex.path);o.fileNames.unshift('Bản thiết kế')}return o})():{files:PD.files.map(f=>f.path)}),...(ex.texts&&ex.texts.length?{texts:ex.texts}:{}),note:PD.note.trim()});
   saveCart();
-  PD.files=[];PD.note='';drawUps();$('#nt').value='';
+  PD.files=[];PD.note='';if(PD.dz){PD.dz.texts={};PD.dz.adj={};dzBlock()}drawUps();$('#nt').value='';
   return true;
 }
 
@@ -422,7 +467,7 @@ function viewCart(){
   </div></div>`;
   const draw=()=>{
     $('#cl').innerHTML=CART.map((c,i)=>`<div class="cl">${imgUrl(c.img)?`<img class="ph" src="${esc(c.img)}" alt="">`:`<div class="ph noimg"><span>${esc(c.icon||'🌸')}</span></div>`}
-      <div><b>${esc(c.name)}</b><div class="o">${c.opts.map(o=>esc(o.n+': '+o.v)).join(' · ')}</div><div class="o">${c.files.length?`📷 ${c.files.length} ảnh`:''}${c.note?` · “${esc(c.note)}”`:''}</div>
+      <div><b>${esc(c.name)}</b><div class="o">${c.opts.map(o=>esc(o.n+': '+o.v)).join(' · ')}</div>${(c.texts||[]).length?`<div class="o">✏️ ${c.texts.map(t=>esc(t.n+': '+t.v)).join(' · ')}</div>`:''}<div class="o">${c.files.length?`📷 ${c.files.length} ảnh`:''}${c.note?` · “${esc(c.note)}”`:''}</div>
       <div class="row" style="margin-top:6px"><div class="qty"><button data-q="-1" data-i="${i}" aria-label="Bớt">−</button><input value="${c.qty}" readonly aria-label="Số lượng"><button data-q="1" data-i="${i}" aria-label="Thêm">+</button></div><button class="rm" data-rm="${i}">Xoá</button></div></div>
       <b>${money(lineTotal(c))}</b></div>`).join('');
     const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee();
@@ -446,7 +491,7 @@ async function placeOrder(){
   b.disabled=true;b.textContent='Đang gửi đơn…';
   const id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
   const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee();
-  const lines=CART.map(c=>({pid:c.pid,name:c.name,opts:c.opts,qty:c.qty,unit:c.unit,sum:lineTotal(c),stock:c.stock,files:c.files,...(c.fileNames?{fileNames:c.fileNames}:{}),note:c.note}));
+  const lines=CART.map(c=>({pid:c.pid,name:c.name,opts:c.opts,qty:c.qty,unit:c.unit,sum:lineTotal(c),stock:c.stock,files:c.files,...(c.fileNames?{fileNames:c.fileNames}:{}),...(c.texts?{texts:c.texts}:{}),note:c.note}));
   const note=[CO.note,CO.ship!=='pickup'?'Địa chỉ: '+CO.addr:'',SHIP[CO.ship],PAY[CO.pay]].filter(Boolean).join('\n');
   try{
     const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:CO.name,phone:CO.phone,note:note.slice(0,2000),total:sub+fee,

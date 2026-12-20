@@ -212,3 +212,8 @@ begin
   return 'ok';
 end $$;
 grant execute on function public.attach_bill(uuid, text, text) to anon, authenticated;
+
+-- 7. Giữ kín cài đặt riêng của tiệm: khách không đọc được danh sách khách hàng và khoá private_*
+drop policy if exists "anyone reads settings" on public.settings;
+create policy "anyone reads settings" on public.settings for select to anon, authenticated
+  using ((key <> 'customers' and key not like 'private\_%') or public.is_staff());

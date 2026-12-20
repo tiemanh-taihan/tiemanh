@@ -197,7 +197,7 @@ function shell(){
   $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
   const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))TAB=h;
 }
-async function loadAll(){await Promise.all([loadOrders(),loadStockR(),loadRevs(),loadCust(),checkBillFn()]);badges()}
+async function loadAll(){await Promise.all([loadOrders(),loadStockR(),loadRevs(),loadCust(),checkBillFn(),loadSender()]);badges()}
 // Kiểm tra cơ sở dữ liệu đã có phần gửi bill chuyển khoản chưa
 async function checkBillFn(){try{const{error}=await sb.rpc('attach_bill',{p_id:'00000000-0000-4000-8000-000000000000',p_phone:'0',p_path:'x'});if(error&&(error.code==='PGRST202'||/attach_bill/.test(error.message||'')))NEED_SQL=true}catch(e){}}
 async function loadOrders(){const{data,error}=await sb.from('orders').select('id,created_at,source,status,customer_name,phone,note,total,files,layout').order('created_at',{ascending:false}).limit(1000);if(!error)ORDERS=data||[];else toast('Không tải được đơn: '+error.message)}
@@ -331,7 +331,12 @@ function shipRow(o){const L=o.layout||{},lines=L.lines||[];
 // Theo mẫu file in đơn CJ của tiệm: 3 cột đầu là khách, phần người gửi giữ nguyên
 const SHIP_COLS=[['name','받는분성명'],['phone','받는분전화번호'],['addr','받는분주소(전체, 분할)'],['msg1','배송메세지1'],['item1','품목명'],['sName','보내는분성명'],['sPhone','보내는분전화번호'],['sAddr','보내는분주소(전체, 분할)'],['fare','운임구분'],['box','박스타입'],['fee','기본운임']];
 const SENDER_F=[['sName','Tên người gửi (보내는분성명)'],['sPhone','SĐT người gửi'],['sAddr','Địa chỉ người gửi'],['fare','운임구분'],['box','박스타입'],['fee','기본운임']];
-function sender(){let v={};try{v=JSON.parse(localStorage.getItem('cuahangSender')||'{}')}catch(e){}const sh=STORE.shop||{};
+// Người gửi lưu trên Supabase (khoá private_sender, chỉ nhân viên đọc được) để máy nào cũng tự điền
+let SENDER_DB=null;
+async function loadSender(){try{const{data}=await sb.from('settings').select('value').eq('key','private_sender').maybeSingle();if(data&&data.value){SENDER_DB=data.value;try{localStorage.setItem('cuahangSender',JSON.stringify(data.value))}catch(e){}}}catch(e){}}
+let sndT=0;function saveSender(v){try{localStorage.setItem('cuahangSender',JSON.stringify(v))}catch(e){}
+  if(!SENDER_DB)return;SENDER_DB=v;clearTimeout(sndT);sndT=setTimeout(()=>sb.from('settings').upsert({key:'private_sender',value:v,updated_at:new Date().toISOString()}).then(({error})=>{if(error)toast('Chưa lưu người gửi lên máy chủ: '+error.message)}),600)}
+function sender(){let v={};try{v=SENDER_DB||JSON.parse(localStorage.getItem('cuahangSender')||'{}')}catch(e){}const sh=STORE.shop||{};
   return {sName:v.sName??(sh.name||''),sPhone:v.sPhone??(sh.phone||''),sAddr:v.sAddr??(sh.addr||''),fare:v.fare??'선불',box:v.box??'1',fee:v.fee??'3000'}}
 function xlsxBlob(head,rows){const X=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
   const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
@@ -355,7 +360,7 @@ function shipExport(){const d=$('#dlg');
     <div class="chips">${[['new','Mới'],['printing','Đang làm'],['done','Đang vận chuyển'],['all','Tất cả chưa giao']].map(([k,v])=>`<button class="chip${SHX.st===k?' on':''}" data-sx="${k}">${v}<b>${ORDERS.filter(o=>{const L=o.layout||{};return L.ship&&L.ship!=='pickup'&&o.status!=='cancelled'&&(k==='all'?o.status!=='delivered':o.status===k)}).length}</b></button>`).join('')}</div>
     <details style="margin-top:8px;background:#faf6f8;border-radius:12px;padding:8px 12px"><summary style="cursor:pointer;font-weight:600">📦 Người gửi (phần sau trong file, chỉ cần nhập một lần)</summary>
       <div class="g3">${SENDER_F.map(([k,l])=>`<div><label class="f">${l}</label><input class="inp" data-sd="${k}" value="${esc(sender()[k])}"></div>`).join('')}</div>
-      <p class="small muted" style="margin:6px 0 0">Lưu trên máy này, không hiện cho khách.</p></details>
+      <p class="small muted" style="margin:6px 0 0">${SENDER_DB?'Đã lưu trên máy chủ, máy nào đăng nhập quản lý cũng tự điền. Khách không xem được.':'Đang lưu trên máy này. Khách không xem được.'}</p></details>
     ${list.length?`<table style="margin-top:8px"><thead><tr><th><input type="checkbox" id="sxAll" ${chosen.length===list.length?'checked':''} aria-label="Chọn tất cả"></th><th>Mã</th><th>Người nhận</th><th>Địa chỉ</th><th>Món</th></tr></thead><tbody>
     ${list.map(o=>{const r=shipRow(o),L=o.layout||{};return `<tr><td><input type="checkbox" data-sxo="${esc(o.id)}" ${SHX.sel[o.id]?'checked':''} aria-label="Chọn đơn"></td><td class="small">#${esc(r.code)}${L.pay==='bank'&&!L.paid?'<br><span class="pay w" style="margin:0">Chưa nhận tiền</span>':''}</td><td><b>${esc(r.name)}</b><div class="small muted">${esc(r.phone)}</div></td><td class="small">${r.zip?`<b>${esc(r.zip)}</b> `:''}${esc(r.a1)}${r.a2?`<br>${esc(r.a2)}`:''}${r.island?' <span class="pay w" style="margin:0">Đảo</span>':''}${!r.a1?'<span style="color:#d8505c">Thiếu địa chỉ</span>':''}</td><td class="small">${esc(r.item)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Không có đơn giao hàng nào ở mục này.</div>'}
     </div><div class="df" style="flex-wrap:wrap"><span class="small muted sp">Đã chọn ${chosen.length} đơn</span>
@@ -365,7 +370,7 @@ function shipExport(){const d=$('#dlg');
     $$('[data-sxo]',d).forEach(c=>c.onchange=()=>{SHX.sel[c.dataset.sxo]=c.checked;draw()});
     const all=$('#sxAll',d);if(all)all.onchange=()=>{list.forEach(o=>SHX.sel[o.id]=all.checked);draw()};
     const rows=()=>{const S=sender();return chosen.map(o=>{const r={...shipRow(o),msg1:'',item1:'',...S};return SHIP_COLS.map(([k])=>r[k])})};
-    $$('[data-sd]',d).forEach(el=>el.oninput=()=>{const v=sender();v[el.dataset.sd]=el.value;try{localStorage.setItem('cuahangSender',JSON.stringify(v))}catch(e){}});
+    $$('[data-sd]',d).forEach(el=>el.oninput=()=>{const v=sender();v[el.dataset.sd]=el.value;saveSender(v)});
     const c=$('#sxCopy',d);if(c)c.onclick=()=>copyText([SHIP_COLS.map(x=>x[1]),...rows()].map(r=>r.map(v=>String(v).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n'),`Đã sao chép ${chosen.length} đơn. Dán vào Excel là ra bảng.`);
     const x=$('#sxXlsx',d);if(x)x.onclick=()=>{const t=new Date(),n=`don-van-chuyen-${t.getFullYear()}${String(t.getMonth()+1).padStart(2,'0')}${String(t.getDate()).padStart(2,'0')}.xlsx`;const a=document.createElement('a');a.href=URL.createObjectURL(xlsxBlob(SHIP_COLS.map(x=>x[1]),rows()));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Đã tải '+n)};
     const m=$('#sxMove',d);if(m)m.onclick=async()=>{m.disabled=true;let ok=0;for(const o of chosen){const{error}=await sb.from('orders').update({status:'done'}).eq('id',o.id);if(!error){o.status='done';ok++}}toast(`Đã chuyển ${ok} đơn sang “Đang vận chuyển”`);await loadStockR();badges();vDon();draw()};

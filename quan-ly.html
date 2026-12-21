@@ -220,7 +220,7 @@ async function saveStore(msg='Đã lưu ✓'){
   const{error}=await sb.from('settings').upsert({key:'store',value:STORE,updated_at:new Date().toISOString()});
   if(error){toast('Lưu chưa được: '+error.message,4000);return false}
   try{localStorage.setItem('cuahangStore',JSON.stringify(STORE))}catch(e){}toast(msg);return true}
-function sqlNote(){return NEED_SQL?`<div class="alert"><b>Cần chạy bản cập nhật cơ sở dữ liệu một lần</b> để dùng kho hàng, đánh giá, tra cứu đơn, gửi bill chuyển khoản và tài khoản khách.<br>Mở <a href="https://supabase.com/dashboard/project/kpudxfyrvniqukpfeuav/sql/new" target="_blank" rel="noopener">Supabase › SQL Editor</a>, bấm nút dưới để sao chép, dán vào rồi bấm <b>Run</b>. Xong tải lại trang này.<div style="margin-top:8px"><button class="btn sm" id="cpSql">📋 Sao chép đoạn cập nhật</button></div></div>`:''}
+function sqlNote(always){return !NEED_SQL&&always?`<div class="alert" style="background:#f3f6ff;border-color:#d8e0ff"><b>🛠️ Cập nhật cơ sở dữ liệu</b><br><span class="small">Mỗi khi được báo có tính năng mới cần cập nhật, bấm nút dưới để sao chép, mở <a href="https://supabase.com/dashboard/project/kpudxfyrvniqukpfeuav/sql/new" target="_blank" rel="noopener">Supabase › SQL Editor</a>, dán vào rồi bấm <b>Run</b>. Chạy lại nhiều lần cũng không sao.</span><div style="margin-top:8px"><button class="btn sm" id="cpSql">📋 Sao chép đoạn cập nhật</button></div></div>`:NEED_SQL?`<div class="alert"><b>Cần chạy bản cập nhật cơ sở dữ liệu một lần</b> để dùng kho hàng, đánh giá, tra cứu đơn, gửi bill chuyển khoản và tài khoản khách.<br>Mở <a href="https://supabase.com/dashboard/project/kpudxfyrvniqukpfeuav/sql/new" target="_blank" rel="noopener">Supabase › SQL Editor</a>, bấm nút dưới để sao chép, dán vào rồi bấm <b>Run</b>. Xong tải lại trang này.<div style="margin-top:8px"><button class="btn sm" id="cpSql">📋 Sao chép đoạn cập nhật</button></div></div>`:''}
 document.addEventListener('click',async e=>{if(e.target.id==='cpSql'){try{const t=await fetch('supabase/cap-nhat-cua-hang.sql',{cache:'no-store'}).then(r=>r.text());await navigator.clipboard.writeText(t);toast('Đã sao chép. Dán vào SQL Editor rồi bấm Run.')}catch(err){toast('Không sao chép được, mở file supabase/cap-nhat-cua-hang.sql trên GitHub')}}});
 
 // ---------- tổng quan ----------
@@ -700,7 +700,7 @@ function linkStock(id){
 function vKho(){
   if(!STOCKR){$('#m').innerHTML=`<div class="ph"><h1>Kho hàng</h1></div>${sqlNote()}`;return}
   const low=STOCKR.filter(r=>r.qty<=r.low);
-  $('#m').innerHTML=`<div class="ph"><h1>Kho hàng</h1><button class="btn pri" id="addS">＋ Thêm loại hàng</button></div>${sqlNote()}
+  $('#m').innerHTML=`<div class="ph"><h1>Kho hàng</h1><button class="btn pri" id="addS">＋ Thêm loại hàng</button></div>${sqlNote(1)}
   ${low.length?`<div class="alert">⚠️ <b>${low.length} loại sắp hết:</b> ${low.map(r=>esc(r.name)+' (còn '+r.qty+')').join(', ')}</div>`:''}
   <div class="card" style="overflow-x:auto"><p class="small muted" style="margin-top:0">Mỗi đơn mới tự trừ kho theo lựa chọn của khách, huỷ đơn thì cộng lại. Hết hàng thì khách thấy “Hết hàng”. Bấm <b>🔗 Gắn sản phẩm</b> để chọn loại hàng này dùng cho những sản phẩm nào.</p>
   <table><tr><th>Loại hàng</th><th class="num">Còn</th><th class="num">Báo khi ≤</th><th>Nhập thêm</th><th>Dùng cho</th><th></th></tr>

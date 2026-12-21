@@ -113,6 +113,8 @@ dialog.wide{width:min(1100px,98vw)}
 .dzl button.on{border-color:var(--pink);background:var(--pinkS)}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.gal .gi{border:1.5px solid var(--line);border-radius:14px;padding:6px;background:#fff;position:relative}.gal .gi.ck{border-color:var(--pink);background:#fff6f9}
 .gal .gi img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}.gal .gi .inp{min-height:32px;padding:4px 8px;font-size:13px;margin-top:4px}.gal .gi .tp{display:flex;align-items:center;gap:6px;margin-top:4px}.gal .gi .tp b{flex:1}
+.gal .gi .mo{display:flex;gap:4px;margin-top:4px}.gal .gi .mo span,.gal .gi .mo label{position:relative;width:34px;height:34px;border-radius:8px;overflow:hidden;flex:none}.gal .gi .mo img{width:100%;height:100%;object-fit:cover}.gal .gi .mo i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px;background:rgba(0,0,0,.3)}
+.gal .gi .mo b{position:absolute;right:0;top:0;background:rgba(0,0,0,.6);color:#fff;font-size:9px;width:14px;height:14px;display:grid;place-items:center;cursor:pointer;border-radius:0 0 0 6px}.gal .gi .mo label{border:1.5px dashed #f0c3d3;display:grid;place-items:center;color:var(--pinkD);font-weight:700;cursor:pointer}
 .gal .gi .row2{display:grid;grid-template-columns:1fr 1fr;gap:4px}.gal .gi label.s{font-size:11px;color:var(--mut)}
 .dzs{display:flex;gap:10px;flex-wrap:wrap}.dzs .it{width:120px}.dzs .it img{width:120px;height:120px;object-fit:contain;background:#fff;border-radius:10px;box-shadow:var(--sh)}
 dialog::backdrop{background:rgba(74,63,75,.4)}
@@ -561,6 +563,7 @@ function editProduct(i){
 }
 // Kho mẫu chọn nhiều: tải nhiều ảnh một lần, gắn nhóm, số ảnh khách cần gửi, giá cộng thêm
 function vidErr(err){const m=String(err&&err.message||err||'');return /mime|type|size|exceed|large|allowed/i.test(m)?'Kho ảnh chưa nhận video. Chạy đoạn cập nhật trong Supabase (mục Kho hàng) rồi thử lại.':/50 MB/.test(m)?m:'Không tải được video: '+m}
+async function mkMedia(f){const vf=isVideoFile(f),src=vf?await videoPoster(f):f,vid=vf?await uploadVideo(f,'mau'):'';const img=await uploadPublic(src,'mau',1400),th=await uploadPublic(src,'mau',420);return {img,th,...(vid?{vid}:{})}}
 function editGallery(src,onSave){
   const G=JSON.parse(JSON.stringify(src||{}));G.items=G.items||[];G.groups=G.groups||[];G.min=G.min||1;G.max=G.max==null?30:G.max;G.n=G.n==null?1:G.n;
   const d=$('#dlg2');let F='',CK={},busy=false;
@@ -570,7 +573,7 @@ function editGallery(src,onSave){
     <div class="g3"><div><label class="f">Các nhóm (cách nhau bằng dấu phẩy)</label><input class="inp" id="gGr" value="${esc(G.groups.join(', '))}" placeholder="Sinh nhật, Cặp đôi, Gia đình"></div>
     <div><label class="f">Khách chọn ít nhất / nhiều nhất</label><div class="row" style="flex-wrap:nowrap"><input class="inp" type="number" min="1" id="gMin" value="${G.min}"><input class="inp" type="number" min="1" id="gMax" value="${G.max}"></div></div>
     <div><label class="f">Số ảnh khách gửi cho mẫu mới</label><input class="inp" type="number" min="0" max="10" id="gN" value="${G.n}"></div></div>
-    <div class="row" style="margin-top:12px"><label class="btn pri" style="cursor:pointer">${busy?esc(busy):'＋ Tải nhiều mẫu lên'}<input type="file" accept="image/*,video/*" multiple hidden id="gUp" ${busy?'disabled':''}></label><span class="small muted">Chọn một lúc nhiều ảnh hoặc video (vd 100 mẫu). Mẫu tự đánh số theo thứ tự. Video tối đa 50 MB, web tự lấy một khung hình làm ảnh bìa.</span></div>
+    <div class="row" style="margin-top:12px"><label class="btn pri" style="cursor:pointer">${busy?esc(busy):'＋ Tải nhiều mẫu lên'}<input type="file" accept="image/*,video/*" multiple hidden id="gUp" ${busy?'disabled':''}></label><span class="small muted">Chọn một lúc nhiều ảnh hoặc video (vd 100 mẫu), mỗi file thành một mẫu, tự đánh số. Muốn một mẫu có 2–3 file thì bấm ＋ nhỏ dưới ảnh mẫu đó. Video tối đa 50 MB.</span></div>
     <div class="chips" style="margin-top:12px">${[['','Tất cả',G.items.length],...G.groups.map(g=>[g,g,G.items.filter(x=>x.g===g).length]),['_','Chưa có nhóm',G.items.filter(x=>!x.g).length]].map(([k,l,n])=>`<button class="chip${F===k?' on':''}" data-gf="${esc(k)}">${esc(l)}<b>${n}</b></button>`).join('')}</div>
     <div class="row" style="margin-top:8px;background:#faf6f8;border-radius:12px;padding:8px 10px"><label class="tog"><input type="checkbox" id="gAll" ${list.length&&list.every(x=>CK[x.id])?'checked':''}>Chọn tất cả đang xem</label><span class="small"><b>${nck}</b> mẫu đã tick:</span>
       <select class="inp" id="gSetG" style="width:auto"><option value="">Gán vào nhóm…</option>${G.groups.map(g=>`<option>${esc(g)}</option>`).join('')}<option value="_">(Bỏ nhóm)</option></select>
@@ -578,6 +581,7 @@ function editGallery(src,onSave){
       <span class="sp"></span><button class="btn sm del" id="gDel" ${nck?'':'disabled'}>Xoá mẫu đã tick</button></div>
     <div class="gal">${list.map(x=>`<div class="gi${CK[x.id]?' ck':''}" data-id="${esc(x.id)}"><img src="${esc(imgUrl(x.th||x.img))}" alt="" loading="lazy">${vidUrl(x.vid)?`<a href="${esc(x.vid)}" target="_blank" rel="noopener" style="position:absolute;left:12px;top:12px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px;text-decoration:none">▶ Video</a>`:''}
       <div class="tp"><input type="checkbox" data-ck aria-label="Tick mẫu" ${CK[x.id]?'checked':''}><b>#</b><input class="inp" data-no value="${esc(x.no)}" style="width:62px;margin:0"><label title="Hiện cho khách" style="font-size:12px;display:flex;align-items:center;gap:3px;white-space:nowrap"><input type="checkbox" data-vis ${x.on!==false?'checked':''}>Hiện</label></div>
+      <div class="mo">${(x.more||[]).map((m,j)=>`<span><img src="${esc(imgUrl(m.th||m.img))}" alt="">${vidUrl(m.vid)?'<i>▶</i>':''}<b data-mx="${j}" title="Bỏ file này">✕</b></span>`).join('')}${(x.more||[]).length<2?`<label title="Thêm ảnh/video cho mẫu này (tối đa 3 file)">＋<input type="file" accept="image/*,video/*" hidden data-madd></label>`:''}</div>
       <select class="inp" data-g><option value="">— Nhóm —</option>${G.groups.map(g=>`<option ${x.g===g?'selected':''}>${esc(g)}</option>`).join('')}</select>
       <div class="row2"><div><label class="s">Số ảnh</label><input class="inp" type="number" min="0" max="10" data-n value="${x.n==null?1:x.n}"></div><div><label class="s">Cộng thêm</label><input class="inp" type="number" step="500" data-a value="${+x.add||0}"></div></div></div>`).join('')||'<div class="empty">Chưa có mẫu nào ở đây.</div>'}</div>
     </div><div class="df"><button class="btn" data-x>Huỷ</button><button class="btn pri" id="gSave">Xong</button></div>`;
@@ -592,10 +596,12 @@ function editGallery(src,onSave){
     $$('.gi',d).forEach(c=>{const x=G.items.find(y=>y.id===c.dataset.id);
       $('[data-ck]',c).onchange=e=>{CK[x.id]=e.target.checked;c.classList.toggle('ck',e.target.checked)};
       $('[data-no]',c).oninput=e=>x.no=e.target.value.trim();$("[data-vis]",c).onchange=e=>x.on=e.target.checked;
+      $$('[data-mx]',c).forEach(b=>b.onclick=()=>{x.more.splice(+b.dataset.mx,1);draw()});
+      const ma=$('[data-madd]',c);if(ma)ma.onchange=async()=>{const f=ma.files[0];ma.value='';if(!f||busy)return;busy='Đang tải file cho mẫu #'+x.no+'…';draw();try{x.more=x.more||[];x.more.push(await mkMedia(f))}catch(err){toast(isVideoFile(f)?vidErr(err):'Không tải được ảnh',6000)}busy=false;draw()};
       $('[data-g]',c).onchange=e=>x.g=e.target.value;$('[data-n]',c).oninput=e=>x.n=Math.max(0,Math.min(10,+e.target.value||0));$('[data-a]',c).oninput=e=>x.add=+e.target.value||0});
     $('#gUp',d).onchange=async e=>{const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));if(!fs.length)return;let ok=0;
       for(let k=0;k<fs.length;k++){busy=`Đang tải ${k+1}/${fs.length}…`;draw();
-        try{const f=fs[k],vf=isVideoFile(f),src=vf?await videoPoster(f):f,vid=vf?await uploadVideo(f,'mau'):'';const img=await uploadPublic(src,'mau',1400),th=await uploadPublic(src,'mau',420);G.items.push({id:uid('g'),no:String(nextNo()),img,th,...(vid?{vid}:{}),g:(F&&F!=='_')?F:'',n:G.n,add:0,on:true});ok++}catch(err){if(isVideoFile(fs[k]))toast(vidErr(err),6000)}}
+        try{const m=await mkMedia(fs[k]);G.items.push({id:uid('g'),no:String(nextNo()),...m,g:(F&&F!=='_')?F:'',n:G.n,add:0,on:true});ok++}catch(err){if(isVideoFile(fs[k]))toast(vidErr(err),6000)}}
       busy=false;draw();toast(`Đã thêm ${ok} mẫu${ok<fs.length?`, ${fs.length-ok} ảnh lỗi`:''}`)};
     $('#gSave',d).onclick=()=>{if(busy){toast('Đợi tải ảnh xong nhé');return}if(G.max<G.min)G.max=G.min;G.items.forEach(x=>{x.no=String(x.no||'').trim()||String(nextNo())});onSave(G);d.close();toast('Nhớ bấm “Lưu sản phẩm” để lưu kho mẫu')};
   };draw();d.showModal()}

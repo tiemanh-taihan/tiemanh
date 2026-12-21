@@ -628,7 +628,7 @@ function viewCart(){
     <label class="f">Thanh toán</label><div class="radio">
       ${hasBank?`<label><input type="radio" name="pay" value="bank" ${CO.pay==='bank'?'checked':''}><span>🏦 Chuyển khoản trước</span>${bankPct()?`<b style="color:var(--pinkD)">Giảm ${bankPct()}%</b>`:''}</label>`:''}
       <label><input type="radio" name="pay" value="cod" ${CO.pay==='cod'?'checked':''}><span>💵 Trả tiền khi nhận hàng</span></label></div>
-    <p class="small" id="bankNote" style="background:var(--mintS);border-radius:12px;padding:8px 12px;margin:8px 0 0" ${CO.pay==='bank'&&hasBank?'':'hidden'}>🧾 Đặt xong, bạn chuyển khoản rồi <b>gửi ảnh bill</b> và <b>nhắn tiệm</b> để nhân viên xác nhận. Tiệm xác nhận nhận tiền xong mới làm đơn.</p><div id="bankCart"></div>
+    <p class="small" id="bankNote" style="background:var(--mintS);border-radius:12px;padding:8px 12px;margin:8px 0 0" ${CO.pay==='bank'&&hasBank?'':'hidden'}>🧾 Bạn chuyển khoản vào tài khoản dưới đây, <b>tải ảnh bill</b> lên rồi bấm Đặt hàng. Nhân viên xác nhận đã nhận tiền xong tiệm mới làm đơn.</p><div id="bankCart"></div>
     <label class="f" for="kno">Ghi chú</label><textarea class="inp" id="kno" maxlength="500" placeholder="Cần gấp ngày nào, muốn tiệm gọi giờ nào…">${esc(CO.note)}</textarea>
     <div id="sum" style="margin-top:14px"></div>
     <button class="btn pri" id="bOrder" style="width:100%;margin-top:12px">Đặt hàng</button>
@@ -641,7 +641,7 @@ function viewCart(){
       <b>${money(lineTotal(c))}</b></div>`).join('');
     const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee();
     $('#sum').innerHTML=`<div class="sum"><span>Tiền hàng</span><span>${money(sub)}</span></div><div class="sum"><span>Phí giao hàng</span><span>${fee?money(fee):'0'}</span></div>${discOf(sub)?`<div class="sum" style="color:var(--pinkD);font-weight:700"><span>Giảm ${bankPct()}% chuyển khoản trước</span><span>−${money(discOf(sub))}</span></div>`:''}<div class="sum t"><span>Tổng cộng</span><span>${money(sub+fee-discOf(sub))}</span></div>${CO.pay!=='bank'&&bankPct()&&$('input[name=pay][value=bank]')?`<p class="small" style="color:var(--pinkD);margin:6px 0 0">💡 Chuyển khoản trước được giảm ${bankPct()}% (−${money(Math.round(sub*bankPct()/100))})</p>`:''}`;
-    $('#addrBox').hidden=CO.ship==='pickup';const bc=$('#bankCart');if(bc)bc.innerHTML=CO.pay==='bank'?bankInfo(sub+fee-discOf(sub)):'';
+    $('#addrBox').hidden=CO.ship==='pickup';const bc=$('#bankCart');if(bc){bc.innerHTML=CO.pay==='bank'?bankInfo(sub+fee-discOf(sub),(CO.name||'').trim()?`${CO.name.trim()} ${krPhone(CO.phone||'')}`.trim():'Tên + số điện thoại của bạn')+`<div style="margin-top:10px"><b>Ảnh bill chuyển khoản <span style="color:var(--pinkD)">*</span></b><div class="billup" id="cBill"></div></div>`:'';if(CO.pay==='bank')cartBill()}
     $$('[data-q]').forEach(b=>b.onclick=()=>{const c=CART[+b.dataset.i];c.qty=Math.max(1,c.qty+ +b.dataset.q);saveCart();draw()});
     $$('[data-rm]').forEach(b=>b.onclick=()=>{CART.splice(+b.dataset.rm,1);saveCart();CART.length?draw():viewCart()});
   };
@@ -662,6 +662,14 @@ function viewCart(){
   $$('input[name=pay]').forEach(r=>r.onchange=()=>{CO.pay=r.value;keep();draw();$('#bankNote').hidden=CO.pay!=='bank'});
   $('#bOrder').onclick=placeOrder;draw();
 }
+// Bill chuyển khoản tải lên ngay ở giỏ hàng (trước khi đặt), đặt xong web gắn bill vào đơn
+let CBILL=null;
+function cartBill(){const box=$('#cBill');if(!box)return;const B=CBILL;
+  box.innerHTML=`${B&&B.url?`<img src="${esc(B.url)}" alt="Bill">`:''}<label class="btn ${B&&B.path?'':'pri'} sm" style="cursor:pointer">${B&&B.path?'Đổi ảnh bill':B&&B.busy?'Đang tải…':'🧾 Tải ảnh bill'}<input type="file" accept="image/*" hidden></label>${B&&B.path?'<span class="billok">✓ Đã có bill</span>':B&&B.err?'<span class="billerr">Tải chưa được, thử lại nhé</span>':'<span class="small muted">Chụp màn hình chuyển khoản rồi tải lên</span>'}`;
+  $('input',box).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>25*1024*1024){toast('Ảnh lớn quá 25 MB');return}
+    CBILL={url:URL.createObjectURL(f),busy:true};cartBill();
+    try{if(!sb)throw new Error('offline');const ext=(f.name.match(/\.(jpe?g|png|webp|gif|bmp)$/i)||[,'jpg'])[1].toLowerCase(),path=`orders/${SESSION}/bill-${uid()}.${ext}`;
+      const{error}=await sb.storage.from('photos').upload(path,f,{contentType:f.type||'image/jpeg'});if(error)throw error;CBILL.path=path}catch(err){CBILL.err=true}CBILL.busy=false;cartBill()}}
 // Ô tìm địa chỉ Hàn của Kakao (miễn phí, không cần khoá)
 function loadPostcode(){if(window.daum&&daum.Postcode)return Promise.resolve();return loadPostcode.p||(loadPostcode.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';s.onload=()=>res();s.onerror=()=>{loadPostcode.p=null;rej(new Error('postcode'))};document.head.append(s)}))}
 async function placeOrder(){
@@ -670,6 +678,7 @@ async function placeOrder(){
   if(!isKrPhone(CO.phone)){toast('Số điện thoại Hàn chưa đúng, ví dụ 010-1234-5678');$('#kp').focus();return}
   if(CO.ship!=='pickup'&&CO.addr1.length<5){toast('Bạn bấm “Tìm địa chỉ” hoặc gõ địa chỉ nhận hàng nhé');$('#ka1').focus();return}
   if(!sb){toast('Không kết nối được, bạn thử lại sau nhé');return}
+  if(CO.pay==='bank'&&STORE.shop.bankAcct){if(CBILL&&CBILL.busy){toast('Ảnh bill đang tải lên, bạn đợi chút nhé');return}if(!(CBILL&&CBILL.path)){toast('Bạn chuyển khoản rồi tải ảnh bill lên trước khi đặt nhé');const c=$('#cBill');c&&c.scrollIntoView({block:'center'});return}}
   b.disabled=true;b.textContent='Đang gửi đơn…';
   const id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
   const sub=CART.reduce((a,c)=>a+lineTotal(c),0),fee=shipFee(),disc=discOf(sub);
@@ -679,7 +688,8 @@ async function placeOrder(){
     const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:CO.name,phone:CO.phone,note:note.slice(0,2000),total:sub+fee-disc,
       layout:{v:2,lines,ship:CO.ship,addr:CO.addr,addr1:CO.ship!=='pickup'?CO.addr1:'',addr2:CO.ship!=='pickup'?CO.addr2:'',zip:CO.zip||'',pay:CO.pay,shipFee:fee,sub,disc,note:CO.note},files:lines.flatMap(l=>l.files)});
     if(error)throw error;
-    sessionStorage.setItem('cuahangLast',JSON.stringify({id,total:sub+fee-disc,pay:CO.pay,phone:CO.phone}));
+    let billOk=false;if(CO.pay==='bank'&&CBILL&&CBILL.path){try{const r=await sb.rpc('attach_bill',{p_id:id,p_phone:CO.phone,p_path:CBILL.path});billOk=!r.error&&r.data==='ok'}catch(e){}}
+    sessionStorage.setItem('cuahangLast',JSON.stringify({id,total:sub+fee-disc,pay:CO.pay,phone:CO.phone,bill:billOk}));if(billOk)CBILL=null;
     CART=[];saveCart();CO.note='';location.hash='#/xong/'+id;
   }catch(e){toast('Gửi đơn chưa được: '+(e.message||e));b.disabled=false;b.textContent='Đặt hàng'}
 }
@@ -688,9 +698,9 @@ function viewDone(id){
   const s=STORE.shop,bank=last.id===id&&last.pay==='bank';
   $('#app').innerHTML=`<div class="empty" style="max-width:520px;margin:0 auto"><div class="big">🎉</div><h1 style="font-size:24px">Đặt hàng thành công!</h1>
   <p>Mã đơn của bạn: <b style="font-size:20px;color:var(--pinkD)">#${esc(orderCode(id))}</b><br>Tiệm sẽ liên hệ xác nhận sớm nhất.</p>
-  ${bank?`<div class="bank" style="text-align:left;padding:0;background:none">${bankInfo(last.total,orderCode(id))}
-    <ol class="bsteps"><li>Chuyển khoản đúng <b>${last.total?money(last.total):'số tiền'}</b>, nội dung ghi mã đơn <b>${esc(orderCode(id))}</b>.</li>
-    <li>Tải ảnh bill (ảnh chụp màn hình chuyển khoản) lên đây:<div class="billup" id="billUp"></div></li>
+  ${bank?`<div class="bank" style="text-align:left;padding:0;background:none">${last.bill?'':bankInfo(last.total,orderCode(id))}
+    ${last.bill?`<p class="billok" style="margin:12px 0 0">🧾 Đơn đang chờ nhân viên xác nhận chuyển khoản. Tiệm đã nhận ảnh bill của bạn.</p><ol class="bsteps">`:`<ol class="bsteps"><li>Chuyển khoản đúng <b>${last.total?money(last.total):'số tiền'}</b>, nội dung ghi mã đơn <b>${esc(orderCode(id))}</b>.</li>
+    <li>Tải ảnh bill (ảnh chụp màn hình chuyển khoản) lên đây:<div class="billup" id="billUp"></div></li>`}
     <li><b>Nhắn tiệm</b> kèm mã đơn <b>#${esc(orderCode(id))}</b> để nhân viên xác nhận đã nhận tiền.${chatLinks()}</li></ol>
     <p class="small muted" style="margin:10px 0 0">Nhân viên xác nhận xong tiệm mới bắt đầu làm đơn. Bạn xem trạng thái ở mục Tra cứu đơn.</p></div>`:''}
   <p class="row" style="justify-content:center;margin-top:18px"><a class="btn mint" href="#/don">📦 Xem trạng thái đơn</a><a class="btn" href="#/sp">Mua tiếp</a></p></div>`;

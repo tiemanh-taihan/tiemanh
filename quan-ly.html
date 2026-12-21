@@ -129,9 +129,9 @@ dialog .df{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;borde
 .imgs .it .rm{right:3px}.imgs .it .mv{left:3px}
 .imgs .add,.dzs .add{width:86px;height:86px;border-radius:12px;border:2px dashed #f0c3d3;display:grid;place-items:center;cursor:pointer;color:var(--pinkD);font-weight:700;text-align:center;font-size:13px}
 .opt{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:#fffcfd}
-.ch{display:grid;grid-template-columns:44px 1fr 110px 1fr 34px;gap:6px;margin-top:6px;align-items:center}
+.ch{display:grid;grid-template-columns:44px 1fr 100px 80px 1fr 34px;gap:6px;margin-top:6px;align-items:center}
 .chi{position:relative;width:44px;height:44px;border-radius:10px;border:2px dashed #f0c3d3;display:grid;place-items:center;cursor:pointer;overflow:hidden;font-size:16px;color:var(--pinkD)}.chi img{width:100%;height:100%;object-fit:cover}.chi b{position:absolute;top:0;right:0;background:rgba(74,63,75,.75);color:#fff;font-size:10px;width:16px;height:16px;display:grid;place-items:center;border-bottom-left-radius:6px}
-@media(max-width:560px){.ch{grid-template-columns:44px 1fr 90px 34px}.ch select{grid-column:1/-1;grid-row:2}}
+@media(max-width:560px){.ch{grid-template-columns:44px 1fr 80px 64px 34px}.ch select{grid-column:1/-1;grid-row:2}}
 .ib{border:0;background:none;cursor:pointer;font-size:16px;width:34px;height:34px;border-radius:50%}
 .ib:hover{background:var(--pinkS)}
 /* kho */
@@ -507,9 +507,9 @@ function editProduct(i){
     <div class="row" style="margin-top:12px"><label class="tog"><input type="checkbox" data-b="hot" ${E.hot?'checked':''}>🔥 Hot theo mùa</label><label class="tog m"><input type="checkbox" data-b="on" ${E.on!==false?'checked':''}>Hiện trên web</label><label class="tog"><input type="checkbox" data-b="soldout" ${E.soldout?'checked':''}>Tạm hết hàng</label></div>
     <h3 style="margin-top:18px;font-size:16px">Lựa chọn cho khách</h3><p class="small muted" style="margin:2px 0 0">Ví dụ: Kích thước, Hình dạng, Màu khung, Ép plastic. Mỗi lựa chọn có thể có ảnh riêng (bấm 📷), cộng thêm tiền và trừ kho. Khách bấm lựa chọn nào thì ảnh lớn đổi sang ảnh đó.</p>
     ${E.opts.map((op,oi)=>`<div class="opt"><div class="row"><input class="inp sp" data-opn="${oi}" value="${esc(op.name)}" placeholder="Tên lựa chọn (vd: Kích thước)" style="max-width:320px"><span class="sp"></span><button class="ib" data-delop="${oi}" title="Xoá lựa chọn này" aria-label="Xoá lựa chọn">🗑</button></div>
-      <div class="ch small muted" style="margin-top:8px"><span>Ảnh</span><span>Tên</span><span>Cộng thêm</span><span>Trừ kho</span><span></span></div>
-      ${op.choices.map((c,ci)=>`<div class="ch"><label class="chi" title="Ảnh cho lựa chọn này">${imgUrl(c.img)?`<img src="${esc(imgUrl(c.img))}" alt=""><b data-cimgx="${oi}.${ci}" title="Bỏ ảnh">✕</b>`:"📷"}<input type="file" accept="image/*" hidden data-cimg="${oi}.${ci}"></label><input class="inp" data-cl="${oi}.${ci}" value="${esc(c.label)}" placeholder="vd: 10 × 15 cm"><input class="inp" type="number" step="500" data-ca="${oi}.${ci}" value="${+c.add||0}"><select class="inp" data-cs="${oi}.${ci}">${stockOpts(c.stock)}</select><button class="ib" data-delc="${oi}.${ci}" aria-label="Xoá">✕</button></div>`).join('')}
-      <button class="btn sm" data-addc="${oi}" style="margin-top:8px">＋ Thêm mục chọn</button></div>`).join('')}
+      <div class="ch small muted" style="margin-top:8px"><span>Ảnh</span><span>Tên</span><span>Cộng thêm</span><span title="Khách phải đặt ít nhất bấy nhiêu cái khi chọn mục này">Tối thiểu</span><span>Trừ kho</span><span></span></div>
+      ${op.choices.map((c,ci)=>`<div class="ch"><label class="chi" title="Ảnh cho lựa chọn này">${imgUrl(c.img)?`<img src="${esc(imgUrl(c.img))}" alt=""><b data-cimgx="${oi}.${ci}" title="Bỏ ảnh">✕</b>`:"📷"}<input type="file" accept="image/*" hidden data-cimg="${oi}.${ci}"></label><input class="inp" data-cl="${oi}.${ci}" value="${esc(c.label)}" placeholder="vd: 10 × 15 cm"><input class="inp" type="number" step="500" data-ca="${oi}.${ci}" value="${+c.add||0}"><input class="inp" type="number" min="0" data-cmin="${oi}.${ci}" value="${+c.min||''}" placeholder="—" title="Tối thiểu"><select class="inp" data-cs="${oi}.${ci}">${stockOpts(c.stock)}</select><button class="ib" data-delc="${oi}.${ci}" aria-label="Xoá">✕</button></div>`).join('')}
+      <button class="btn sm" data-addc="${oi}" style="margin-top:8px">＋ Thêm mục chọn</button>${op.choices.some(c=>a4Fit(c.label))?`<button class="btn sm" data-a4="${oi}" style="margin-top:8px" title="Điền ô Tối thiểu = số ảnh xếp vừa 1 tờ A4">📄 Tối thiểu = đủ 1 tờ A4</button>`:''}</div>`).join('')}
     <button class="btn sm" id="addop" style="margin-top:10px">＋ Thêm lựa chọn</button>
     </div><div class="df">${i>=0?`<button class="btn del" id="pdel">Xoá sản phẩm</button><span class="sp"></span>`:''}<button class="btn" data-x>Huỷ</button><button class="btn pri" id="psave">Lưu sản phẩm</button></div>`;
     $$('[data-x]',d).forEach(b=>b.onclick=()=>d.close());
@@ -542,6 +542,8 @@ function editProduct(i){
     const ci=s=>s.split('.').map(Number);
     $$('[data-cl]',d).forEach(el=>el.oninput=()=>{const[a,b]=ci(el.dataset.cl);E.opts[a].choices[b].label=el.value});
     $$('[data-ca]',d).forEach(el=>el.oninput=()=>{const[a,b]=ci(el.dataset.ca);E.opts[a].choices[b].add=+el.value||0});
+    $$('[data-cmin]',d).forEach(el=>el.oninput=()=>{const[a,b]=ci(el.dataset.cmin);const v=Math.max(0,Math.round(+el.value||0));if(v)E.opts[a].choices[b].min=v;else delete E.opts[a].choices[b].min});
+    $$('[data-a4]',d).forEach(el=>el.onclick=()=>{E.opts[+el.dataset.a4].choices.forEach(c=>{const n=a4Fit(c.label);if(n)c.min=n});draw();toast('Đã điền tối thiểu theo tờ A4. Sửa lại số nào chưa đúng với cách tiệm xếp ảnh.',4500)});
     $$('[data-cs]',d).forEach(el=>el.onchange=()=>{const[a,b]=ci(el.dataset.cs);if(el.value==='__keep')return;E.opts[a].choices[b].stock=el.value||undefined});
     $$('[data-cimg]',d).forEach(el=>el.onchange=async()=>{if(!el.files[0])return;const[a,b]=ci(el.dataset.cimg);toast('Đang tải ảnh…');try{E.opts[a].choices[b].img=await uploadPublic(el.files[0],'products');draw()}catch(err){toast('Không tải được ảnh')}});
     $$('[data-cimgx]',d).forEach(el=>el.onclick=e=>{e.preventDefault();const[a,b]=ci(el.dataset.cimgx);delete E.opts[a].choices[b].img;draw()});

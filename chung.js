@@ -114,6 +114,9 @@ function catOf(id){return STORE.cats.find(c=>c.id===id)}
 function priceFrom(p){let n=Number(p.price)||0;p.opts.forEach(op=>{const a=op.choices.map(c=>Number(c.add)||0);if(a.length)n+=Math.min(...a)});return n}
 function cover(p){return imgUrl((p.imgs||[]).find(u=>imgUrl(u)))||imgUrl(p.designs&&p.designs[0]&&p.designs[0].img)||imgUrl(galItems(p)[0]&&(galItems(p)[0].th||galItems(p)[0].img))}
 // Kho mẫu chọn nhiều (vd 100 mẫu chibi): khách chọn nhiều mẫu, mỗi mẫu tải ảnh riêng
+// Số ảnh cỡ này xếp vừa 1 tờ A4 (21 × 29.7 cm), vd "6 × 9 cm" → 9
+function a4Fit(label){const t=String(label||'');if(/\bA4\b/i.test(t))return 1;const m=t.replace(',', '.').match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/i);if(!m)return 0;const w=+m[1],h=+m[2];if(!w||!h)return 0;
+  return Math.max(1,Math.floor(21/w)*Math.floor(29.7/h),Math.floor(21/h)*Math.floor(29.7/w))}
 // Mỗi mẫu có 1–10 file (ảnh hoặc video); file đầu là ảnh bìa
 function galMedia(x){return [x,...((x&&x.more)||[])].filter(m=>m&&(imgUrl(m.th||m.img)||vidUrl(m.vid))).slice(0,10).map(m=>({img:m.img,th:m.th,vid:m.vid}))}
 function galItems(p){return ((p&&p.gallery&&p.gallery.items)||[]).filter(x=>x.on!==false&&x.img)}

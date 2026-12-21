@@ -428,3 +428,23 @@ begin
   end if;
   return new;
 end $$;
+
+-- 12. Đơn khách phải đủ thông tin: tên, số điện thoại, cách nhận, cách thanh toán, và địa chỉ khi gửi 택배
+create or replace function public.orders_require_info_trg() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.source = 'customer' and not public.is_staff() then
+    if length(trim(coalesce(new.customer_name,''))) < 1
+       or length(regexp_replace(coalesce(new.phone,''), '\D', '', 'g')) < 9
+       or coalesce(new.layout->>'ship','') not in ('pickup','main','island')
+       or coalesce(new.layout->>'pay','') not in ('bank','cod')
+       or (new.layout->>'ship' <> 'pickup' and (length(trim(coalesce(new.layout->>'addr1',''))) < 5
+                                               or length(trim(coalesce(new.layout->>'addr2',''))) < 1)) then
+      raise exception 'missing_info';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists orders_require_info on public.orders;
+create trigger orders_require_info before insert on public.orders
+  for each row execute function public.orders_require_info_trg();

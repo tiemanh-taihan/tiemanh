@@ -325,6 +325,8 @@ addEventListener('hashchange',route);
 // ---------- trang chủ ----------
 function pcard(p){const out=productOut(p);return `<a class="pc" href="#/sp/${encodeURIComponent(p.id)}">${thumbHtml(p)}${p.hot?'<span class="tag">🔥 Hot</span>':''}${out?'<span class="tag out">Hết hàng</span>':''}<div class="in"><b>${esc(p.name)}</b><span class="pr">${p.opts.some(o=>o.choices.some(c=>+c.add))?'từ ':''}${money(priceFrom(p))}</span></div></a>`}
 const visible=()=>STORE.products.filter(p=>p.on!==false);
+// Ảnh ô danh mục: ảnh riêng của danh mục, nếu chưa có thì lấy ảnh bìa sản phẩm đầu tiên trong danh mục
+function catCover(c){if(imgUrl(c.img))return imgUrl(c.img);const p=STORE.products.find(p=>p.cat===c.id&&p.on!==false&&cover(p));return p?cover(p):''}
 async function viewHome(){
   const s=STORE.shop,bs=STORE.banners.filter(b=>b.on!==false),hot=visible().filter(p=>p.hot);
   $('#app').innerHTML=`
@@ -332,7 +334,7 @@ async function viewHome(){
   <div class="hero"><img src="${esc(imgUrl(s.logo)||'icon-192.png')}" alt=""><div><h1 style="font-size:22px">${esc(s.name)}</h1><p>${esc(s.intro||s.slogan)}</p></div></div>
   ${hot.length?`<section class="blk"><div class="hd"><div><h2>${esc(STORE.season.title||'Hàng hot theo mùa')}</h2>${STORE.season.sub?`<div class="sub">${esc(STORE.season.sub)}</div>`:''}</div><a href="#/sp?hot=1">Xem tất cả ›</a></div><div class="grid">${hot.slice(0,8).map(pcard).join('')}</div></section>`:''}
   <section class="blk"><div class="hd"><h2>Danh mục sản phẩm</h2><a href="#/sp">Tất cả ›</a></div>
-  <div class="cats">${STORE.cats.map(c=>`<a class="cat" href="#/sp?c=${encodeURIComponent(c.id)}"><div class="ic">${imgUrl(c.img)?`<img src="${esc(imgUrl(c.img))}" alt="" loading="lazy">`:esc(c.icon||'🌸')}</div>${esc(c.name)}</a>`).join('')}</div></section>
+  <div class="cats">${STORE.cats.map(c=>{const ci=catCover(c);return `<a class="cat" href="#/sp?c=${encodeURIComponent(c.id)}"><div class="ic">${ci?`<img src="${esc(ci)}" alt="" loading="lazy">`:esc(c.icon||'🌸')}</div>${esc(c.name)}</a>`}).join('')}</div></section>
   <section class="blk" id="homeRv"></section>`;
   if(bs.length>1){let i=0;const go=n=>{i=(n+bs.length)%bs.length;$$('#bn .slide').forEach((e,k)=>e.classList.toggle('on',k===i));$$('#bn .dots button').forEach((e,k)=>e.classList.toggle('on',k===i))};$$('#bn .dots button').forEach(b=>b.onclick=e=>{e.preventDefault();go(+b.dataset.i)});route.timer=setInterval(()=>go(i+1),5000)}
   const rv=await loadReviews();const box=$('#homeRv');if(!box)return;

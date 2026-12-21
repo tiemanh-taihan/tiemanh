@@ -249,7 +249,7 @@ footer .soc{margin-top:8px}
 <header class="top"><div class="wrap">
   <a class="brand" href="#/"><img id="logo" src="mau/logo.jpg" alt=""><b id="shopName">Tiệm in Việt tại Hàn</b></a>
   <nav class="desk">
-    <a href="#/" data-r="home">Trang chủ</a><a href="#/sp" data-r="sp">Sản phẩm</a><a href="#/don" data-r="don">Tra cứu đơn</a><a href="#/danh-gia" data-r="danh-gia">Đánh giá</a><a href="#/lien-he" data-r="lien-he">Liên hệ</a>
+    <a href="#/" data-r="home">Trang chủ</a><a href="#/sp" data-r="sp">Sản phẩm</a><a href="#/don" data-r="don">Đơn của tôi</a><a href="#/danh-gia" data-r="danh-gia">Đánh giá</a><a href="#/lien-he" data-r="lien-he">Liên hệ</a>
   </nav>
   <div class="hsoc" id="hSoc"></div>
   <a class="cartBtn acctBtn" href="#/tk" aria-label="Tài khoản">👤</a>
@@ -713,7 +713,7 @@ function viewDone(id){
     ${last.bill?`<p class="billok" style="margin:12px 0 0">🧾 Đơn đang chờ nhân viên xác nhận chuyển khoản. Tiệm đã nhận ảnh bill của bạn.</p><ol class="bsteps">`:`<ol class="bsteps"><li>Chuyển khoản đúng <b>${last.total?money(last.total):'số tiền'}</b>, nội dung ghi mã đơn <b>${esc(orderCode(id))}</b>.</li>
     <li>Tải ảnh bill (ảnh chụp màn hình chuyển khoản) lên đây:<div class="billup" id="billUp"></div></li>`}
     <li><b>Nhắn tiệm</b> kèm mã đơn <b>#${esc(orderCode(id))}</b> để nhân viên xác nhận đã nhận tiền.${chatLinks()}</li></ol>
-    <p class="small muted" style="margin:10px 0 0">Nhân viên xác nhận xong tiệm mới bắt đầu làm đơn. Bạn xem trạng thái ở mục Tra cứu đơn.</p></div>`:''}
+    <p class="small muted" style="margin:10px 0 0">Nhân viên xác nhận xong tiệm mới bắt đầu làm đơn. Bạn xem trạng thái ở mục Đơn của tôi.</p></div>`:''}
   <p class="row" style="justify-content:center;margin-top:18px"><a class="btn mint" href="#/don">📦 Xem trạng thái đơn</a><a class="btn" href="#/sp">Mua tiếp</a></p></div>`;
   const bu=$('#billUp');if(bu)billUploader(bu,id,last.phone||CO.phone);
 }
@@ -727,20 +727,12 @@ function trkHtml(data){const order=['new','printing','done','delivered'];
         <div class="small">${(o.lines||[]).map(l=>`• ${esc(l.name)} × ${esc(l.qty)}${(l.opts||[]).length?` <span class="muted">(${l.opts.map(x=>esc(x.v)).join(', ')})</span>`:''}`).join('<br>')}</div>
         <div style="text-align:right;font-weight:700;margin-top:6px">${money(o.total)}</div>
         ${o.status==='delivered'?`<div style="text-align:right"><a class="btn sm mint" href="#/danh-gia">⭐ Đánh giá</a></div>`:''}</div>`}).join('');}
+function loginBox(what){return `<div class="card" style="text-align:center;padding:22px"><div style="font-size:40px">👤</div><h2 style="font-size:19px;margin:6px 0">Đăng nhập để ${what}</h2>
+  <p class="small muted">Tạo tài khoản chỉ cần ID và mật khẩu. Đơn bạn đã đặt bằng số điện thoại trước đây sẽ tự hiện khi tài khoản có cùng số điện thoại.</p>
+  <p class="row" style="justify-content:center"><a class="btn pri" href="#/tk">Đăng nhập</a><a class="btn" href="#/tk/dang-ky">Tạo tài khoản</a></p></div>`}
 function viewTrack(){
-  $('#app').innerHTML=`<div style="max-width:620px;margin:0 auto"><h1 style="margin-top:18px;font-size:24px">Tra cứu đơn hàng</h1><p class="muted">Nhập số điện thoại bạn dùng khi đặt hàng.</p>
-  <form class="row" id="tf"><input class="inp" id="tp" type="tel" style="flex:1;min-width:200px" placeholder="010-1234-5678" value="${esc(CO.phone)}" autocomplete="tel" inputmode="tel"><button class="btn pri">Tra cứu</button></form><div id="tr"></div></div>`;
-  $('#tf').onsubmit=async e=>{e.preventDefault();const ph=$('#tp').value.trim(),box=$('#tr');
-    if(!isKrPhone(ph)){toast('Số điện thoại Hàn chưa đúng, ví dụ 010-1234-5678');return}
-    box.innerHTML='<p class="muted">Đang tìm…</p>';
-    try{if(!sb)throw new Error('offline');const{data,error}=await sb.rpc('track_orders',{p_phone:krPhone(ph)});if(error)throw error;
-      if(!data.length){box.innerHTML='<div class="empty"><div class="big">🔎</div>Chưa thấy đơn nào với số này.</div>';return}
-      box.innerHTML=trkHtml(data);
-      $$('[data-bill]',box).forEach(el=>billUploader(el,el.dataset.bill,ph));
-    }catch(err){box.innerHTML='<div class="empty">Chưa tra cứu được lúc này. Bạn nhắn tiệm để hỏi đơn nhé.</div>'}
-  };
-  if(ACCT){$('#app').firstElementChild.insertAdjacentHTML('afterbegin','<div id="acO"></div>');acctOrders($('#acO'),true)}
-  else if(isKrPhone(CO.phone))$('#tf').requestSubmit();
+  $('#app').innerHTML=`<div style="max-width:620px;margin:0 auto"><h1 style="margin-top:18px;font-size:24px">Đơn của tôi</h1>${ACCT?'<div id="acO"></div>':loginBox('xem đơn của bạn')}</div>`;
+  if(ACCT)acctOrders($('#acO'),false);
 }
 // ---------- tài khoản khách ----------
 let ACCT=null;try{ACCT=JSON.parse(localStorage.getItem('cuahangAcct')||'null')}catch(e){}
@@ -750,7 +742,7 @@ async function acctRefresh(){if(!ACCT||!sb)return;try{const{data,error}=await sb
 function acctFill(){if(!ACCT)return;if(!CO.name&&ACCT.name)CO.name=ACCT.name;if(!CO.phone&&ACCT.phone)CO.phone=ACCT.phone;const A=ACCT.addr||{};if(!CO.addr1&&A.addr1){CO.addr1=A.addr1;CO.addr2=A.addr2||'';CO.zip=A.zip||'';CO.addrEn=A.addrEn||'';CO.addr=[CO.addr1,CO.addr2].filter(Boolean).join(' ')}}
 async function acctOrders(box,head){box.innerHTML='<p class="muted">Đang tải đơn…</p>';
   try{const{data,error}=await sb.rpc('acct_orders',{p_token:ACCT.token});if(error)throw error;
-    box.innerHTML=(head?`<h2 style="font-size:19px;margin:16px 0 4px">Đơn trong tài khoản ${esc(ACCT.user)}</h2>`:'')+(data.length?trkHtml(data):'<p class="muted">Chưa có đơn nào.</p>')+(head?'<h2 style="font-size:19px;margin:22px 0 4px">Tra cứu đơn khác</h2>':'');
+    box.innerHTML=(head?`<h2 style="font-size:19px;margin:16px 0 4px">Đơn trong tài khoản ${esc(ACCT.user)}</h2>`:'')+(data.length?trkHtml(data):'<p class="muted">Chưa có đơn nào.</p>')
     $$('[data-bill]',box).forEach(el=>billUploader(el,el.dataset.bill,ACCT.phone||CO.phone))}
   catch(e){box.innerHTML=head?'':'<p class="muted">Chưa tải được đơn lúc này.</p>'}}
 const ACCT_ERR={bad_user:'ID chỉ gồm chữ thường không dấu, số, dấu chấm hoặc gạch dưới, dài 3–30 ký tự',bad_pass:'Mật khẩu cần ít nhất 6 ký tự',taken:'ID này đã có người dùng, bạn chọn ID khác nhé',wrong:'Sai ID hoặc mật khẩu',locked:'Nhập sai nhiều lần, bạn đợi 15 phút rồi thử lại nhé'};
@@ -802,7 +794,7 @@ function viewAcctIn(){const A=ACCT,ad=A.addr||{};
     const{data,error}=await sb.rpc('acct_change_pass',{p_token:A.token,p_old:$('#c0').value,p_new:$('#c1').value});
     toast(error?'Chưa đổi được':data==='ok'?'Đã đổi mật khẩu ✓':data==='wrong'?'Mật khẩu hiện tại chưa đúng':ACCT_ERR[data]||data);if(data==='ok')$('#cpf').reset()};
   $('#lo').onclick=async()=>{try{await sb.rpc('acct_logout',{p_token:A.token})}catch(e){}acctSave(null);toast('Đã đăng xuất');viewAcct()};
-  acctOrders($('#acO'),true).then(()=>{const h=$('#acO h2:last-of-type');if(h&&h.textContent.includes('Tra cứu'))h.remove()});
+  acctOrders($('#acO'),true);
 }
 
 // ---------- đánh giá ----------
@@ -811,25 +803,25 @@ async function viewReviews(){
   const R={stars:5,photos:[]};
   $('#app').innerHTML=`<h1 style="margin-top:18px;font-size:24px">Đánh giá của khách</h1><div id="rsum" class="muted"></div>
   <div class="co"><div id="rl"><p class="muted">Đang tải…</p></div>
-  <div class="card"><h2 style="font-size:19px">Viết đánh giá</h2><p class="small muted">Dành cho khách đã nhận hàng. Đánh giá sẽ hiện sau khi tiệm xem qua.</p>
-    <label class="f" for="rp">Số điện thoại đã đặt hàng</label><input class="inp" id="rp" type="tel" value="${esc(CO.phone)}">
-    <label class="f" for="rn">Tên hiển thị</label><input class="inp" id="rn" maxlength="60" value="${esc(CO.name)}">
+  ${!ACCT?`<div>${loginBox('viết đánh giá')}</div>`:`<div class="card"><h2 style="font-size:19px">Viết đánh giá</h2><p class="small muted">Dành cho khách đã đặt hàng. Đánh giá hiện với tên <b>${esc(ACCT.name||ACCT.user)}</b> sau khi tiệm xem qua.</p>
     <label class="f" for="rs">Sản phẩm</label><select class="inp" id="rs"><option value="">Chung cho tiệm</option>${visible().map(p=>`<option value="${esc(p.id)}" ${p.id===pre?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
     <label class="f">Chấm sao</label><div class="pickstar" id="pk">${[1,2,3,4,5].map(i=>`<button type="button" data-s="${i}" aria-label="${i} sao">★</button>`).join('')}</div>
     <label class="f" for="rb">Nhận xét</label><textarea class="inp" id="rb" maxlength="1500" placeholder="Ảnh in có đẹp không, giao hàng thế nào…"></textarea>
     <label class="f">Ảnh thực tế (tối đa 3)</label><label class="drop"><input type="file" id="rf" accept="image/*" multiple hidden><b>📷 Thêm ảnh</b></label><div class="ups" id="rph"></div>
-    <button class="btn pri" id="rsend" style="width:100%;margin-top:14px">Gửi đánh giá</button></div></div>`;
+    <button class="btn pri" id="rsend" style="width:100%;margin-top:14px">Gửi đánh giá</button></div>`}</div>`;
+  if(ACCT){
   const ds=()=>$$('#pk button').forEach(b=>b.classList.toggle('on',+b.dataset.s<=R.stars));ds();
   $$('#pk button').forEach(b=>b.onclick=()=>{R.stars=+b.dataset.s;ds()});
   const dp=()=>{$('#rph').innerHTML=R.photos.map((u,i)=>`<div class="up"><img src="${esc(u)}" alt=""><button class="x" data-i="${i}" aria-label="Bỏ ảnh">✕</button></div>`).join('');$$('#rph .x').forEach(x=>x.onclick=()=>{R.photos.splice(+x.dataset.i,1);dp()})};
   $('#rf').onchange=async e=>{const fs=[...e.target.files].slice(0,3-R.photos.length);e.target.value='';for(const f of fs){try{toast('Đang tải ảnh…');R.photos.push(await uploadPublic(f,'reviews',1200));dp()}catch(err){toast('Không tải được ảnh')}}};
-  $('#rsend').onclick=async()=>{const ph=$('#rp').value.trim(),nm=$('#rn').value.trim(),pid=$('#rs').value,body=$('#rb').value.trim();
-    if(!isKrPhone(ph)){toast('Số điện thoại Hàn chưa đúng, ví dụ 010-1234-5678');return}if(!nm){toast('Bạn nhập tên hiển thị nhé');return}
+  $('#rsend').onclick=async()=>{const pid=$('#rs').value,body=$('#rb').value.trim();
     const p=STORE.products.find(x=>x.id===pid);const b=$('#rsend');b.disabled=true;
-    try{if(!sb)throw new Error('offline');const{data,error}=await sb.rpc('submit_review',{p_phone:krPhone(ph),p_name:nm,p_product:pid,p_product_name:p?p.name:'',p_stars:R.stars,p_body:body,p_photos:R.photos});if(error)throw error;
-      const m={ok:'Cảm ơn bạn! Đánh giá sẽ hiện sau khi tiệm xem qua 💕',no_order:'Chưa thấy đơn đã nhận hàng với số này. Bạn kiểm tra lại số điện thoại nhé.',too_many:'Bạn đã gửi nhiều đánh giá hôm nay rồi.',bad_phone:'Số điện thoại chưa đúng'};
+    try{if(!sb)throw new Error('offline');const{data,error}=await sb.rpc('acct_submit_review',{p_token:ACCT.token,p_product:pid,p_product_name:p?p.name:'',p_stars:R.stars,p_body:body,p_photos:R.photos});if(error)throw error;
+      if(data==='no_session'){acctSave(null);toast('Phiên đăng nhập đã hết, bạn đăng nhập lại nhé',4000);location.hash='#/tk';return}
+      const m={ok:'Cảm ơn bạn! Đánh giá sẽ hiện sau khi tiệm xem qua 💕',no_order:'Bạn cần đặt hàng trước mới viết đánh giá được nhé.',too_many:'Bạn đã gửi nhiều đánh giá hôm nay rồi.'};
       toast(m[data]||data,4000);if(data==='ok'){$('#rb').value='';R.photos=[];dp()}}
     catch(err){toast('Chưa gửi được đánh giá, bạn thử lại sau nhé')}b.disabled=false};
+  }
   const rv=await loadReviews();if(!$('#rl'))return;
   if(rv.length){const a=rv.reduce((s,r)=>s+r.stars,0)/rv.length;$('#rsum').innerHTML=`${stars(a)} <b>${a.toFixed(1)}</b> / 5 · ${rv.length} đánh giá`}
   $('#rl').innerHTML=rv.length?`<div class="rvs" style="grid-template-columns:1fr">${rv.map(rvCard).join('')}</div>`:'<div class="empty"><div class="big">💌</div>Chưa có đánh giá nào. Bạn là người đầu tiên nhé!</div>';

@@ -387,3 +387,29 @@ begin
   return 'ok';
 end $$;
 grant execute on function public.staff_delete_account(uuid) to authenticated;
+
+-- 10. Tra cứu đơn và viết đánh giá chỉ dành cho khách đã đăng nhập tài khoản
+alter table public.reviews add column if not exists account_id uuid;
+create or replace function public.acct_submit_review(p_token text, p_product text, p_product_name text, p_stars integer, p_body text, p_photos jsonb default '[]'::jsonb)
+returns text language plpgsql security definer set search_path = public as $$
+declare c public.customer_accounts;
+begin
+  select * into c from public.customer_accounts where id = public.acct_of(p_token);
+  if not found then return 'no_session'; end if;
+  if not exists (select 1 from public.orders o where o.status <> 'cancelled'
+                  and (o.layout->>'acct' = c.id::text or (length(public.kr_phone(c.phone)) >= 8 and public.kr_phone(o.phone) = public.kr_phone(c.phone)))) then
+    return 'no_order';
+  end if;
+  if (select count(*) from public.reviews r where r.account_id = c.id and r.created_at > now() - interval '1 day') >= 5 then
+    return 'too_many';
+  end if;
+  insert into public.reviews (product_id, product_name, name, phone, stars, body, photos, account_id)
+  values (left(coalesce(p_product,''),80), left(coalesce(p_product_name,''),200), left(coalesce(nullif(c.name,''), c.username),80), left(c.phone,40),
+          least(greatest(coalesce(p_stars,5),1),5), left(coalesce(p_body,''),1500),
+          case when jsonb_typeof(p_photos)='array' then p_photos else '[]'::jsonb end, c.id);
+  return 'ok';
+end $$;
+grant execute on function public.acct_submit_review(text, text, text, integer, text, jsonb) to anon, authenticated;
+-- Khách chưa đăng nhập không tra cứu đơn theo số điện thoại hay gửi đánh giá được nữa
+revoke execute on function public.track_orders(text) from public, anon, authenticated;
+revoke execute on function public.submit_review(text, text, text, text, integer, text, jsonb) from public, anon, authenticated;

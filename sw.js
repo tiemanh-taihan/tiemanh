@@ -1,5 +1,5 @@
 // Giữ web chạy được khi mạng yếu: file của web được lưu lại sau lần mở đầu tiên.
-const V='cuahang-v29';
+const V='cuahang-v30';
 const CORE=['./','index.html','quan-ly.html','chung.js','supabase.js','manifest.webmanifest','icon-192.png','icon-512.png','mau/logo.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

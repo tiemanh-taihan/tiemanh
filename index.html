@@ -639,8 +639,8 @@ function viewCart(){
     <p class="small" id="bankNote" style="background:var(--mintS);border-radius:12px;padding:8px 12px;margin:8px 0 0" ${CO.pay==='bank'&&hasBank?'':'hidden'}>🧾 Bạn chuyển khoản vào tài khoản dưới đây, <b>tải ảnh bill</b> lên rồi bấm Đặt hàng. Nhân viên xác nhận đã nhận tiền xong tiệm mới làm đơn.</p><div id="bankCart"></div>
     <label class="f" for="kno">Ghi chú</label><textarea class="inp" id="kno" maxlength="500" placeholder="Cần gấp ngày nào, muốn tiệm gọi giờ nào…">${esc(CO.note)}</textarea>
     <div id="sum" style="margin-top:14px"></div>
-    <button class="btn pri" id="bOrder" style="width:100%;margin-top:12px">Đặt hàng</button>
-    <p class="small muted" style="text-align:center">Tiệm sẽ nhắn hoặc gọi xác nhận đơn cho bạn.</p>
+    ${ACCT?`<button class="btn pri" id="bOrder" style="width:100%;margin-top:12px">Đặt hàng</button>
+    <p class="small muted" style="text-align:center">Tiệm sẽ nhắn hoặc gọi xác nhận đơn cho bạn.</p>`:`<div style="margin-top:12px">${loginBox('đặt hàng')}</div><button id="bOrder" hidden></button>`}
   </div></div>`;
   const draw=()=>{
     $('#cl').innerHTML=CART.map((c,i)=>`<div class="cl">${imgUrl(c.img)?`<img class="ph" src="${esc(c.img)}" alt="">`:`<div class="ph noimg"><span>${esc(c.icon||'🌸')}</span></div>`}
@@ -681,6 +681,7 @@ function cartBill(){const box=$('#cBill');if(!box)return;const B=CBILL;
 // Ô tìm địa chỉ Hàn của Kakao (miễn phí, không cần khoá)
 function loadPostcode(){if(window.daum&&daum.Postcode)return Promise.resolve();return loadPostcode.p||(loadPostcode.p=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';s.onload=()=>res();s.onerror=()=>{loadPostcode.p=null;rej(new Error('postcode'))};document.head.append(s)}))}
 async function placeOrder(){
+  if(!ACCT){toast('Bạn đăng nhập để đặt hàng nhé');sessionStorage.setItem('acctBack','#/gio');location.hash='#/tk';return}
   const b=$('#bOrder');CO.name=$('#kn').value.trim();CO.phone=krPhone($('#kp').value);CO.addr1=$('#ka1').value.trim();CO.addr2=$('#ka2').value.trim();CO.addr=[CO.addr1,CO.addr2].filter(Boolean).join(' ');CO.note=$('#kno').value.trim();
   if(!CO.name){toast('Bạn nhập tên nhé');$('#kn').focus();return}
   if(!isKrPhone(CO.phone)){toast('Số điện thoại Hàn chưa đúng, ví dụ 010-1234-5678');$('#kp').focus();return}
@@ -694,7 +695,7 @@ async function placeOrder(){
   const note=[CO.note,CO.ship!=='pickup'?'Địa chỉ: '+CO.addr:'',SHIP[CO.ship],PAY[CO.pay]+(disc?` (giảm ${bankPct()}%: −${money(disc)})`:'')].filter(Boolean).join('\n');
   try{
     const{error}=await sb.from('orders').insert({id,source:'customer',status:'new',customer_name:CO.name,phone:CO.phone,note:note.slice(0,2000),total:sub+fee-disc,
-      layout:{v:2,lines,ship:CO.ship,addr:CO.addr,addr1:CO.ship!=='pickup'?CO.addr1:'',addr2:CO.ship!=='pickup'?CO.addr2:'',zip:CO.zip||'',pay:CO.pay,shipFee:fee,sub,disc,note:CO.note},files:lines.flatMap(l=>l.files)});
+      layout:{v:2,lines,ship:CO.ship,addr:CO.addr,addr1:CO.ship!=='pickup'?CO.addr1:'',addr2:CO.ship!=='pickup'?CO.addr2:'',zip:CO.zip||'',pay:CO.pay,shipFee:fee,sub,disc,note:CO.note,acctToken:ACCT.token},files:lines.flatMap(l=>l.files)});
     if(error)throw error;
     let billOk=false;if(CO.pay==='bank'&&CBILL&&CBILL.path){try{const r=await sb.rpc('attach_bill',{p_id:id,p_phone:CO.phone,p_path:CBILL.path});billOk=!r.error&&r.data==='ok'}catch(e){}}
     if(ACCT){try{await sb.rpc('acct_link_order',{p_token:ACCT.token,p_order:id});
@@ -702,7 +703,7 @@ async function placeOrder(){
         const r=await sb.rpc('acct_update',{p_token:ACCT.token,p_name:nm,p_phone:ph,p_addr:addr});if(!r.error&&r.data==='ok')acctSave({...ACCT,name:nm,phone:ph,addr})}}catch(e){}}
     sessionStorage.setItem('cuahangLast',JSON.stringify({id,total:sub+fee-disc,pay:CO.pay,phone:CO.phone,bill:billOk}));if(billOk)CBILL=null;
     CART=[];saveCart();CO.note='';location.hash='#/xong/'+id;
-  }catch(e){toast('Gửi đơn chưa được: '+(e.message||e));b.disabled=false;b.textContent='Đặt hàng'}
+  }catch(e){if(/login_required/.test(e.message||'')){acctSave(null);sessionStorage.setItem('acctBack','#/gio');toast('Phiên đăng nhập đã hết, bạn đăng nhập lại để đặt hàng nhé',4000);location.hash='#/tk';return}toast('Gửi đơn chưa được: '+(e.message||e));b.disabled=false;b.textContent='Đặt hàng'}
 }
 function viewDone(id){
   let last={};try{last=JSON.parse(sessionStorage.getItem('cuahangLast')||'{}')}catch(e){}
@@ -727,6 +728,7 @@ function trkHtml(data){const order=['new','printing','done','delivered'];
         <div class="small">${(o.lines||[]).map(l=>`• ${esc(l.name)} × ${esc(l.qty)}${(l.opts||[]).length?` <span class="muted">(${l.opts.map(x=>esc(x.v)).join(', ')})</span>`:''}`).join('<br>')}</div>
         <div style="text-align:right;font-weight:700;margin-top:6px">${money(o.total)}</div>
         ${o.status==='delivered'?`<div style="text-align:right"><a class="btn sm mint" href="#/danh-gia">⭐ Đánh giá</a></div>`:''}</div>`}).join('');}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#/tk"]');if(a&&!/^#\/tk/.test(location.hash))sessionStorage.setItem('acctBack',location.hash||'#/')});
 function loginBox(what){return `<div class="card" style="text-align:center;padding:22px"><div style="font-size:40px">👤</div><h2 style="font-size:19px;margin:6px 0">Đăng nhập để ${what}</h2>
   <p class="small muted">Tạo tài khoản chỉ cần ID và mật khẩu. Đơn bạn đã đặt bằng số điện thoại trước đây sẽ tự hiện khi tài khoản có cùng số điện thoại.</p>
   <p class="row" style="justify-content:center"><a class="btn pri" href="#/tk">Đăng nhập</a><a class="btn" href="#/tk/dang-ky">Tạo tài khoản</a></p></div>`}
@@ -769,7 +771,7 @@ function viewAcct(mode){
     if(!sb){toast('Không kết nối được, bạn thử lại sau nhé');return}
     b.disabled=true;try{const{data,error}=mode==='reg'?await sb.rpc('acct_register',{p_user:user,p_pass:pass,p_name:$('#an').value.trim(),p_phone:ph?krPhone(ph):''}):await sb.rpc('acct_login',{p_user:user,p_pass:pass});
       if(error)throw error;if(data.error){toast(ACCT_ERR[data.error]||data.error,4000);b.disabled=false;return}
-      acctSave(data);toast(mode==='reg'?'Đã tạo tài khoản 🎉':'Đã đăng nhập');viewAcctIn()}
+      acctSave(data);toast(mode==='reg'?'Đã tạo tài khoản 🎉':'Đã đăng nhập');const back=sessionStorage.getItem('acctBack');sessionStorage.removeItem('acctBack');if(back&&back!==location.hash){location.hash=back}else viewAcctIn()}
     catch(err){toast('Chưa được: '+(/acct_|function|PGRST202/.test(err.message||'')?'tiệm chưa bật tài khoản khách':err.message),4000);b.disabled=false}};
 }
 function viewAcctIn(){const A=ACCT,ad=A.addr||{};

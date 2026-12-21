@@ -413,3 +413,18 @@ grant execute on function public.acct_submit_review(text, text, text, integer, t
 -- Khách chưa đăng nhập không tra cứu đơn theo số điện thoại hay gửi đánh giá được nữa
 revoke execute on function public.track_orders(text) from public, anon, authenticated;
 revoke execute on function public.submit_review(text, text, text, text, integer, text, jsonb) from public, anon, authenticated;
+
+-- 11. Khách phải đăng nhập mới đặt được đơn: đơn khách gửi kèm mã phiên, máy chủ kiểm tra rồi gắn đơn vào tài khoản
+create or replace function public.orders_clean_pay_trg() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare a uuid;
+begin
+  if new.source = 'customer' and not public.is_staff() then
+    if jsonb_typeof(new.layout) <> 'object' then raise exception 'login_required'; end if;
+    a := public.acct_of(new.layout->>'acctToken');
+    if a is null then raise exception 'login_required'; end if;
+    new.layout := (new.layout - 'paid' - 'paidAt' - 'paidBy' - 'bill' - 'billAt' - 'acct' - 'acctToken')
+                  || jsonb_build_object('acct', a);
+  end if;
+  return new;
+end $$;

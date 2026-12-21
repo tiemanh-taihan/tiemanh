@@ -17,7 +17,9 @@ function krPhone(s){const d=krDigits(s);if(!isKrPhone(d))return String(s||'').tr
 const KR_ISLAND=[/^63/,/^40(2[0-4])/,/^23(0[0-9]|1[0-3])/,/^58(7[6-9]|8[0-6])/,/^59(1[4-8]|6[0-3])/,/^53(0[0-3]|3[0-3])/,/^57(1[0-9])/];
 const isKrIsland=z=>KR_ISLAND.some(r=>r.test(String(z||'')));
 const safeUrl=u=>/^(https?:|mailto:|tel:)/i.test(String(u||'').trim())?String(u).trim():'';
-const imgUrl=u=>{u=String(u||'').trim();return /^(https?:|data:image\/)/i.test(u)||/^[\w\-./]+\.(jpe?g|png|webp|gif|svg)$/i.test(u)?u:''};
+// Video (mp4/webm/mov) chỉ nhận đường dẫn https
+const vidUrl=u=>{u=String(u||'').trim();return /^https:\/\/[^\s"'<>]+\.(mp4|webm|mov|m4v)(\?[^\s"'<>]*)?$/i.test(u)?u:''};
+const imgUrl=u=>{u=String(u||'').trim();if(vidUrl(u))return '';return /^(https?:|data:image\/)/i.test(u)||/^[\w\-./]+\.(jpe?g|png|webp|gif|svg)$/i.test(u)?u:''};
 function money(n,cur){cur=cur||(STORE&&STORE.shop&&STORE.shop.cur)||'₩';n=Math.round(Number(n)||0);const s=n.toLocaleString('vi-VN');return cur==='đ'?s+'đ':cur+s}
 function fmtDate(d,withTime=true){d=new Date(d);const p=x=>String(x).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`+(withTime?` ${p(d.getHours())}:${p(d.getMinutes())}`:'')}
 const orderCode=id=>String(id||'').replace(/-/g,'').slice(0,6).toUpperCase();
@@ -110,7 +112,7 @@ function productOut(p){
 }
 function catOf(id){return STORE.cats.find(c=>c.id===id)}
 function priceFrom(p){let n=Number(p.price)||0;p.opts.forEach(op=>{const a=op.choices.map(c=>Number(c.add)||0);if(a.length)n+=Math.min(...a)});return n}
-function cover(p){return imgUrl(p.imgs&&p.imgs[0])||imgUrl(p.designs&&p.designs[0]&&p.designs[0].img)||imgUrl(galItems(p)[0]&&(galItems(p)[0].th||galItems(p)[0].img))}
+function cover(p){return imgUrl((p.imgs||[]).find(u=>imgUrl(u)))||imgUrl(p.designs&&p.designs[0]&&p.designs[0].img)||imgUrl(galItems(p)[0]&&(galItems(p)[0].th||galItems(p)[0].img))}
 // Kho mẫu chọn nhiều (vd 100 mẫu chibi): khách chọn nhiều mẫu, mỗi mẫu tải ảnh riêng
 function galItems(p){return ((p&&p.gallery&&p.gallery.items)||[]).filter(x=>x.on!==false&&x.img)}
 function thumbHtml(p,cls='ph'){const u=cover(p);const c=catOf(p.cat);return u?`<img class="${cls}" src="${esc(u)}" alt="" loading="lazy">`:`<div class="${cls} noimg"><span>${esc(c&&c.icon||'🌸')}</span></div>`}
@@ -119,6 +121,17 @@ function stars(n){n=Math.round(n);return '<span class="stars" aria-label="'+n+' 
 // Thu nhỏ ảnh trước khi tải lên (ảnh sản phẩm, banner, ảnh đánh giá)
 function shrink(file,max=1400,q=.85){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{let w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('ảnh lỗi')),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Không đọc được ảnh'))};im.src=u})}
 function blobToDataUrl(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
+// Tải video lên kho "media" (cần bản cập nhật cho phép video); trả về đường dẫn công khai
+async function uploadVideo(file,folder){if(!sb)throw new Error('offline');if(file.size>50*1024*1024)throw new Error('Video lớn quá 50 MB');
+  const ext=((file.name.match(/\.(mp4|webm|mov|m4v)$/i)||[,'mp4'])[1]).toLowerCase(),path=`${folder}/vid-${uid()}.${ext}`;
+  const{error}=await sb.storage.from('media').upload(path,file,{contentType:file.type||'video/mp4'});if(error)throw error;return sb.storage.from('media').getPublicUrl(path).data.publicUrl}
+// Lấy một khung hình trong video làm ảnh bìa
+function videoPoster(file){return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(file);v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
+  const t=setTimeout(()=>rej(new Error('Không đọc được video')),20000);
+  v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||2)/3)};v.onerror=()=>{clearTimeout(t);rej(new Error('Không đọc được video'))};
+  v.onseeked=()=>{const k=Math.min(1,1400/Math.max(v.videoWidth||1,v.videoHeight||1)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k)||640;c.height=Math.round(v.videoHeight*k)||640;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    c.toBlob(b=>{clearTimeout(t);URL.revokeObjectURL(u);b?res(new File([b],'poster.jpg',{type:'image/jpeg'})):rej(new Error('poster'))},'image/jpeg',.85)}})}
+const isVideoFile=f=>/^video\//.test(f.type)||/\.(mp4|webm|mov|m4v)$/i.test(f.name);
 // Tải ảnh công khai lên kho "media"; nếu chưa có kho thì lưu thẳng ảnh nhỏ vào dữ liệu.
 async function uploadPublic(file,folder,max=1400){
   const b=await shrink(file,max);

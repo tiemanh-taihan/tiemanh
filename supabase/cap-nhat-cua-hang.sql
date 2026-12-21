@@ -217,3 +217,9 @@ grant execute on function public.attach_bill(uuid, text, text) to anon, authenti
 drop policy if exists "anyone reads settings" on public.settings;
 create policy "anyone reads settings" on public.settings for select to anon, authenticated
   using ((key <> 'customers' and key not like 'private\_%') or public.is_staff());
+
+-- 8. Kho "media" nhận thêm video (mp4, webm, mov) tối đa 50 MB
+update storage.buckets
+   set file_size_limit = 52428800,
+       allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime']
+ where id = 'media';

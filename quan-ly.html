@@ -205,7 +205,8 @@ function shell(){
 async function loadAll(){await Promise.all([loadOrders(),loadStockR(),loadRevs(),loadCust(),checkBillFn(),loadSender()]);badges()}
 // Kiểm tra cơ sở dữ liệu đã có phần gửi bill chuyển khoản chưa
 async function checkBillFn(){try{const{error}=await sb.rpc('attach_bill',{p_id:'00000000-0000-4000-8000-000000000000',p_phone:'0',p_path:'x'});if(error&&(error.code==='PGRST202'||/attach_bill/.test(error.message||'')))NEED_SQL=true;
-  const r=await sb.rpc('acct_me',{p_token:'x'});if(r.error&&(r.error.code==='PGRST202'||/acct_me/.test(r.error.message||'')))NEED_SQL=true}catch(e){}}
+  const r=await sb.rpc('acct_me',{p_token:'x'});if(r.error&&(r.error.code==='PGRST202'||/acct_me/.test(r.error.message||'')))NEED_SQL=true;
+  const r2=await sb.rpc('acct_submit_review',{p_token:'x',p_product:'',p_product_name:'',p_stars:5,p_body:'',p_photos:[]});if(r2.error&&(r2.error.code==='PGRST202'||/acct_submit_review/.test(r2.error.message||'')))NEED_SQL=true}catch(e){}}
 async function loadOrders(){const{data,error}=await sb.from('orders').select('id,created_at,source,status,customer_name,phone,note,total,files,layout').order('created_at',{ascending:false}).limit(1000);if(!error)ORDERS=data||[];else toast('Không tải được đơn: '+error.message)}
 async function loadStockR(){const{data,error}=await sb.from('stock_items').select('*').order('sort').order('name');if(error){STOCKR=null;NEED_SQL=true;return}STOCKR=data||[];STOCK={};STOCKR.forEach(r=>STOCK[r.id]=r);
   const l=await sb.from('stock_log').select('*').order('created_at',{ascending:false}).limit(60);LOG=l.data||[]}

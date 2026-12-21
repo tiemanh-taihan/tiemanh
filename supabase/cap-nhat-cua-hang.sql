@@ -188,7 +188,7 @@ create or replace function public.orders_clean_pay_trg() returns trigger
 language plpgsql set search_path = public as $$
 begin
   if new.source = 'customer' and jsonb_typeof(new.layout) = 'object' then
-    new.layout := new.layout - 'paid' - 'paidAt' - 'paidBy' - 'bill' - 'billAt';
+    new.layout := new.layout - 'paid' - 'paidAt' - 'paidBy' - 'bill' - 'billAt' - 'acct';
   end if;
   return new;
 end $$;
@@ -223,3 +223,167 @@ update storage.buckets
    set file_size_limit = 52428800,
        allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime']
  where id = 'media';
+
+-- 9. Tài khoản khách đơn giản: ID + mật khẩu (mã hoá), không cần email hay xác minh
+create extension if not exists pgcrypto with schema extensions;
+create table if not exists public.customer_accounts (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  username text not null unique check (username ~ '^[a-z0-9_.]{3,30}$'),
+  pass_hash text not null,
+  name text not null default '' check (char_length(name) <= 80),
+  phone text not null default '' check (char_length(phone) <= 40),
+  addr jsonb not null default '{}'::jsonb,
+  fails integer not null default 0,
+  locked_until timestamptz
+);
+alter table public.customer_accounts enable row level security;
+create table if not exists public.customer_sessions (
+  token_hash text primary key,
+  account_id uuid not null references public.customer_accounts(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '180 days'
+);
+alter table public.customer_sessions enable row level security;
+-- Không mở bảng nào cho khách đọc trực tiếp: mọi thao tác đi qua các hàm dưới
+
+create or replace function public.acct_new_session(p_acct uuid) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare t text := encode(extensions.gen_random_bytes(24), 'hex');
+begin
+  delete from public.customer_sessions where expires_at < now();
+  insert into public.customer_sessions (token_hash, account_id) values (encode(extensions.digest(t, 'sha256'), 'hex'), p_acct);
+  return t;
+end $$;
+revoke all on function public.acct_new_session(uuid) from public, anon, authenticated;
+
+create or replace function public.acct_of(p_token text) returns uuid
+language sql stable security definer set search_path = public, extensions as $$
+  select account_id from public.customer_sessions
+   where token_hash = encode(extensions.digest(coalesce(p_token,''), 'sha256'), 'hex') and expires_at > now()
+$$;
+revoke all on function public.acct_of(text) from public, anon, authenticated;
+
+create or replace function public.acct_register(p_user text, p_pass text, p_name text default '', p_phone text default '')
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare u text := lower(trim(coalesce(p_user,''))); a public.customer_accounts;
+begin
+  if u !~ '^[a-z0-9_.]{3,30}$' then return jsonb_build_object('error','bad_user'); end if;
+  if char_length(coalesce(p_pass,'')) < 6 or char_length(p_pass) > 72 then return jsonb_build_object('error','bad_pass'); end if;
+  if exists (select 1 from public.customer_accounts where username = u) then return jsonb_build_object('error','taken'); end if;
+  insert into public.customer_accounts (username, pass_hash, name, phone)
+  values (u, extensions.crypt(p_pass, extensions.gen_salt('bf', 10)), left(coalesce(p_name,''),80), left(coalesce(p_phone,''),40))
+  returning * into a;
+  return jsonb_build_object('token', public.acct_new_session(a.id), 'user', a.username, 'name', a.name, 'phone', a.phone, 'addr', a.addr);
+end $$;
+grant execute on function public.acct_register(text, text, text, text) to anon, authenticated;
+
+create or replace function public.acct_login(p_user text, p_pass text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare a public.customer_accounts;
+begin
+  select * into a from public.customer_accounts where username = lower(trim(coalesce(p_user,'')));
+  if not found then return jsonb_build_object('error','wrong'); end if;
+  if a.locked_until is not null and a.locked_until > now() then return jsonb_build_object('error','locked'); end if;
+  if a.pass_hash <> extensions.crypt(coalesce(p_pass,''), a.pass_hash) then
+    update public.customer_accounts
+       set locked_until = case when fails + 1 >= 8 then now() + interval '15 minutes' end,
+           fails = case when fails + 1 >= 8 then 0 else fails + 1 end
+     where id = a.id;
+    return jsonb_build_object('error','wrong');
+  end if;
+  update public.customer_accounts set fails = 0, locked_until = null where id = a.id;
+  return jsonb_build_object('token', public.acct_new_session(a.id), 'user', a.username, 'name', a.name, 'phone', a.phone, 'addr', a.addr);
+end $$;
+grant execute on function public.acct_login(text, text) to anon, authenticated;
+
+create or replace function public.acct_me(p_token text)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('user', username, 'name', name, 'phone', phone, 'addr', addr)
+    from public.customer_accounts where id = public.acct_of(p_token)
+$$;
+grant execute on function public.acct_me(text) to anon, authenticated;
+
+create or replace function public.acct_update(p_token text, p_name text, p_phone text, p_addr jsonb)
+returns text language plpgsql security definer set search_path = public as $$
+declare a uuid := public.acct_of(p_token);
+begin
+  if a is null then return 'no_session'; end if;
+  update public.customer_accounts set name = left(coalesce(p_name,''),80), phone = left(coalesce(p_phone,''),40),
+    addr = case when jsonb_typeof(p_addr)='object' then p_addr else '{}'::jsonb end where id = a;
+  return 'ok';
+end $$;
+grant execute on function public.acct_update(text, text, text, jsonb) to anon, authenticated;
+
+create or replace function public.acct_change_pass(p_token text, p_old text, p_new text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+declare a public.customer_accounts;
+begin
+  select * into a from public.customer_accounts where id = public.acct_of(p_token);
+  if not found then return 'no_session'; end if;
+  if a.pass_hash <> extensions.crypt(coalesce(p_old,''), a.pass_hash) then return 'wrong'; end if;
+  if char_length(coalesce(p_new,'')) < 6 or char_length(p_new) > 72 then return 'bad_pass'; end if;
+  update public.customer_accounts set pass_hash = extensions.crypt(p_new, extensions.gen_salt('bf', 10)) where id = a.id;
+  return 'ok';
+end $$;
+grant execute on function public.acct_change_pass(text, text, text) to anon, authenticated;
+
+create or replace function public.acct_logout(p_token text) returns void
+language sql security definer set search_path = public, extensions as $$
+  delete from public.customer_sessions where token_hash = encode(extensions.digest(coalesce(p_token,''), 'sha256'), 'hex')
+$$;
+grant execute on function public.acct_logout(text) to anon, authenticated;
+
+-- Gắn đơn vừa đặt vào tài khoản (chỉ đơn mới tạo trong 30 phút, chưa gắn tài khoản nào)
+create or replace function public.acct_link_order(p_token text, p_order uuid)
+returns text language plpgsql security definer set search_path = public as $$
+declare a uuid := public.acct_of(p_token);
+begin
+  if a is null then return 'no_session'; end if;
+  update public.orders set layout = coalesce(case when jsonb_typeof(layout)='object' then layout end,'{}'::jsonb) || jsonb_build_object('acct', a::text)
+   where id = p_order and source = 'customer' and created_at > now() - interval '30 minutes' and coalesce(layout->>'acct','') = '';
+  return case when found then 'ok' else 'no' end;
+end $$;
+grant execute on function public.acct_link_order(text, uuid) to anon, authenticated;
+
+-- Đơn của tài khoản: đơn đã gắn, hoặc đơn cùng số điện thoại của tài khoản
+create or replace function public.acct_orders(p_token text)
+returns table (id uuid, created_at timestamptz, status text, total numeric, lines jsonb, ship text, pay text, paid boolean, has_bill boolean)
+language sql stable security definer set search_path = public as $$
+  select o.id, o.created_at, o.status, o.total,
+         coalesce((select jsonb_agg(jsonb_build_object('name', l->>'name', 'qty', l->'qty', 'opts', l->'opts'))
+                   from jsonb_array_elements(case when jsonb_typeof(o.layout->'lines')='array' then o.layout->'lines' else '[]'::jsonb end) l), '[]'::jsonb),
+         coalesce(o.layout->>'ship',''), coalesce(o.layout->>'pay',''),
+         coalesce((o.layout->>'paid')::boolean, false), coalesce(o.layout->>'bill','') <> ''
+    from public.orders o, public.customer_accounts c
+   where c.id = public.acct_of(p_token)
+     and (o.layout->>'acct' = c.id::text or (length(public.kr_phone(c.phone)) >= 8 and public.kr_phone(o.phone) = public.kr_phone(c.phone)))
+   order by o.created_at desc limit 50
+$$;
+grant execute on function public.acct_orders(text) to anon, authenticated;
+
+-- Nhân viên xem danh sách tài khoản (không có mật khẩu) và đặt lại mật khẩu khi khách quên
+create or replace function public.staff_accounts()
+returns table (id uuid, created_at timestamptz, username text, name text, phone text)
+language sql stable security definer set search_path = public as $$
+  select id, created_at, username, name, phone from public.customer_accounts where public.is_staff() order by created_at desc
+$$;
+grant execute on function public.staff_accounts() to authenticated;
+create or replace function public.staff_reset_pass(p_id uuid, p_new text)
+returns text language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.is_staff() then return 'denied'; end if;
+  if char_length(coalesce(p_new,'')) < 6 then return 'bad_pass'; end if;
+  update public.customer_accounts set pass_hash = extensions.crypt(p_new, extensions.gen_salt('bf', 10)), fails = 0, locked_until = null where id = p_id;
+  delete from public.customer_sessions where account_id = p_id;
+  return 'ok';
+end $$;
+grant execute on function public.staff_reset_pass(uuid, text) to authenticated;
+create or replace function public.staff_delete_account(p_id uuid)
+returns text language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_staff() then return 'denied'; end if;
+  delete from public.customer_accounts where id = p_id;
+  return 'ok';
+end $$;
+grant execute on function public.staff_delete_account(uuid) to authenticated;

@@ -204,7 +204,8 @@ function shell(){
 }
 async function loadAll(){await Promise.all([loadOrders(),loadStockR(),loadRevs(),loadCust(),checkBillFn(),loadSender()]);badges()}
 // Kiểm tra cơ sở dữ liệu đã có phần gửi bill chuyển khoản chưa
-async function checkBillFn(){try{const{error}=await sb.rpc('attach_bill',{p_id:'00000000-0000-4000-8000-000000000000',p_phone:'0',p_path:'x'});if(error&&(error.code==='PGRST202'||/attach_bill/.test(error.message||'')))NEED_SQL=true}catch(e){}}
+async function checkBillFn(){try{const{error}=await sb.rpc('attach_bill',{p_id:'00000000-0000-4000-8000-000000000000',p_phone:'0',p_path:'x'});if(error&&(error.code==='PGRST202'||/attach_bill/.test(error.message||'')))NEED_SQL=true;
+  const r=await sb.rpc('acct_me',{p_token:'x'});if(r.error&&(r.error.code==='PGRST202'||/acct_me/.test(r.error.message||'')))NEED_SQL=true}catch(e){}}
 async function loadOrders(){const{data,error}=await sb.from('orders').select('id,created_at,source,status,customer_name,phone,note,total,files,layout').order('created_at',{ascending:false}).limit(1000);if(!error)ORDERS=data||[];else toast('Không tải được đơn: '+error.message)}
 async function loadStockR(){const{data,error}=await sb.from('stock_items').select('*').order('sort').order('name');if(error){STOCKR=null;NEED_SQL=true;return}STOCKR=data||[];STOCK={};STOCKR.forEach(r=>STOCK[r.id]=r);
   const l=await sb.from('stock_log').select('*').order('created_at',{ascending:false}).limit(60);LOG=l.data||[]}
@@ -218,7 +219,7 @@ async function saveStore(msg='Đã lưu ✓'){
   const{error}=await sb.from('settings').upsert({key:'store',value:STORE,updated_at:new Date().toISOString()});
   if(error){toast('Lưu chưa được: '+error.message,4000);return false}
   try{localStorage.setItem('cuahangStore',JSON.stringify(STORE))}catch(e){}toast(msg);return true}
-function sqlNote(){return NEED_SQL?`<div class="alert"><b>Cần chạy bản cập nhật cơ sở dữ liệu một lần</b> để dùng kho hàng, đánh giá, tra cứu đơn và gửi bill chuyển khoản.<br>Mở <a href="https://supabase.com/dashboard/project/kpudxfyrvniqukpfeuav/sql/new" target="_blank" rel="noopener">Supabase › SQL Editor</a>, bấm nút dưới để sao chép, dán vào rồi bấm <b>Run</b>. Xong tải lại trang này.<div style="margin-top:8px"><button class="btn sm" id="cpSql">📋 Sao chép đoạn cập nhật</button></div></div>`:''}
+function sqlNote(){return NEED_SQL?`<div class="alert"><b>Cần chạy bản cập nhật cơ sở dữ liệu một lần</b> để dùng kho hàng, đánh giá, tra cứu đơn, gửi bill chuyển khoản và tài khoản khách.<br>Mở <a href="https://supabase.com/dashboard/project/kpudxfyrvniqukpfeuav/sql/new" target="_blank" rel="noopener">Supabase › SQL Editor</a>, bấm nút dưới để sao chép, dán vào rồi bấm <b>Run</b>. Xong tải lại trang này.<div style="margin-top:8px"><button class="btn sm" id="cpSql">📋 Sao chép đoạn cập nhật</button></div></div>`:''}
 document.addEventListener('click',async e=>{if(e.target.id==='cpSql'){try{const t=await fetch('supabase/cap-nhat-cua-hang.sql',{cache:'no-store'}).then(r=>r.text());await navigator.clipboard.writeText(t);toast('Đã sao chép. Dán vào SQL Editor rồi bấm Run.')}catch(err){toast('Không sao chép được, mở file supabase/cap-nhat-cua-hang.sql trên GitHub')}}});
 
 // ---------- tổng quan ----------
@@ -724,13 +725,22 @@ let KG='',KQ='',KOPEN='';
 const GROUP={new:'Khách mới',loyal:'Khách quen',vip:'Khách VIP'};
 function customers(){const m={};const digits=krDigits;Object.entries(CUST).forEach(([k,v])=>{if(v&&v.manual)m[k]={k,phone:v.phone||k,name:v.name||'',n:0,spent:0,last:v.at||'',orders:[],manual:true}});ORDERS.forEach(o=>{const k=digits(o.phone);if(k.length<6)return;const c=m[k]||(m[k]={k,phone:o.phone,name:o.customer_name,n:0,spent:0,last:o.created_at,orders:[]});c.orders.push(o);if(live(o)){c.n++;c.spent+=+o.total||0}if(o.created_at>c.last)c.last=o.created_at});
   return Object.values(m).map(c=>{const meta=CUST[c.k]||{};c.note=meta.note||'';c.tag=meta.tag||'';c.auto=c.spent>=STORE.groups.vip?'vip':c.n>=STORE.groups.loyal?'loyal':'new';c.g=c.tag||c.auto;c.name=(c.orders[0]&&c.orders[0].customer_name)||c.name;return c}).sort((a,b)=>b.last.localeCompare(a.last))}
+// Tài khoản khách tự tạo (ID + mật khẩu): xem, đặt lại mật khẩu khi khách quên, xoá
+async function loadAccts(){const box=$('#accts');if(!box)return;const{data,error}=await sb.rpc('staff_accounts');
+  if(error){box.innerHTML=`<h2 style="font-size:17px;margin:0">👤 Tài khoản khách</h2><p class="small muted">Chưa bật tài khoản khách. Chạy đoạn cập nhật cơ sở dữ liệu (mục Kho hàng › Sao chép đoạn cập nhật) để khách tạo được tài khoản.</p>`;return}
+  box.innerHTML=`<h2 style="font-size:17px;margin:0">👤 Tài khoản khách <span class="muted small">(${data.length})</span></h2><p class="small muted">Khách tự tạo bằng ID và mật khẩu. Khách quên mật khẩu thì bấm “Đặt lại mật khẩu”, gõ mật khẩu mới rồi báo cho khách.</p>
+  ${data.length?`<table><thead><tr><th>ID</th><th>Tên</th><th>Số điện thoại</th><th>Ngày tạo</th><th></th></tr></thead><tbody>${data.map(a=>`<tr><td><b>${esc(a.username)}</b></td><td>${esc(a.name)}</td><td>${esc(a.phone)}</td><td class="small">${fmtDate(a.created_at)}</td><td class="num"><button class="btn sm" data-rp="${esc(a.id)}">Đặt lại mật khẩu</button> <button class="btn sm del" data-da="${esc(a.id)}">Xoá</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Chưa có tài khoản nào.</p>'}`;
+  $$('[data-rp]',box).forEach(b=>b.onclick=async()=>{const tr=b.closest('td');if(!tr.querySelector('input')){tr.insertAdjacentHTML('afterbegin','<input class="inp" placeholder="Mật khẩu mới (≥ 6 ký tự)" style="width:180px;min-height:34px;padding:4px 10px;margin-right:6px">');b.textContent='Lưu mật khẩu';return}
+    const v=tr.querySelector('input').value;if(v.length<6){toast('Mật khẩu cần ít nhất 6 ký tự');return}const{data:r,error:e}=await sb.rpc('staff_reset_pass',{p_id:b.dataset.rp,p_new:v});toast(!e&&r==='ok'?'Đã đặt lại mật khẩu. Báo khách mật khẩu mới nhé.':'Chưa được: '+(e?e.message:r),4000);if(!e&&r==='ok')loadAccts()});
+  $$('[data-da]',box).forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Bấm lần nữa để xoá';return}const{data:r,error:e}=await sb.rpc('staff_delete_account',{p_id:b.dataset.da});toast(!e&&r==='ok'?'Đã xoá tài khoản':'Chưa xoá được');loadAccts()})}
 function vKhach(){
   const all=customers(),cnt=g=>all.filter(c=>!g||c.g===g).length;
   $('#m').innerHTML=`<div class="ph"><h1>Khách hàng</h1><div class="row"><input class="inp" id="kq" placeholder="Tìm tên hoặc số điện thoại" value="${esc(KQ)}" style="width:260px"><button class="btn pri" id="addK">＋ Thêm khách</button></div></div>
   <div class="chips"><button class="chip${KG?'':' on'}" data-g="">Tất cả<b>${cnt('')}</b></button>${Object.entries(GROUP).map(([k,v])=>`<button class="chip${KG===k?' on':''}" data-g="${k}">${v}<b>${cnt(k)}</b></button>`).join('')}</div>
   <p class="small muted">Tự xếp nhóm: <b>Khách quen</b> từ ${STORE.groups.loyal} đơn, <b>VIP</b> khi mua từ ${money(STORE.groups.vip)}. Đổi mức này ở mục Trang chủ & tiệm, hoặc chọn nhóm riêng cho từng khách.</p>
-  <div class="card" style="overflow-x:auto"><table id="kt"></table></div>`;
-  $$('[data-g]').forEach(b=>b.onclick=()=>{KG=b.dataset.g;vKhach()});
+  <div class="card" style="overflow-x:auto"><table id="kt"></table></div>
+  <div class="card" style="margin-top:14px" id="accts"><h2 style="font-size:17px;margin:0">👤 Tài khoản khách</h2><p class="small muted">Đang tải…</p></div>`;
+  $$('[data-g]').forEach(b=>b.onclick=()=>{KG=b.dataset.g;vKhach()});loadAccts();
   const draw=()=>{const q=KQ.trim().toLowerCase(),qd=digits(q);const L=all.filter(c=>(!KG||c.g===KG)&&(!q||(c.name||'').toLowerCase().includes(q)||(qd.length>=3&&c.k.includes(qd))));
     $('#kt').innerHTML=`<tr><th>Khách</th><th>Nhóm</th><th class="num">Số đơn</th><th class="num">Đã mua</th><th>Lần cuối</th></tr>`+(L.slice(0,300).map(c=>`<tr data-k="${c.k}" style="cursor:pointer"><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.phone)}${c.note?' · '+esc(c.note):''}</div></td><td><span class="st ${c.g}">${GROUP[c.g]}</span></td><td class="num">${c.n}</td><td class="num">${money(c.spent)}</td><td class="small">${c.last?fmtDate(c.last,false):'—'}</td></tr>
       ${KOPEN===c.k?`<tr><td colspan="5" style="background:#fffcfd"><div class="g2"><div><label class="f">Nhóm</label><select class="inp" id="ktag"><option value="">Tự động (${GROUP[c.auto]})</option>${Object.entries(GROUP).map(([k,v])=>`<option value="${k}" ${c.tag===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label class="f">Ghi chú về khách</label><input class="inp" id="knote" value="${esc(c.note)}" placeholder="vd: thích khung trắng, hay đặt quà sinh nhật"></div></div>
